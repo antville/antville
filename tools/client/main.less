@@ -8,6 +8,10 @@ summary {
   display: revert;
 }
 
+details[open] > summary {
+  margin-bottom: 1em;
+}
+
 // TODO: Actually a compatibility fix. See https://tobi.antville.org/stories/2317931/
 td[nowrap][width]:not([width$="%"]) {
   white-space: normal
