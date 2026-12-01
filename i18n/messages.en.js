@@ -452,7 +452,7 @@ global.messages['en'] = {
   "Xml-Rpc Count": "Xml-Rpc Count",
   "Yes, really erase {0} comment": "Yes, really erase {0} comment",
   "Yes, really erase {0} comments": "Yes, really erase {0} comments",
-  "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}.": "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}.",
+  "You (or someone pretending to be you) requested to reset your account password for the site {0} at <{1}>.": "You (or someone pretending to be you) requested to reset your account password for the site {0} at <{1}>.",
   "You are about to delete a comment by {0}.": "You are about to delete a comment by {0}.",
   "You are about to delete a comment thread consisting of {0} postings.": "You are about to delete a comment thread consisting of {0} postings.",
   "You are about to delete a poll by user {0}.": "You are about to delete a poll by user {0}.",

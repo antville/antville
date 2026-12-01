@@ -2132,10 +2132,10 @@ msgstr[1] "Yes, really erase {0} comments"
 #, java-format
 msgid ""
 "You (or someone pretending to be you) requested to reset your account "
-"password for the site {0} at {1}."
+"password for the site {0} at <{1}>."
 msgstr ""
 "You (or someone pretending to be you) requested to reset your account "
-"password for the site {0} at {1}."
+"password for the site {0} at <{1}>."
 
 #: Comment/Comment.js:242
 #, java-format

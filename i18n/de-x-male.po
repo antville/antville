@@ -2464,10 +2464,10 @@ msgstr[1] "Ja, {0} Kommentare sollen wirklich gelöscht werden"
 #, java-format
 msgid ""
 "You (or someone pretending to be you) requested to reset your account "
-"password for the site {0} at {1}."
+"password for the site {0} at <{1}>."
 msgstr ""
 "Sie (oder jemand, der sich für Sie ausgibt) hat beantragt, Ihr Kennwort für "
-"die Website {0} unter {1} zurückzusetzen."
+"die Website {0} unter <{1}> zurückzusetzen."
 
 #: /Users/tobi/Projects/antville/current/code/Comment/Comment.js:238
 #, java-format

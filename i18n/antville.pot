@@ -2229,7 +2229,7 @@ msgstr[1] ""
 
 #: User/$User.skin:198
 #, java-format
-msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}."
+msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at <{1}>."
 msgstr ""
 
 #: Comment/Comment.js:242
