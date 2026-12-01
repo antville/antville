@@ -196,7 +196,7 @@ else
 <% gettext 'Hello {0}.' <% user.name %> %>
 
 <% gettext "You (or someone pretending to be you) requested to reset your
-      account password for the site {0} at {1}." <% site.title %> <% site.href %> %>
+      account password for the site {0} at <{1}>." <% site.title %> <% site.href %> %>
 
 <% gettext "To confirm the request please click the link below." %>
 <% gettext "You will then be asked to change your password." %>
