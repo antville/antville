@@ -2054,7 +2054,7 @@ msgstr[1] ""
 #, java-format
 msgid ""
 "You (or someone pretending to be you) requested to reset your account "
-"password for the site {0} at {1}."
+"password for the site {0} at <{1}>."
 msgstr ""
 
 #: Comment/Comment.js:241
