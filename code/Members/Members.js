@@ -133,7 +133,10 @@ Members.prototype.reset_action = function() {
       if (!user || user.email !== req.postParams.email) {
         throw Error(gettext('Username and e-mail address do not match.'))
       }
-      var token = User.getSalt();
+      // URL-safe Base64 without padding, so the token survives being part of a link in a mail
+      var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, 32);
+      new java.security.SecureRandom().nextBytes(bytes);
+      var token = String(java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
       user.setMetadata('resetToken', token);
       sendMail(user.email, gettext('[{0}] Password reset confirmation', root.title),
           user.renderSkinAsString('$User#notify_reset', {

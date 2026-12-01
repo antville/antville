@@ -201,7 +201,7 @@ else
 <% gettext "To confirm the request please click the link below." %>
 <% gettext "You will then be asked to change your password." %>
 
-<% param.href %>?user=<% user.id %>&token=<% param.token %>
+<<% param.href %>?user=<% user.id %>&token=<% param.token %>>
 
 <% gettext "Best regards." %>
 <% gettext "The Management" %>
