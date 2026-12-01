@@ -335,6 +335,7 @@ User.autoLogin = function() {
 
 /** @constant */
 User.BEARER_TTL = 60; // seconds a Formica bearer token stays valid
+User.RESET_TOKEN_TTL = 60 * 60; // seconds a password reset token stays valid
 
 /**
  * Issues a short-lived bearer token proving `user` is logged in, scoped to
