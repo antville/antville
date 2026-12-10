@@ -57,21 +57,7 @@ Layout.convert = function(fpath) {
 
   // Code copied from global convert.js file in updater app
   // ******************************************************
-  var styles = {
-    "bgcolor": "background color",
-    "linkcolor": "link color",
-    "alinkcolor": "active link color",
-    "vlinkcolor": "visited link color",
-    "titlefont": "big font",
-    "titlesize": "big font size",
-    "titlecolor": "big font color",
-    "textfont": "base font",
-    "textsize": "base font size",
-    "textcolor": "base font color",
-    "smallfont": "small font",
-    "smallsize": "small font size",
-    "smallcolor": "small font color"
-  }
+  var styles = Layout.STYLES;
 
   var values = function(metadata) {
     if (!metadata) {

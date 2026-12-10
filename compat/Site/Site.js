@@ -163,6 +163,18 @@ Site.prototype.image_macro = function() {
   return global.image_macro.apply(global, arguments);
 }
 
+// Support the old <% site.topiclist %> macro, including its item prefix and suffix
+Site.prototype.topiclist_macro = function(param) {
+  var limit = Math.min(param.limit || 25, 100);
+  for (let item of this.tags.get(Tags.ALL).list(0, limit)) {
+    var tag = item.constructor === Tag ? item : item.get(0);
+    res.write(param.itemprefix || String.EMPTY);
+    html.link({href: tag.href()}, encode(tag.name));
+    res.write(param.itemsuffix || String.EMPTY);
+  }
+  return;
+}
+
 Site.prototype.xmlbutton_macro = function(param) {
   param.linkto = this.href("rss.xml");
   image_macro(param, "/xmlbutton.gif");

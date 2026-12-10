@@ -15,6 +15,39 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// Old layout settings and the names of the values which replaced them
+Layout.STYLES = {
+  "bgcolor": "background color",
+  "linkcolor": "link color",
+  "alinkcolor": "active link color",
+  "vlinkcolor": "visited link color",
+  "titlefont": "big font",
+  "titlesize": "big font size",
+  "titlecolor": "big font color",
+  "textfont": "base font",
+  "textsize": "base font size",
+  "textcolor": "base font color",
+  "smallfont": "small font",
+  "smallsize": "small font size",
+  "smallcolor": "small font color"
+};
+
+// Names used by the default Site#values skin
+Layout.STYLE_FALLBACKS = {
+  "titlefont": "title font",
+  "titlecolor": "title color",
+  "textfont": "text font",
+  "textcolor": "text color"
+};
+
+// Support old macros like <% layout.linkcolor %>
+Object.keys(Layout.STYLES).forEach(function(key) {
+  Layout.prototype[key + "_macro"] = function(param) {
+    var fallback = Layout.STYLE_FALLBACKS[key];
+    return value_macro(param, Layout.STYLES[key]) || (fallback && value_macro(param, fallback));
+  };
+});
+
 relocateProperty(Layout, "alias", "name");
 relocateProperty(Layout, "parent", "ancestor");
 relocateProperty(Layout, "createtime", "created");

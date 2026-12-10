@@ -217,6 +217,11 @@ function spacer_macro(param) {
   return image_macro(param);
 }
 
+// Support old macros like <% pixel image as="url" name="dot" %> which render a layout image
+function pixel_macro(param) {
+  return res.handlers.layout.image_macro(param, param.name);
+}
+
 function fakemail_macro(param) {
 	var tldList = ["com", "net", "org", "mil", "edu", "de", "biz", "de", "ch",
 	    "at", "ru", "de", "tv", "com", "st", "br", "fr", "de", "nl", "dk",
