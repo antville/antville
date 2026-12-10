@@ -57,12 +57,14 @@ Root.prototype.extractMessages = function(script, scanDirs, potFile) {
  * @param {Object} key The message ID.
  * @param {Object} context The context of the message.
  * @example cgettext('comment', 'verb')
+ * @example cgettext('Posted by {0}', 'byline', name)
  * @returns {String}
  */
-function cgettext(key, context) {
+function cgettext(key, context /*, value1, value2, ...*/) {
   var msgId = cgettext.getKey(key, context);
   var text = jala.i18n.translate(msgId);
-  return text === msgId ? key : text;
+  var values = Array.prototype.slice.call(arguments, 2);
+  return jala.i18n.formatMessage(text === msgId ? key : text, values);
 }
 
 /**
@@ -87,15 +89,12 @@ function gettext_macro(param, text /*, value1, value2, ...*/) {
   if (!text) {
     return;
   }
-  var re = gettext_macro.REGEX;
-  var args = [text.toString().replace(re, String.SPACE)];
-  for (var i=2; i<arguments.length; i+=1) {
-    args.push(arguments[i]);
-  }
+  var message = text.toString().replace(gettext_macro.REGEX, String.SPACE);
+  var values = Array.prototype.slice.call(arguments, 2);
   if (param.context) {
-    return cgettext.call(this, args[0], param.context);
+    return cgettext.apply(this, [message, param.context].concat(values));
   }
-  return gettext.apply(this, args);
+  return gettext.apply(this, [message].concat(values));
 }
 
 /**
