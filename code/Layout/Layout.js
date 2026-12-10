@@ -475,10 +475,8 @@ Layout.prototype.image_macro = function(param, name, mode) {
     return;
   }
 
-  mode || (mode = param.as);
   var action = param.linkto;
   delete(param.name);
-  delete(param.as);
   delete(param.linkto);
 
   switch (mode) {

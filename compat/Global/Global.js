@@ -147,6 +147,20 @@ function topiclist_macro(param) {
   return;
 }
 
+// Superseded by the gettext macro
+function message_macro(param) {
+  if (param.values) {
+    var allowed = param.values.split(/\s*,\s*/).every(function(name) {
+      return mayDebugProperty(name.split(".").pop());
+    });
+    if (!allowed) {
+      console.warn("message: “values” is no longer supported, use the gettext macro instead");
+      return;
+    }
+  }
+  return jala.i18n.message_macro(param);
+}
+
 function username_macro(param) {
   if (!session.user) {
     return;
