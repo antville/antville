@@ -2420,54 +2420,65 @@ msgstr ""
 msgid "[{0}] Welcome to {1}!"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added an account”
 #: User/User.js:24
-msgid "a account // accusative"
+msgid "a account // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a choice”
 #: Choice/Choice.js:24
-msgid "a choice // accusative"
+msgid "a choice // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi posted a comment”
 #: Story/$Story.skin:50
 #: Comment/Comment.js:24
-msgid "a comment // accusative"
+msgid "a comment // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a file”
 #: File/File.js:24
-msgid "a file // accusative"
+msgid "a file // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added an image”
 #: Image/Image.js:26
-msgid "a image // accusative"
+msgid "a image // object"
 msgstr ""
 
 #: Layout/Layout.js:24
 msgid "a layout"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a membership”
 #: Membership/Membership.js:24
-msgid "a membership // accusative"
+msgid "a membership // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a poll”
 #: Poll/Poll.js:24
-msgid "a poll // accusative"
+msgid "a poll // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a site”
 #: Site/Site.js:24
-msgid "a site // accusative"
+msgid "a site // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a skin”
 #: Skin/Skin.js:24
-msgid "a skin // accusative"
+msgid "a skin // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi posted a story”
 #: Story/Story.js:24
 #: Story/$Story.skin:50
-msgid "a story // accusative"
+msgid "a story // object"
 msgstr ""
 
+#. object of a sentence, e.g. “tobi added a tag”
 #: Tag/Tag.js:24
-msgid "a tag // accusative"
+msgid "a tag // object"
 msgstr ""
 
 #: Vote/Vote.js:24
@@ -2720,8 +2731,9 @@ msgstr ""
 msgid "polls"
 msgstr ""
 
+#. e.g. “tobi posted a story”
 #: Story/$Story.skin:50
-msgid "posted // has posted"
+msgid "posted // past tense"
 msgstr ""
 
 #: Admin/$Admin.skin:244
@@ -2802,8 +2814,9 @@ msgstr ""
 msgid "trusted"
 msgstr ""
 
+#. e.g. “tobi updated a story”
 #: Story/$Story.skin:50
-msgid "updated // has updated"
+msgid "updated // past tense"
 msgstr ""
 
 #: Site/Site.js:952

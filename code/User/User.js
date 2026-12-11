@@ -21,7 +21,8 @@
 
 markgettext('Account');
 markgettext('account');
-markgettext('a account // accusative');
+// l10n: object of a sentence, e.g. “tobi added an account”
+markgettext('a account', 'object');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');

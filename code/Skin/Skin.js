@@ -21,7 +21,8 @@
 
 markgettext('Skin');
 markgettext('skin');
-markgettext('a skin // accusative');
+// l10n: object of a sentence, e.g. “tobi added a skin”
+markgettext('a skin', 'object');
 
 /**
  *

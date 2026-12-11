@@ -23,7 +23,8 @@ app.addRepository("modules/helma/Http.js");
 
 markgettext('Image');
 markgettext('image');
-markgettext('a image // accusative');
+// l10n: object of a sentence, e.g. “tobi added an image”
+markgettext('a image', 'object');
 
 this.handleMetadata('contentLength');
 this.handleMetadata('contentType');

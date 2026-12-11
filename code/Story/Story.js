@@ -21,7 +21,12 @@
 
 markgettext('Story');
 markgettext('story');
-markgettext('a story // accusative');
+// l10n: object of a sentence, e.g. “tobi posted a story”
+markgettext('a story', 'object');
+// l10n: e.g. “tobi posted a story”
+markgettext('posted', 'past tense');
+// l10n: e.g. “tobi updated a story”
+markgettext('updated', 'past tense');
 
 this.handleMetadata('title');
 this.handleMetadata('text');

@@ -21,7 +21,8 @@
 
 markgettext('Site');
 markgettext('site');
-markgettext('a site // accusative');
+// l10n: object of a sentence, e.g. “tobi added a site”
+markgettext('a site', 'object');
 
 this.handleMetadata('archiveMode');
 this.handleMetadata('callbackMode');
