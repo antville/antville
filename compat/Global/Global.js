@@ -269,3 +269,38 @@ function cgettext(key, context /*, value1, value2, ...*/) {
   var values = Array.prototype.slice.call(arguments, 2);
   return pgettext.apply(this, [context, key].concat(values));
 }
+
+// Old layout settings and the names of the values which replaced them
+var LAYOUT_STYLES = {
+  "bgcolor": "background color",
+  "linkcolor": "link color",
+  "alinkcolor": "active link color",
+  "vlinkcolor": "visited link color",
+  "titlefont": "big font",
+  "titlesize": "big font size",
+  "titlecolor": "big font color",
+  "textfont": "base font",
+  "textsize": "base font size",
+  "textcolor": "base font color",
+  "smallfont": "small font",
+  "smallsize": "small font size",
+  "smallcolor": "small font color"
+};
+
+// Names used by the default Site#values skin
+var LAYOUT_STYLE_FALLBACKS = {
+  "titlefont": "title font",
+  "titlecolor": "title color",
+  "textfont": "text font",
+  "textcolor": "text color"
+};
+
+// Support old macros for layout settings, which are values now
+function addStyleMacros(Prototype) {
+  Object.keys(LAYOUT_STYLES).forEach(function(key) {
+    Prototype.prototype[key + "_macro"] = function(param) {
+      var fallback = LAYOUT_STYLE_FALLBACKS[key];
+      return value_macro(param, LAYOUT_STYLES[key]) || (fallback && value_macro(param, fallback));
+    };
+  });
+}

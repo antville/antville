@@ -57,7 +57,7 @@ Layout.convert = function(fpath) {
 
   // Code copied from global convert.js file in updater app
   // ******************************************************
-  var styles = Layout.STYLES;
+  var styles = LAYOUT_STYLES;
 
   var values = function(metadata) {
     if (!metadata) {

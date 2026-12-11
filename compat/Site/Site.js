@@ -26,6 +26,9 @@ relocateProperty(Site, "showdays", "pageSize");
 addPropertyMacro(Site, "tagline");
 addPropertyMacro(Site, "email");
 
+// Support old macros like <% site.linkcolor %>
+addStyleMacros(Site);
+
 Site.prototype.__defineGetter__("online", function() {
   return this.mode === Site.PUBLIC;
 });
