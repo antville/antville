@@ -529,7 +529,7 @@ HopObject.prototype.kind_macro = function(param) {
   var type = this.constructor.name.toLowerCase();
   switch (type) {
     default:
-    res.write(cgettext((param.prefix || String.EMPTY) + type, 'accusative'));
+    res.write(cgettext((param.prefix || String.EMPTY) + type, 'object'));
     param.prefix = null;
     break;
   }

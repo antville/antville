@@ -21,7 +21,8 @@
 
 markgettext('Tag');
 markgettext('tag');
-markgettext('a tag // accusative');
+// l10n: object of a sentence, e.g. “tobi added a tag”
+markgettext('a tag', 'object');
 
 /**
  * @constant

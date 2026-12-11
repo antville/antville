@@ -21,7 +21,8 @@
 
 markgettext('Account');
 markgettext('account');
-markgettext('a account // accusative');
+// l10n: object of a sentence, e.g. “tobi added an account”
+markgettext('a account', 'object');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');
@@ -622,7 +623,7 @@ User.prototype.export_action = function() {
   if (job.method === 'export') {
     param.status = gettext('The account data will be available for download from here within the next days.');
   } else if (this.exportError) {
-    param.error = gettext('The last export attempt failed: {0}', this.exportError);
+    param.error = gettext('The export failed: {0}', this.exportError);
   }
 
   res.data.title = 'Export Account ' + this.name;

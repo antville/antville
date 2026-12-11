@@ -1701,6 +1701,12 @@ msgstr ""
 msgid "The file was successfully added."
 msgstr "The file was successfully added."
 
+#: User/User.js:626
+#: Site/Site.js:809
+#, java-format
+msgid "The export failed: {0}"
+msgstr "The export failed: {0}"
+
 #: Images/Images.js:79
 msgid "The image was successfully added."
 msgstr "The image was successfully added."
@@ -2340,52 +2346,63 @@ msgstr "[{0}] Warning: Site will be deleted"
 msgid "[{0}] Welcome to {1}!"
 msgstr "[{0}] Welcome to {1}!"
 
+#. object of a sentence, e.g. “tobi added an account”
 #: User/User.js:24
-msgid "a account // accusative"
+msgid "a account // object"
 msgstr "an account"
 
+#. object of a sentence, e.g. “tobi added a choice”
 #: Choice/Choice.js:24
-msgid "a choice // accusative"
+msgid "a choice // object"
 msgstr "a choice"
 
+#. object of a sentence, e.g. “tobi posted a comment”
 #: Story/$Story.skin:50 Comment/Comment.js:24
-msgid "a comment // accusative"
+msgid "a comment // object"
 msgstr "a comment"
 
+#. object of a sentence, e.g. “tobi added a file”
 #: File/File.js:24
-msgid "a file // accusative"
+msgid "a file // object"
 msgstr "a file"
 
+#. object of a sentence, e.g. “tobi added an image”
 #: Image/Image.js:26
-msgid "a image // accusative"
+msgid "a image // object"
 msgstr "an image"
 
 #: Layout/Layout.js:24
 msgid "a layout"
 msgstr "a layout"
 
+#. object of a sentence, e.g. “tobi added a membership”
 #: Membership/Membership.js:24
-msgid "a membership // accusative"
+msgid "a membership // object"
 msgstr "a membership"
 
+#. object of a sentence, e.g. “tobi added a poll”
 #: Poll/Poll.js:24
-msgid "a poll // accusative"
+msgid "a poll // object"
 msgstr "a poll"
 
+#. object of a sentence, e.g. “tobi added a site”
 #: Site/Site.js:24
-msgid "a site // accusative"
+msgid "a site // object"
 msgstr "a site"
 
+#. object of a sentence, e.g. “tobi added a skin”
 #: Skin/Skin.js:24
-msgid "a skin // accusative"
+msgid "a skin // object"
 msgstr "a skin"
 
+#. object of a sentence, e.g. “tobi posted a story”
 #: Story/$Story.skin:50 Story/Story.js:24
-msgid "a story // accusative"
+msgid "a story // object"
 msgstr "a story"
 
+#. object of a sentence, e.g. “tobi added a tag”
 #: Tag/Tag.js:24
-msgid "a tag // accusative"
+msgid "a tag // object"
 msgstr "a tag"
 
 #: Vote/Vote.js:24
@@ -2602,8 +2619,9 @@ msgstr "poll"
 msgid "polls"
 msgstr "polls"
 
+#. e.g. “tobi posted a story”
 #: Story/$Story.skin:50
-msgid "posted // has posted"
+msgid "posted // past tense"
 msgstr "posted"
 
 #: Admin/$Admin.skin:244
@@ -2675,8 +2693,9 @@ msgstr "tomorrow"
 msgid "trusted"
 msgstr "trusted"
 
+#. e.g. “tobi updated a story”
 #: Story/$Story.skin:50
-msgid "updated // has updated"
+msgid "updated // past tense"
 msgstr "updated"
 
 #: Site/Site.js:936
@@ -2939,11 +2958,10 @@ msgstr[1] "{0} years ago"
 msgid "{0} {1} Error"
 msgstr "{0} {1} Error"
 
-#: Story/$Story.skin:50
+#. e.g. “{3 days ago} {admin} {posted} {a story} on {Antville}”
+#: Story/$Story.skin:51
 #, java-format
-msgid ""
-"{0} {1} {2} {3} on {4} // e.g. “{3 days ago} {admin} {posted} {a story} on "
-"{Antville}”"
+msgid "{0} {1} {2} {3} on {4}"
 msgstr "{0} {1} {2} {3} on {4}"
 
 #: Root/$Root.skin:98
