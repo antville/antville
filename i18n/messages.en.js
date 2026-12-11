@@ -369,6 +369,7 @@ global.messages['en'] = {
   "The comment was successfully updated.": "The comment was successfully updated.",
   "The easiest way to customize your site is to change its <a href=\"{0}\">settings</a>. You can change the language and time zone or the main title of your site, open or close it and much more.": "The easiest way to customize your site is to change its <a href=\"{0}\">settings</a>. You can change the language and time zone or the main title of your site, open or close it and much more.",
   "The file was successfully added.": "The file was successfully added.",
+  "The export failed: {0}": "The export failed: {0}",
   "The image was successfully added.": "The image was successfully added.",
   "The layout was successfully imported.": "The layout was successfully imported.",
   "The name will be part of the URL of your site.": "The name will be part of the URL of your site.",

@@ -22,8 +22,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Antville-0\n"
 "Report-Msgid-Bugs-To: mail@antville.org\n"
-"POT-Creation-Date: 2026-12-11 10:02+0000\n"
-"PO-Revision-Date: 2026-12-11 10:02+0000\n"
+"POT-Creation-Date: 2026-12-11 10:11+0000\n"
+"PO-Revision-Date: 2026-12-11 10:11+0000\n"
 "Language-Team: The Antville People <mail@antville.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -1843,18 +1843,18 @@ msgstr ""
 msgid "The easiest way to customize your site is to change its <a href=\"{0}\">settings</a>. You can change the language and time zone or the main title of your site, open or close it and much more."
 msgstr ""
 
+#: User/User.js:626
+#: Site/Site.js:809
+#, java-format
+msgid "The export failed: {0}"
+msgstr ""
+
 #: Files/Files.js:60
 msgid "The file was successfully added."
 msgstr ""
 
 #: Images/Images.js:79
 msgid "The image was successfully added."
-msgstr ""
-
-#: User/User.js:626
-#: Site/Site.js:809
-#, java-format
-msgid "The last export attempt failed: {0}"
 msgstr ""
 
 #: Layout/Layout.js:305

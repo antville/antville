@@ -373,6 +373,7 @@ global.messages['de-x-male'] = {
   "The comment was successfully updated.": "Der Kommentar wurde erfolgreich aktualisiert.",
   "The easiest way to customize your site is to change its <a href=\"{0}\">settings</a>. You can change the language and time zone or the main title of your site, open or close it and much more.": "Sie können Ihre Website am einfachsten anpassen, indem Sie deren <a href=\"{0}\">Einstellungen</a> ändern. Sie können die Sprache und Zeitzone oder den Titel der Website ändern, die Website veröffentlichen, einschränken und vieles mehr.",
   "The file was successfully added.": "Die Datei wurde erfolgreich hinzugefügt.",
+  "The export failed: {0}": "Der Export ist fehlgeschlagen: {0}",
   "The image was successfully added.": "Das Bild wurde erfolgreich hinzugefügt.",
   "The layout was successfully imported.": "Das Layout wurde erfolgreich importiert.",
   "The name will be part of the URL of your site.": "Der Name wird zu einem Teil der Internet-Adresse Ihrer Website.",

@@ -806,7 +806,7 @@ Site.prototype.export_action = function() {
   if (job.method === 'export') {
     param.status = gettext('The site data will be available for download from here, soon.');
   } else if (this.exportError) {
-    param.error = gettext('The last export attempt failed: {0}', this.exportError);
+    param.error = gettext('The export failed: {0}', this.exportError);
   }
 
   res.data.title = 'Export Site ' + this.name;

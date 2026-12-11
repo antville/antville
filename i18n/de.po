@@ -1753,6 +1753,12 @@ msgstr ""
 msgid "The file was successfully added."
 msgstr "Die Datei wurde erfolgreich hinzugefügt."
 
+#: User/User.js:626
+#: Site/Site.js:809
+#, java-format
+msgid "The export failed: {0}"
+msgstr "Der Export ist fehlgeschlagen: {0}"
+
 #: Images/Images.js:79
 msgid "The image was successfully added."
 msgstr "Das Bild wurde erfolgreich hinzugefügt."
