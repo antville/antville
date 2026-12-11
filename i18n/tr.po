@@ -197,7 +197,7 @@ msgid "Are you sure you want to proceed?"
 msgstr "Sen Devam etmek istediğinizden emin misiniz?"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Tag/$Tag.skin:34
-#, java-format
+#, fuzzy, java-format
 msgid "Are you sure you want to remove the tag {0}?"
 msgstr "Are sen) etiketini (0 kaldırmak istediğinizden emin misiniz?"
 
@@ -345,7 +345,8 @@ msgstr "Yorum"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "Yorum"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -353,7 +354,7 @@ msgid "Comments"
 msgstr "Yorumlar"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:33
-#, java-format
+#, fuzzy, java-format
 msgid "Comments of the story are {0}"
 msgstr "Hikayenin Yorumlar () 0 oldular"
 
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "Görünen {0} ({1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Download"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "Giriş"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Giriş"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Çıkış"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Story Arşiv"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Abone"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -1681,7 +1686,7 @@ msgid "Subscriptions"
 msgstr "Abonelikleri"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Members/Members.js:346
-#, java-format
+#, fuzzy, java-format
 msgid "Successfully added {0} to the list of members."
 msgstr "Başarıyla (ekledi 0 üyelerin listesini) için."
 
@@ -1695,7 +1700,7 @@ msgid "Successfully subscribed to site {0}."
 msgstr "Başarıyla siteye abone {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/Site.js:637
-#, java-format
+#, fuzzy, java-format
 msgid "Successfully unsubscribed from site {0}."
 msgstr "Başarılı bir site (0 dan) abonelikten."
 
@@ -1842,7 +1847,7 @@ msgid "The site is currently {0}."
 msgstr "Site şu anda {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:136
-#, java-format
+#, fuzzy, java-format
 msgid "The site is scheduled for importing the file {0}. The imported site data will be available within 24 hours."
 msgstr "Site dosya (0 almak için) planlanıyor. Ithal site verileri 24 saat içinde olacaktır."
 
@@ -2161,12 +2166,12 @@ msgid "User name and e-mail address do not match."
 msgstr "Kullanıcı adı ve e-posta adresi uyuşmuyor."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:17
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has added {1} #{2} to the site {3}:"
 msgstr "Kullanıcı {0} eklemiştir {1} # (2 site {3}):"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:27
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has modified {1} #{2} at the site {3}:"
 msgstr "Kullanıcı {0} (değiştirdi 1) # {2} site {3} de:"
 
@@ -2184,7 +2189,8 @@ msgstr "Kullanıcılar"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "Görünüm"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2231,7 +2237,7 @@ msgstr[0] "Evet, gerçekten () yorum 0 silmek"
 msgstr[1] "Evet, gerçekten silmek {0} yorum"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/User/$User.skin:109
-#, java-format
+#, fuzzy, java-format
 msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}."
 msgstr "(Ya da birileri) olmak) adresindeki site (0 hesap parola sıfırlama talep aldatırken {1}."
 
@@ -2251,12 +2257,12 @@ msgid "You are about to delete a story by user {0}."
 msgstr "Hakkında kullanıcı tarafından bir hikaye silmek için {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/File.js:250
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the file {0}."
 msgstr "Hakkında) dosya (0 silmek üzeresiniz."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/Image.js:522
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the image {0}."
 msgstr "Hakkında) görüntü (0 silmek üzeresiniz."
 
@@ -2276,7 +2282,7 @@ msgid "You are about to reset the layout of site {0}."
 msgstr "Hakkında site düzenini sıfırlamak için {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Skin/Skin.js:378
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to reset the skin {0}.{1}."
 msgstr "Hakkında cilt (sıfırlamak için 0). {1}."
 
@@ -2334,12 +2340,12 @@ msgid "Your password was changed."
 msgstr "Şifreniz güncellenmiştir."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:196
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from anonymous user"
 msgstr "[(Anonim kullanıcının 0)] Mesaj"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:195
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from user {1}"
 msgstr "[(Kullanıcının 0)] Mesaj {1}"
 
@@ -2461,7 +2467,8 @@ msgid "images"
 msgstr "görüntüler"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "içinde"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

@@ -345,7 +345,8 @@ msgstr "Comment"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "Comment"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "Feiceáil {0} (de {1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Download"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "Logáil isteach"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Logáil isteach"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Logáil Amach"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1075,7 +1079,7 @@ msgid "One Antville installation can easily host up to several thousands of <a h
 msgstr "Is féidir suiteáil Antville ósta go héasca go dtí roinnt mílte de <a href=\"{0}\">shuíomhanna</a> ."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Members/Members.js:331
-#, java-format
+#, fuzzy, java-format
 msgid "One user found."
 msgid_plural "{0} users found."
 msgstr[0] "Úsáideoir amháin aimsithe."
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Story Cartlann"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Liostáil le"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2161,12 +2166,12 @@ msgid "User name and e-mail address do not match."
 msgstr "Ní ainm úsáideora agus an seoladh r-phoist mhargadh."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:17
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has added {1} #{2} to the site {3}:"
 msgstr "Úsáideoir {0} curtha isteach {1} # {2} (3 go dtí an suíomh):"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:27
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has modified {1} #{2} at the site {3}:"
 msgstr "Úsáideoir {0} tar éis modhnú a {1} # {2} (3 ag an suíomh):"
 
@@ -2184,7 +2189,8 @@ msgstr "Úsáideoirí"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "View"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2461,7 +2467,8 @@ msgid "images"
 msgstr "íomhánna"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "i"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

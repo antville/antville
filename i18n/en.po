@@ -846,11 +846,13 @@ msgid "Login"
 msgstr "Login"
 
 #: Membership/Membership.skin:18 Members/$Members.skin:77
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Login"
 
 #: Membership/Membership.skin:7
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Logout"
 
 #: Membership/Membership.js:54 Site/Site.js:88
@@ -1538,7 +1540,8 @@ msgid "Stylesheet"
 msgstr "Stylesheet"
 
 #: Membership/Membership.skin:9
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Subscribe"
 
 #: Members/$Members.skin:17
@@ -2348,27 +2351,32 @@ msgstr "[{0}] Welcome to {1}!"
 
 #. object of a sentence, e.g. “tobi added an account”
 #: User/User.js:24
-msgid "a account // object"
+msgctxt "object"
+msgid "a account"
 msgstr "an account"
 
 #. object of a sentence, e.g. “tobi added a choice”
 #: Choice/Choice.js:24
-msgid "a choice // object"
+msgctxt "object"
+msgid "a choice"
 msgstr "a choice"
 
 #. object of a sentence, e.g. “tobi posted a comment”
 #: Story/$Story.skin:50 Comment/Comment.js:24
-msgid "a comment // object"
+msgctxt "object"
+msgid "a comment"
 msgstr "a comment"
 
 #. object of a sentence, e.g. “tobi added a file”
 #: File/File.js:24
-msgid "a file // object"
+msgctxt "object"
+msgid "a file"
 msgstr "a file"
 
 #. object of a sentence, e.g. “tobi added an image”
 #: Image/Image.js:26
-msgid "a image // object"
+msgctxt "object"
+msgid "a image"
 msgstr "an image"
 
 #: Layout/Layout.js:24
@@ -2377,32 +2385,38 @@ msgstr "a layout"
 
 #. object of a sentence, e.g. “tobi added a membership”
 #: Membership/Membership.js:24
-msgid "a membership // object"
+msgctxt "object"
+msgid "a membership"
 msgstr "a membership"
 
 #. object of a sentence, e.g. “tobi added a poll”
 #: Poll/Poll.js:24
-msgid "a poll // object"
+msgctxt "object"
+msgid "a poll"
 msgstr "a poll"
 
 #. object of a sentence, e.g. “tobi added a site”
 #: Site/Site.js:24
-msgid "a site // object"
+msgctxt "object"
+msgid "a site"
 msgstr "a site"
 
 #. object of a sentence, e.g. “tobi added a skin”
 #: Skin/Skin.js:24
-msgid "a skin // object"
+msgctxt "object"
+msgid "a skin"
 msgstr "a skin"
 
 #. object of a sentence, e.g. “tobi posted a story”
 #: Story/$Story.skin:50 Story/Story.js:24
-msgid "a story // object"
+msgctxt "object"
+msgid "a story"
 msgstr "a story"
 
 #. object of a sentence, e.g. “tobi added a tag”
 #: Tag/Tag.js:24
-msgid "a tag // object"
+msgctxt "object"
+msgid "a tag"
 msgstr "a tag"
 
 #: Vote/Vote.js:24
@@ -2443,7 +2457,8 @@ msgid "comment"
 msgstr "comment"
 
 #: Global/i18n.js:59
-msgid "comment // verb"
+msgctxt "verb"
+msgid "comment"
 msgstr "comment"
 
 #: Admin/$Admin.skin:152
@@ -2621,7 +2636,8 @@ msgstr "polls"
 
 #. e.g. “tobi posted a story”
 #: Story/$Story.skin:50
-msgid "posted // past tense"
+msgctxt "past tense"
+msgid "posted"
 msgstr "posted"
 
 #: Admin/$Admin.skin:244
@@ -2695,7 +2711,8 @@ msgstr "trusted"
 
 #. e.g. “tobi updated a story”
 #: Story/$Story.skin:50
-msgid "updated // past tense"
+msgctxt "past tense"
+msgid "updated"
 msgstr "updated"
 
 #: Site/Site.js:936

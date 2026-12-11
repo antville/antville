@@ -345,7 +345,8 @@ msgstr "Kumment"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "Kumment"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -455,7 +456,7 @@ msgstr "Oħloq sit. Hija tieħu biss ftit klikks."
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:33
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:104
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:37
-#, java-format
+#, fuzzy, java-format
 msgid "Created by {0} on {1}"
 msgstr "Maħluqa mill {0} (fuq 1)"
 
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "Wiri {0} (ta &#39;{1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Download"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -835,7 +837,7 @@ msgstr "L-aħħar aġġornament"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:36
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:107
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:40
-#, java-format
+#, fuzzy, java-format
 msgid "Last modified by {0} on {1}"
 msgstr "Immodifikat l-aħħar mill {0} (fuq 1)"
 
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "Login"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Login"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Logout"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Story Arkivju"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Abbona"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -1957,7 +1962,7 @@ msgid "This message was sent to you by the user {0} of the site {1} [1]."
 msgstr "Dan il-messaġġ kien mibgħuta lilek mill-utent {0} tas-sit {1} [1]."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:38
-#, java-format
+#, fuzzy, java-format
 msgid "This poll was closed by {0} on {1}"
 msgstr "Din l-elezzjoni ġiet magħluqa permezz {0} (fuq 1)"
 
@@ -1967,7 +1972,7 @@ msgid "This site is going to be deleted completely and irreversibly after {0}."
 msgstr "Dan is-sit se tkun imħassra kompletament u li jimxi irreversibbilment wara {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/Site.skin:10
-#, java-format
+#, fuzzy, java-format
 msgid "This site was created by {0} on {1}."
 msgstr "Dan is-sit ġiet maħluqa minn {0} (fuq 1)."
 
@@ -2184,7 +2189,8 @@ msgstr "Utenti"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "View"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2461,7 +2467,8 @@ msgid "images"
 msgstr "stampi"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "fl"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30
@@ -2668,7 +2675,7 @@ msgstr "{0} ta &#39;{1}"
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:3
 #: /Users/tobi/Projects/helma/apps/antville/code/Skin/$Skin.skin:48
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:36
-#, java-format
+#, fuzzy, java-format
 msgid "{0} on {1}"
 msgstr "{0} (fuq 1)"
 

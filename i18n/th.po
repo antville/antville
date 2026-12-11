@@ -29,7 +29,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Global/Global.js:982
-#, java-format
+#, fuzzy, java-format
 msgid "({0} character)"
 msgid_plural "({0} characters)"
 msgstr[0] "({0} ตัวอักษร)"
@@ -345,7 +345,8 @@ msgstr "คิดเห็น"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "คิดเห็น"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "แสดง {0} (จาก {1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Download"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -673,7 +675,7 @@ msgid "Find"
 msgstr "พบ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/Site.js:609
-#, java-format
+#, fuzzy, java-format
 msgid "Found {0} result."
 msgid_plural "Found {0} results."
 msgstr[0] "พบ {0} ผล"
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "เข้าสู่ระบบ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "เข้าสู่ระบบ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "ออกจากระบบ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Archive Story"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "สมัครสมาชิก"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2184,7 +2189,8 @@ msgstr "Users"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "ดู"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2224,7 +2230,7 @@ msgid "Welcome to ‚Äú{0}‚Äù, {1}. Have fun!"
 msgstr "Welcome to, AU {0}, AU, {1} สนุก!"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/$Comment.skin:32
-#, java-format
+#, fuzzy, java-format
 msgid "Yes, really erase {0} comment"
 msgid_plural "Yes, really erase {0} comments"
 msgstr[0] "ใช่จริงๆลบ {0} ความคิดเห็น"
@@ -2461,7 +2467,8 @@ msgid "images"
 msgstr "ภาพ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "ใน"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30
@@ -2604,7 +2611,7 @@ msgstr[1] "{0} รูปภาพ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:232
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:135
-#, java-format
+#, fuzzy, java-format
 msgid "{0} Story"
 msgid_plural "{0} Stories"
 msgstr[0] "{0} Story"
@@ -2612,7 +2619,7 @@ msgstr[1] "(0 เรื่อง)"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:157
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.js:477
-#, java-format
+#, fuzzy, java-format
 msgid "{0} comment"
 msgid_plural "{0} comments"
 msgstr[0] "{0} ความคิดเห็น"
@@ -2650,7 +2657,7 @@ msgstr[0] "{0} ภาพ"
 msgstr[1] "{0} ภาพ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:160
-#, java-format
+#, fuzzy, java-format
 msgid "{0} member"
 msgid_plural "{0} members"
 msgstr[0] "{0} สมาชิก"
@@ -2685,7 +2692,7 @@ msgstr[0] "{0} เว็บไซต์สาธารณะ"
 msgstr[1] "{0} เว็บไซต์สาธารณะ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:156
-#, java-format
+#, fuzzy, java-format
 msgid "{0} story"
 msgid_plural "{0} stories"
 msgstr[0] "{0} เรื่องราว"
@@ -2694,7 +2701,7 @@ msgstr[1] "(0 เรื่อง)"
 #: /Users/tobi/Projects/helma/apps/antville/code/Choice/$Choice.skin:26
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:59
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:35
-#, java-format
+#, fuzzy, java-format
 msgid "{0} vote"
 msgid_plural "{0} votes"
 msgstr[0] "{0} ลงคะแนน"

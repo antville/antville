@@ -1010,7 +1010,8 @@ msgstr "Anmeldung"
 
 #: /Users/tobi/Projects/antville/current/code/Members/$Members.skin:63
 #: /Users/tobi/Projects/antville/current/code/Membership/Membership.skin:18
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Anmelden"
 
 #: /Users/tobi/Projects/antville/current/claustra/connect/Connect/$Connect.skin:13
@@ -1021,7 +1022,8 @@ msgid "Login with {0}"
 msgstr "Anmeldung mit {0}"
 
 #: /Users/tobi/Projects/antville/current/code/Membership/Membership.skin:7
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Abmelden"
 
 #: /Users/tobi/Projects/antville/current/code/Site/Site.js:88
@@ -1821,7 +1823,8 @@ msgid "Stylesheet"
 msgstr "Stilvorlagen"
 
 #: /Users/tobi/Projects/antville/current/code/Membership/Membership.skin:9
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Abonnieren"
 
 #: /Users/tobi/Projects/antville/current/code/Members/$Members.skin:17
@@ -2695,28 +2698,33 @@ msgstr "[{0}] Willkommen bei {1}!"
 
 #. object of a sentence, e.g. “tobi added an account”
 #: /Users/tobi/Projects/antville/current/code/User/User.js:24
-msgid "a account // object"
+msgctxt "object"
+msgid "a account"
 msgstr "ein Konto"
 
 #. object of a sentence, e.g. “tobi added a choice”
 #: /Users/tobi/Projects/antville/current/code/Choice/Choice.js:24
-msgid "a choice // object"
+msgctxt "object"
+msgid "a choice"
 msgstr "eine Wahlstimme"
 
 #. object of a sentence, e.g. “tobi posted a comment”
 #: /Users/tobi/Projects/antville/current/code/Comment/Comment.js:24
 #: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:50
-msgid "a comment // object"
+msgctxt "object"
+msgid "a comment"
 msgstr "einen Kommentar"
 
 #. object of a sentence, e.g. “tobi added a file”
 #: /Users/tobi/Projects/antville/current/code/File/File.js:24
-msgid "a file // object"
+msgctxt "object"
+msgid "a file"
 msgstr "eine Datei"
 
 #. object of a sentence, e.g. “tobi added an image”
 #: /Users/tobi/Projects/antville/current/code/Image/Image.js:26
-msgid "a image // object"
+msgctxt "object"
+msgid "a image"
 msgstr "ein Bild"
 
 #: /Users/tobi/Projects/antville/current/code/Layout/Layout.js:24
@@ -2725,33 +2733,39 @@ msgstr "ein Layout"
 
 #. object of a sentence, e.g. “tobi added a membership”
 #: /Users/tobi/Projects/antville/current/code/Membership/Membership.js:24
-msgid "a membership // object"
+msgctxt "object"
+msgid "a membership"
 msgstr "eine Mitgliedschaft"
 
 #. object of a sentence, e.g. “tobi added a poll”
 #: /Users/tobi/Projects/antville/current/code/Poll/Poll.js:24
-msgid "a poll // object"
+msgctxt "object"
+msgid "a poll"
 msgstr "eine Umfrage"
 
 #. object of a sentence, e.g. “tobi added a site”
 #: /Users/tobi/Projects/antville/current/code/Site/Site.js:24
-msgid "a site // object"
+msgctxt "object"
+msgid "a site"
 msgstr "eine Website"
 
 #. object of a sentence, e.g. “tobi added a skin”
 #: /Users/tobi/Projects/antville/current/code/Skin/Skin.js:24
-msgid "a skin // object"
+msgctxt "object"
+msgid "a skin"
 msgstr "einen Skin"
 
 #. object of a sentence, e.g. “tobi posted a story”
 #: /Users/tobi/Projects/antville/current/code/Story/Story.js:24
 #: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:50
-msgid "a story // object"
+msgctxt "object"
+msgid "a story"
 msgstr "einen Beitrag"
 
 #. object of a sentence, e.g. “tobi added a tag”
 #: /Users/tobi/Projects/antville/current/code/Tag/Tag.js:24
-msgid "a tag // object"
+msgctxt "object"
+msgid "a tag"
 msgstr "ein Stichwort"
 
 #: /Users/tobi/Projects/antville/current/code/Vote/Vote.js:24
@@ -2801,7 +2815,8 @@ msgid "comment"
 msgstr "Kommentar"
 
 #: /Users/tobi/Projects/antville/current/code/Global/i18n.js:59
-msgid "comment // verb"
+msgctxt "verb"
+msgid "comment"
 msgstr "Kommentieren"
 
 #: /Users/tobi/Projects/antville/current/code/Admin/$Admin.skin:164
@@ -2998,7 +3013,8 @@ msgstr "Umfragen"
 
 #. e.g. “tobi posted a story”
 #: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:50
-msgid "posted // past tense"
+msgctxt "past tense"
+msgid "posted"
 msgstr "veröffentlichte"
 
 #: /Users/tobi/Projects/antville/current/code/Admin/$Admin.skin:256
@@ -3077,7 +3093,8 @@ msgstr "vertrauenswürdig"
 
 #. e.g. “tobi updated a story”
 #: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:50
-msgid "updated // past tense"
+msgctxt "past tense"
+msgid "updated"
 msgstr "aktualisierte"
 
 #: /Users/tobi/Projects/antville/current/code/Site/Site.js:957

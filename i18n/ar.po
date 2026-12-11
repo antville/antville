@@ -345,7 +345,8 @@ msgstr "تعليق"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "تعليق"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "عرض {0} (من {1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "تنزيل"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "دخول"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "دخول"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "خروج"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1082,7 +1086,7 @@ msgstr[0] "العثور على مستخدم واحد."
 msgstr[1] "{0} موجودة المستخدمين."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/Site.skin:85
-#, java-format
+#, fuzzy, java-format
 msgid "Online for {0} day"
 msgid_plural "Online for {0} days"
 msgstr[0] "على الانترنت ل(اليوم) 0"
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "قصة الأرشيف"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "اشترك"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2184,7 +2189,8 @@ msgstr "المستخدمين"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "رأي"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2461,7 +2467,8 @@ msgid "images"
 msgstr "الصور"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "في"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30
@@ -2562,7 +2569,7 @@ msgid "vote"
 msgstr "تصويت"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/HopObject.js:133
-#, java-format
+#, fuzzy, java-format
 msgid "{0} 401 Error"
 msgstr "{401} 0 خطأ"
 
