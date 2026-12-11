@@ -21,59 +21,25 @@
  */
 
 /**
- * Helma macro wrapper for the gettext() method.
- * @param {Object} param The default Helma macro parameter object.
- * @param {String} text The text used as message ID.
- * @returns {String} Either the translated or the original text.
- * @see jala.i18n.gettext
+ * Global skin macros for translations.
+ * @see jala.I18n#gettext_macro
  */
-function gettext_macro(param, text /*, value1, value2, ...*/) {
-  if (!text) {
-    return;
-  }
-  var message = text.toString().replace(gettext_macro.REGEX, String.SPACE);
-  var values = Array.prototype.slice.call(arguments, 2);
-  if (param.context) {
-    return pgettext.apply(this, [param.context, message].concat(values));
-  }
-  return gettext.apply(this, [message].concat(values));
+function gettext_macro() {
+  return jala.i18n.gettext_macro.apply(jala.i18n, arguments);
 }
 
 /**
- * The regular expression used to reduce multiple whitespace characters.
- * @constant
+ * @see jala.I18n#ngettext_macro
  */
-gettext_macro.REGEX = /\s+/g;
-
-/**
- * Helma macro wrapper for the ngettext() method.
- * @param {Object} param The default Helma macro parameter object.
- * @param {String} singular The text used as the singular message ID.
- * @param {String} plural The text used as the plural message ID.
- * @returns String Either the translated or the original string.
- * @see jala.i18n.ngettext
- */
-function ngettext_macro(param, singular, plural /*, value1, value2, ...*/) {
-  if (!singular || !plural) {
-    return;
-  }
-  var re = gettext_macro.REGEX;
-  var args = [singular.toString().replace(re, String.SPACE), plural.replace(re, String.SPACE)];
-  for (var i=3; i<arguments.length; i+=1) {
-    args.push(arguments[i]);
-  }
-  return ngettext.apply(this, args);
+function ngettext_macro() {
+  return jala.i18n.ngettext_macro.apply(jala.i18n, arguments);
 }
 
 /**
- * Helma macro wrapper for the markgettext() method.
- * @param {Object} param The default Helma macro parameter object.
- * @param {Object} singular The text used as the singular message ID.
- * @param {Object} plural The text used as the plural message ID.
- * @see jala.i18n.markgettext
+ * @see jala.I18n#markgettext_macro
  */
-function markgettext_macro(param, singular, plural) {
-  return markgettext.call(this, singular, plural);
+function markgettext_macro() {
+  return jala.i18n.markgettext_macro.apply(jala.i18n, arguments);
 }
 
 // The gettext for this message is not found by the parser o_O

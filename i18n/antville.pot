@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: antville\n"
 "Report-Msgid-Bugs-To: mail@antville.org\n"
-"POT-Creation-Date: 2026-12-11 11:07+0000\n"
+"POT-Creation-Date: 2026-12-11 11:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1145,7 +1145,7 @@ msgstr ""
 msgid "Posted by {0} on {1}"
 msgstr ""
 
-#: File/$File.skin:14 Global/i18n.js:80 Image/$Image.skin:19
+#: File/$File.skin:14 Global/i18n.js:46 Image/$Image.skin:19
 #: Layout/$Layout.skin:99 Poll/$Poll.skin:15 Skin/$Skin.skin:10
 #: Story/$Story.skin:25
 msgid "Press CTRL & C to copy to clipboard."
