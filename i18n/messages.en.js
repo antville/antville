@@ -644,7 +644,7 @@ global.messages['en'] = {
   "{0} year ago": "{0} year ago",
   "{0} years ago": "{0} years ago",
   "{0} {1} Error": "{0} {1} Error",
-  "{0} {1} {2} {3} on {4} // byline": "{0} {1} {2} {3} on {4}",
+  "{0} {1} {2} {3} on {4}": "{0} {1} {2} {3} on {4}",
   "{0}% in the last 5 min.": "{0}% in the last 5 min.",
   "{0}% total": "{0}% total",
   "{0}Download the archive{1} or click “Export” to create a new one.": "{0}Download the archive{1} or click “Export” to create a new one.",

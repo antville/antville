@@ -2939,9 +2939,10 @@ msgstr[1] "{0} years ago"
 msgid "{0} {1} Error"
 msgstr "{0} {1} Error"
 
-#: Story/$Story.skin:50
+#. e.g. “{3 days ago} {admin} {posted} {a story} on {Antville}”
+#: Story/$Story.skin:51
 #, java-format
-msgid "{0} {1} {2} {3} on {4} // byline"
+msgid "{0} {1} {2} {3} on {4}"
 msgstr "{0} {1} {2} {3} on {4}"
 
 #: Root/$Root.skin:98

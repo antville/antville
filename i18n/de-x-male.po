@@ -3341,9 +3341,10 @@ msgstr[1] "vor {0} Jahren"
 msgid "{0} {1} Error"
 msgstr "{0} {1} Fehler"
 
-#: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:50
+#. e.g. “{3 days ago} {admin} {posted} {a story} on {Antville}”
+#: /Users/tobi/Projects/antville/current/code/Story/$Story.skin:51
 #, java-format
-msgid "{0} {1} {2} {3} on {4} // byline"
+msgid "{0} {1} {2} {3} on {4}"
 msgstr "{0} {2} {1} {3} in {4}"
 
 #: /Users/tobi/Projects/antville/current/code/Root/$Root.skin:98

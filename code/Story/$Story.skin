@@ -47,7 +47,8 @@ else
 <dd>Posted <% this.created text %> by <% this.creator %>.</dd>
 
 <% #update %>
-<dt><% gettext '{0} {1} {2} {3} on {4}' <% story.site.modified text prefix=<strong> suffix=</strong> %> <% story.modifier %> <% if <% story.created %> is <% story.modified %> then <% gettext 'posted' context='has posted' %> else <% gettext 'updated' context='has updated' %> %><% if <% story.type %> is Story then <% gettext 'a story' context=accusative %> else <% gettext 'a comment' context=accusative %> %> <% story.site.title | story.site.link %> context=byline %></dt>
+<% // l10n: e.g. “{3 days ago} {admin} {posted} {a story} on {Antville}” %>
+<dt><% gettext '{0} {1} {2} {3} on {4}' <% story.site.modified text prefix=<strong> suffix=</strong> %> <% story.modifier %> <% if <% story.created %> is <% story.modified %> then <% gettext 'posted' context='has posted' %> else <% gettext 'updated' context='has updated' %> %><% if <% story.type %> is Story then <% gettext 'a story' context=accusative %> else <% gettext 'a comment' context=accusative %> %> <% story.site.title | story.site.link %> %></dt>
 <dd><% story.abstract | story.link class='av-concealed-link' %></dd>
 
 <% #embed %>
