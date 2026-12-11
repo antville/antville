@@ -21,18 +21,6 @@
  */
 
 /**
- * This method is useful for disambiguation of messages (single words most of the time) that have different meanings depending on the context. Example: comment – the verb 'to comment' vs the noun 'a comment'.
- * @param {String} key The message ID.
- * @param {String} context The context of the message.
- * @returns {String}
- * @deprecated Use pgettext(context, key) instead
- */
-function cgettext(key, context /*, value1, value2, ...*/) {
-  var values = Array.prototype.slice.call(arguments, 2);
-  return pgettext.apply(this, [context, key].concat(values));
-}
-
-/**
  * Helma macro wrapper for the gettext() method.
  * @param {Object} param The default Helma macro parameter object.
  * @param {String} text The text used as message ID.
