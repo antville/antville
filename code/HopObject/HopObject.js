@@ -563,11 +563,16 @@ HopObject.prototype.getFormOptions = function() {
  * @param {String} property
  */
 HopObject.prototype.self_macro = function(param, property) {
+  // Metadata records can contain secrets
+  if (this instanceof Metadata || property === 'metadata') {
+    return;
+  }
   if (!property) {
     return this;
   }
   var value = this[property];
-  var isPrivate = value instanceof User || value instanceof Membership;
+  var isPrivate = value instanceof User || value instanceof Membership ||
+      value instanceof Metadata;
   if ((value instanceof HopObject && !isPrivate) || property === '__name__' ||
       mayDebugProperty(property)) {
     return value;

@@ -364,7 +364,7 @@ var console = function(type) {
 
     if (typeof res !== 'undefined') {
       res.debug('<script>console.' + type + '("%c%s", "font-style: italic;", ' +
-          JSON.stringify(argString) + ');</script>');
+          JSON.stringify(argString).replace(/</g, '\\u003c') + ');</script>');
     }
   }
 };
@@ -425,7 +425,9 @@ function defineConstants(ctor /*, arguments */) {
  */
 function mayDebugProperty(name) {
   var secrets = ['hash', 'salt', 'password', 'resettoken'];
-  return secrets.indexOf(String(name).toLowerCase()) < 0 && User.require(User.PRIVILEGED);
+  // Only plain names: the database also matches e.g. names with trailing spaces
+  return /^\w+$/.test(name) && secrets.indexOf(String(name).toLowerCase()) < 0 &&
+      User.require(User.PRIVILEGED);
 }
 
 /**
