@@ -1165,6 +1165,11 @@ function clip_filter(input, param, limit, clipping, delimiter) {
 }
 
 function json_filter(value, param) {
+  // Serialized objects would contain all of their properties, including private ones
+  if (value instanceof HopObject) {
+    console.warn('json: objects cannot be converted');
+    return;
+  }
   return JSON.stringify(value);
 }
 

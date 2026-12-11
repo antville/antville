@@ -567,7 +567,9 @@ HopObject.prototype.self_macro = function(param, property) {
     return this;
   }
   var value = this[property];
-  if (value instanceof HopObject || property === '__name__' || mayDebugProperty(property)) {
+  var isPrivate = value instanceof User || value instanceof Membership;
+  if ((value instanceof HopObject && !isPrivate) || property === '__name__' ||
+      mayDebugProperty(property)) {
     return value;
   }
   console.warn('self: the property “' + property + '” is only available for debugging by administrators');
