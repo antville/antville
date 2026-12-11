@@ -712,6 +712,13 @@ User.prototype.update = function(data) {
   if (data.hash) {
     this.hash = data.hash;
     this.salt = session.data.token;
+
+    // A pending password reset link must not outlive a password change
+    ['resetToken', 'resetTokenExpiry'].forEach(name => {
+      if (this.getMetadata(name)) {
+        this.setMetadata(name, null);
+      }
+    });
   }
 
   if (!(data.email = validateEmail(data.email))) {
