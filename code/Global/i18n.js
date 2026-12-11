@@ -42,6 +42,3 @@ function markgettext_macro() {
   return jala.i18n.markgettext_macro.apply(jala.i18n, arguments);
 }
 
-// The gettext for this message is not found by the parser o_O
-markgettext('Press CTRL & C to copy to clipboard.');
-
