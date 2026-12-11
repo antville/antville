@@ -21,8 +21,6 @@
 
 markgettext('Tag');
 markgettext('tag');
-// l10n: object of a sentence, e.g. “tobi added a tag”
-markgettext('a tag', 'object');
 
 /**
  * @constant

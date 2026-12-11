@@ -523,16 +523,40 @@ HopObject.prototype.macro_macro = function(param, handler) {
 }
 
 /**
- *
+ * Writes the kind of the object including its article, e.g. “a story”,
+ * translated for use as the object of a sentence.
  */
 HopObject.prototype.kind_macro = function(param) {
   var type = this.constructor.name.toLowerCase();
-  var prefix = param.prefix || String.EMPTY;
-  if (prefix === 'a ' && /^[aeio]/.test(type)) {
-    prefix = 'an ';
+  var kinds = {
+    // l10n: object of a sentence, e.g. “tobi added a choice”
+    choice: pgettext('object', 'a choice'),
+    // l10n: object of a sentence, e.g. “tobi posted a comment”
+    comment: pgettext('object', 'a comment'),
+    // l10n: object of a sentence, e.g. “tobi added a file”
+    file: pgettext('object', 'a file'),
+    // l10n: object of a sentence, e.g. “tobi added an image”
+    image: pgettext('object', 'an image'),
+    // l10n: object of a sentence, e.g. “tobi added a membership”
+    membership: pgettext('object', 'a membership'),
+    // l10n: object of a sentence, e.g. “tobi added a poll”
+    poll: pgettext('object', 'a poll'),
+    // l10n: object of a sentence, e.g. “tobi added a site”
+    site: pgettext('object', 'a site'),
+    // l10n: object of a sentence, e.g. “tobi added a skin”
+    skin: pgettext('object', 'a skin'),
+    // l10n: object of a sentence, e.g. “tobi posted a story”
+    story: pgettext('object', 'a story'),
+    // l10n: object of a sentence, e.g. “tobi added a tag”
+    tag: pgettext('object', 'a tag'),
+    // l10n: object of a sentence, e.g. “tobi added an account”
+    user: pgettext('object', 'an account')
+  };
+  // the article used to be passed as prefix, and still is in older skins
+  if (param.prefix === 'a ') {
+    param.prefix = null;
   }
-  res.write(pgettext('object', prefix + type));
-  param.prefix = null;
+  res.write(kinds[type] || type);
   return;
 }
 

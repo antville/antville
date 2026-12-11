@@ -21,8 +21,6 @@
 
 markgettext('File');
 markgettext('file');
-// l10n: object of a sentence, e.g. “tobi added a file”
-markgettext('a file', 'object');
 
 this.handleMetadata('url');
 this.handleMetadata('description');

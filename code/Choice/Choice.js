@@ -21,8 +21,6 @@
 
 markgettext('Choice');
 markgettext('choice');
-// l10n: object of a sentence, e.g. “tobi added a choice”
-markgettext('a choice', 'object');
 
 /**
  *
