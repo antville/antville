@@ -21,42 +21,6 @@
  */
 
 /**
- * Global shortcuts for translations in code.
- * @see jala.I18n#gettext
- */
-function gettext() {
-  return jala.i18n.gettext.apply(jala.i18n, arguments);
-}
-
-/**
- * @see jala.I18n#ngettext
- */
-function ngettext() {
-  return jala.i18n.ngettext.apply(jala.i18n, arguments);
-}
-
-/**
- * @see jala.I18n#pgettext
- */
-function pgettext() {
-  return jala.i18n.pgettext.apply(jala.i18n, arguments);
-}
-
-/**
- * @see jala.I18n#npgettext
- */
-function npgettext() {
-  return jala.i18n.npgettext.apply(jala.i18n, arguments);
-}
-
-/**
- * @see jala.I18n#markgettext
- */
-function markgettext() {
-  return jala.i18n.markgettext.apply(jala.i18n, arguments);
-}
-
-/**
  * Global skin macros for translations.
  * @see jala.I18n#gettext_macro
  */
