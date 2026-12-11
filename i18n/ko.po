@@ -2143,12 +2143,6 @@ msgstr "가동 시간"
 msgid "Used Memory"
 msgstr "사용된 메모리"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "사용자"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "사용자 관리"

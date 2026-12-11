@@ -2143,12 +2143,6 @@ msgstr "Uptime"
 msgid "Used Memory"
 msgstr "Pamięci"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "Użytkownik"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "Administracja użytkownika"

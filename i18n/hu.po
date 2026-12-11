@@ -2143,12 +2143,6 @@ msgstr "Üzemidő"
 msgid "Used Memory"
 msgstr "Használt memória"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "Felhasználó"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "Felhasználó adminisztráció"

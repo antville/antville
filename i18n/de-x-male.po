@@ -2388,10 +2388,6 @@ msgstr ""
 msgid "Uptime"
 msgstr "Betriebszeit"
 
-#: /Users/tobi/Projects/antville/current/code/HopObject/HopObject.js:180
-msgid "User"
-msgstr "Konto"
-
 #: /Users/tobi/Projects/antville/current/code/Members/Members.js:125
 msgid "Username and e-mail address do not match."
 msgstr ""
@@ -2699,7 +2695,7 @@ msgstr "[{0}] Willkommen bei {1}!"
 #. object of a sentence, e.g. “tobi added an account”
 #: /Users/tobi/Projects/antville/current/code/User/User.js:24
 msgctxt "object"
-msgid "a account"
+msgid "an account"
 msgstr "ein Konto"
 
 #. object of a sentence, e.g. “tobi added a choice”
@@ -2724,7 +2720,7 @@ msgstr "eine Datei"
 #. object of a sentence, e.g. “tobi added an image”
 #: /Users/tobi/Projects/antville/current/code/Image/Image.js:26
 msgctxt "object"
-msgid "a image"
+msgid "an image"
 msgstr "ein Bild"
 
 #: /Users/tobi/Projects/antville/current/code/Layout/Layout.js:24

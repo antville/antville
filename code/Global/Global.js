@@ -1427,7 +1427,9 @@ function getLocales(language) {
     locale = locales[i];
     localeString = locale.toString();
     if (localeString && !localeString.contains('_')) {
-      var isTranslated = jala.i18n.getCatalog(jala.i18n.getLocale(localeString));
+      // English needs no catalog as the messages are written in English
+      var isTranslated = localeString === 'en' ||
+          jala.i18n.getCatalog(jala.i18n.getLocale(localeString));
       result.push({
         value: localeString,
         display: (isTranslated ? String.EMPTY : '⚠︎ ') + locale.getDisplayName(locale),

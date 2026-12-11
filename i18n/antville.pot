@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: antville\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 10:45+0000\n"
+"POT-Creation-Date: 2026-12-11 11:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: Global/Global.js:1081
+#: Global/Global.js:1074
 #, java-format
 msgid "({0} character)"
 msgid_plural "({0} characters)"
@@ -374,11 +374,11 @@ msgstr ""
 msgid "Create a site. It only takes a few clicks."
 msgstr ""
 
-#: Global/Global.js:645
+#: Global/Global.js:638
 msgid "Create missing file"
 msgstr ""
 
-#: Global/Global.js:692
+#: Global/Global.js:685
 msgid "Create missing image"
 msgstr ""
 
@@ -1145,7 +1145,7 @@ msgstr ""
 msgid "Posted by {0} on {1}"
 msgstr ""
 
-#: File/$File.skin:14 Global/i18n.js:137 Image/$Image.skin:19
+#: File/$File.skin:14 Global/i18n.js:80 Image/$Image.skin:19
 #: Layout/$Layout.skin:99 Poll/$Poll.skin:15 Skin/$Skin.skin:10
 #: Story/$Story.skin:25
 msgid "Press CTRL & C to copy to clipboard."
@@ -1974,10 +1974,6 @@ msgstr ""
 msgid "Uptime"
 msgstr ""
 
-#: HopObject/HopObject.js:187
-msgid "User"
-msgstr ""
-
 #: Members/Members.js:134
 msgid "Username and e-mail address do not match."
 msgstr ""
@@ -2255,12 +2251,6 @@ msgstr ""
 msgid "[{0}] Welcome to {1}!"
 msgstr ""
 
-#. object of a sentence, e.g. “tobi added an account”
-#: User/User.js:25
-msgctxt "object"
-msgid "a account"
-msgstr ""
-
 #. object of a sentence, e.g. “tobi added a choice”
 #: Choice/Choice.js:25
 msgctxt "object"
@@ -2277,12 +2267,6 @@ msgstr ""
 #: File/File.js:25
 msgctxt "object"
 msgid "a file"
-msgstr ""
-
-#. object of a sentence, e.g. “tobi added an image”
-#: Image/Image.js:27
-msgctxt "object"
-msgid "a image"
 msgstr ""
 
 #: Layout/Layout.js:24
@@ -2335,6 +2319,18 @@ msgstr ""
 
 #: Admin/$Admin.skin:198 Admin/$Admin.skin:244
 msgid "all"
+msgstr ""
+
+#. object of a sentence, e.g. “tobi added an account”
+#: User/User.js:25
+msgctxt "object"
+msgid "an account"
+msgstr ""
+
+#. object of a sentence, e.g. “tobi added an image”
+#: Image/Image.js:27
+msgctxt "object"
+msgid "an image"
 msgstr ""
 
 #: Admin/$Admin.skin:152
@@ -2449,42 +2445,42 @@ msgstr ""
 msgid "in"
 msgstr ""
 
-#: Global/Global.js:1209
+#: Global/Global.js:1202
 #, java-format
 msgid "in {0} day"
 msgid_plural "in {0} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1205
+#: Global/Global.js:1198
 #, java-format
 msgid "in {0} hour"
 msgid_plural "in {0} hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1203
+#: Global/Global.js:1196
 #, java-format
 msgid "in {0} minute"
 msgid_plural "in {0} minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1213
+#: Global/Global.js:1206
 #, java-format
 msgid "in {0} month"
 msgid_plural "in {0} months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1211
+#: Global/Global.js:1204
 #, java-format
 msgid "in {0} week"
 msgid_plural "in {0} weeks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1215
+#: Global/Global.js:1208
 #, java-format
 msgid "in {0} year"
 msgid_plural "in {0} years"
@@ -2570,7 +2566,7 @@ msgstr ""
 msgid "restricted"
 msgstr ""
 
-#: Global/Global.js:1254
+#: Global/Global.js:1247
 msgid "right now"
 msgstr ""
 
@@ -2590,7 +2586,7 @@ msgstr ""
 msgid "skins"
 msgstr ""
 
-#: Global/Global.js:1201
+#: Global/Global.js:1194
 msgid "soon"
 msgstr ""
 
@@ -2614,7 +2610,7 @@ msgstr ""
 msgid "tags"
 msgstr ""
 
-#: Global/Global.js:1207
+#: Global/Global.js:1200
 msgid "tomorrow"
 msgstr ""
 
@@ -2636,7 +2632,7 @@ msgstr ""
 msgid "vote"
 msgstr ""
 
-#: Global/Global.js:1260
+#: Global/Global.js:1253
 msgid "yesterday"
 msgstr ""
 
@@ -2729,7 +2725,7 @@ msgid_plural "{0} days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1262
+#: Global/Global.js:1255
 #, java-format
 msgid "{0} day ago"
 msgid_plural "{0} days ago"
@@ -2758,7 +2754,7 @@ msgstr ""
 msgid "{0} has modified {1} at the site {2}:"
 msgstr ""
 
-#: Global/Global.js:1258
+#: Global/Global.js:1251
 #, java-format
 msgid "{0} hour ago"
 msgid_plural "{0} hours ago"
@@ -2789,14 +2785,14 @@ msgid_plural "{0} mails"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1256
+#: Global/Global.js:1249
 #, java-format
 msgid "{0} minute ago"
 msgid_plural "{0} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1266
+#: Global/Global.js:1259
 #, java-format
 msgid "{0} month ago"
 msgid_plural "{0} months ago"
@@ -2869,14 +2865,14 @@ msgstr ""
 msgid "{0} was successfully reset."
 msgstr ""
 
-#: Global/Global.js:1264
+#: Global/Global.js:1257
 #, java-format
 msgid "{0} week ago"
 msgid_plural "{0} weeks ago"
 msgstr[0] ""
 msgstr[1] ""
 
-#: Global/Global.js:1268
+#: Global/Global.js:1261
 #, java-format
 msgid "{0} year ago"
 msgid_plural "{0} years ago"

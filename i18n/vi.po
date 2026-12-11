@@ -2143,12 +2143,6 @@ msgstr "Thời gian hoạt động"
 msgid "Used Memory"
 msgstr "Được sử dụng bộ nhớ"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "Người sử dụng"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "Quản trị người dùng"

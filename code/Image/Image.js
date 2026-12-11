@@ -24,7 +24,7 @@ app.addRepository("modules/helma/Http.js");
 markgettext('Image');
 markgettext('image');
 // l10n: object of a sentence, e.g. “tobi added an image”
-markgettext('a image', 'object');
+markgettext('an image', 'object');
 
 this.handleMetadata('contentLength');
 this.handleMetadata('contentType');

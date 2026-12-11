@@ -184,7 +184,6 @@ markgettext('Image');
 markgettext('Membership');
 markgettext('Poll');
 markgettext('Story');
-markgettext('User');
 
 HopObject.prototype.delete_action = function() {
   let redirectUrl = req.data.http_referer;
@@ -192,7 +191,8 @@ HopObject.prototype.delete_action = function() {
   if (req.postParams.proceed) {
     try {
       var parent = this._parent;
-      var type = this._prototype;
+      // users are called accounts
+      var type = this._prototype === 'User' ? 'Account' : this._prototype;
       var url = this.constructor.remove.call(this, req.postParams) || parent.href();
 
       res.message = gettext('{0} was successfully deleted.', gettext(type));
@@ -527,12 +527,12 @@ HopObject.prototype.macro_macro = function(param, handler) {
  */
 HopObject.prototype.kind_macro = function(param) {
   var type = this.constructor.name.toLowerCase();
-  switch (type) {
-    default:
-    res.write(pgettext('object', (param.prefix || String.EMPTY) + type));
-    param.prefix = null;
-    break;
+  var prefix = param.prefix || String.EMPTY;
+  if (prefix === 'a ' && /^[aeio]/.test(type)) {
+    prefix = 'an ';
   }
+  res.write(pgettext('object', prefix + type));
+  param.prefix = null;
   return;
 }
 
