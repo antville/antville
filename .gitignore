@@ -2,7 +2,8 @@
 build/
 
 /claustra/
-/docs/
+/docs/*
+!/docs/macros.md
 /jobs/
 /local/
 /lib/
