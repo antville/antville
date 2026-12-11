@@ -21,8 +21,6 @@
 
 markgettext('Poll');
 markgettext('poll');
-// l10n: object of a sentence, e.g. “tobi added a poll”
-markgettext('a poll', 'object');
 
 /**
  * @function

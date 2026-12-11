@@ -345,7 +345,8 @@ msgstr "Коментар"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "Коментар"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "Відображаються записи с {0} (від {1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Завантажити"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "Логін"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Логін"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Вийти"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Історія Архів"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Підписатися"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2138,12 +2143,6 @@ msgstr "Проведене на сайті"
 msgid "Used Memory"
 msgstr "Використовується пам&#39;ять"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "Користувач"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "Адміністрування користувачів"
@@ -2184,7 +2183,8 @@ msgstr "Користувач"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "Погляд"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2461,7 +2461,8 @@ msgid "images"
 msgstr "зображення"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "в"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

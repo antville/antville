@@ -21,63 +21,6 @@
  */
 
 /**
- * This method is called from the build script to extract gettext call strings from scripts and skins.
- * @param {String} script The filename of the script containing the MessageParser code.
- * @param {String} scanDirs The list of directory names to be scanned for i18n.
- * @param {String} potFile The filename for the output POT file.
- */
-Root.prototype.extractMessages = function(script, scanDirs, potFile) {
-  var temp = {print: global.print, readFile: global.readFile};
-  global.print = function(str) {app.log(str);}
-  global.readFile = function(fpath, encoding) {
-    res.push();
-    var file = new helma.File(fpath);
-    file.open({charset: encoding || 'UTF-8'});
-    var str;
-    while ((str = file.readln()) !== null) {
-      res.writeln(str);
-    }
-    file.close();
-    return res.pop();
-  }
-  var args = ['-o', potFile, '-e', 'utf-8'];
-  for (let dir of scanDirs.split(' ')) {
-    args.push(app.dir + '/../' + dir);
-  }
-  var file = new helma.File(script);
-  var MessageParser = new Function(file.readAll());
-  MessageParser.apply(global, args);
-  global.print = temp.print;
-  global.readFile = temp.readFile;
-  return;
-}
-
-/**
- * This method is useful for disambiguation of messages (single words most of the time) that have different meanings depending on the context. Example: comment – the verb 'to comment' vs the noun 'a comment'.
- * @param {Object} key The message ID.
- * @param {Object} context The context of the message.
- * @example cgettext('comment', 'verb')
- * @returns {String}
- */
-function cgettext(key, context /*, value1, value2, ...*/) {
-  var msgId = cgettext.getKey(key, context);
-  var text = jala.i18n.translate(msgId);
-  var values = Array.prototype.slice.call(arguments, 2);
-  return jala.i18n.formatMessage(text === msgId ? key : text, values);
-}
-
-/**
- * Helper method to define the message ID depending on the context.
- * @param {Object} key The message ID.
- * @param {Object} context The context of the message.
- * @returns {String} The message ID, probably suffixed with '//' plus the context
- * @example cgettext.getKey('comment', 'verb') ===> 'comment // verb'
- */
-cgettext.getKey = function(key, context) {
-  return context ? key + ' // ' + context : key;
-}
-
-/**
  * Helma macro wrapper for the gettext() method.
  * @param {Object} param The default Helma macro parameter object.
  * @param {String} text The text used as message ID.
@@ -91,7 +34,7 @@ function gettext_macro(param, text /*, value1, value2, ...*/) {
   var message = text.toString().replace(gettext_macro.REGEX, String.SPACE);
   var values = Array.prototype.slice.call(arguments, 2);
   if (param.context) {
-    return cgettext.apply(this, [message, param.context].concat(values));
+    return pgettext.apply(this, [param.context, message].concat(values));
   }
   return gettext.apply(this, [message].concat(values));
 }

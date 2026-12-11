@@ -45,16 +45,9 @@ app.addRepository('modules/jala/code/HopObject.js');
 app.addRepository('modules/jala/code/ListRenderer.js');
 app.addRepository('modules/jala/code/Utilities.js');
 
-// Adding i18n message files as repositories
-(function() {
-   var dir = new helma.File(app.dir, '../i18n');
-   for (let fname of dir.list()) {
-     fname.endsWith('.js') && app.addRepository(app.dir + '/../i18n/' + fname);
-   }
-})();
-
-// I18n.js needs to be added *after* the message files or the translations get lost
 app.addRepository('modules/jala/code/I18n.js');
+// Load the message catalogs compiled from the .po files
+jala.i18n.loadCatalogs(app.dir + '/../i18n');
 
 // FIXME: Be careful with property names of app.data;
 // they inherit all properties from HopObject!
@@ -1434,7 +1427,9 @@ function getLocales(language) {
     locale = locales[i];
     localeString = locale.toString();
     if (localeString && !localeString.contains('_')) {
-      var isTranslated = jala.i18n.getCatalog(jala.i18n.getLocale(localeString));
+      // English needs no catalog as the messages are written in English
+      var isTranslated = localeString === 'en' ||
+          jala.i18n.getCatalog(jala.i18n.getLocale(localeString));
       result.push({
         value: localeString,
         display: (isTranslated ? String.EMPTY : '⚠︎ ') + locale.getDisplayName(locale),

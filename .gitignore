@@ -13,4 +13,3 @@ build/
 !/static/formica.html
 
 /code/domains.map
-/i18n/*.js

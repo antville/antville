@@ -345,7 +345,8 @@ msgstr "Komentar"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "Komentar"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "Prikazujem {0} ({1} od)"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "Preuzmite"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "Prijava"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "Prijava"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "Odjava"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "Priča Arhiva"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "Potpisati"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2138,12 +2143,6 @@ msgstr "Neprekidno vrijeme rada"
 msgid "Used Memory"
 msgstr "Koristi Memory"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "Korisnik"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "Korisnik uprave"
@@ -2184,7 +2183,8 @@ msgstr "Korisnici"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "Pogled"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2461,7 +2461,8 @@ msgid "images"
 msgstr "slike"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "u"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

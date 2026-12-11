@@ -21,8 +21,6 @@
 
 markgettext('Membership');
 markgettext('membership');
-// l10n: object of a sentence, e.g. “tobi added a membership”
-markgettext('a membership', 'object');
 
 /**
  *

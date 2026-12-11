@@ -184,7 +184,6 @@ markgettext('Image');
 markgettext('Membership');
 markgettext('Poll');
 markgettext('Story');
-markgettext('User');
 
 HopObject.prototype.delete_action = function() {
   let redirectUrl = req.data.http_referer;
@@ -192,7 +191,8 @@ HopObject.prototype.delete_action = function() {
   if (req.postParams.proceed) {
     try {
       var parent = this._parent;
-      var type = this._prototype;
+      // users are called accounts
+      var type = this._prototype === 'User' ? 'Account' : this._prototype;
       var url = this.constructor.remove.call(this, req.postParams) || parent.href();
 
       res.message = gettext('{0} was successfully deleted.', gettext(type));
@@ -523,16 +523,40 @@ HopObject.prototype.macro_macro = function(param, handler) {
 }
 
 /**
- *
+ * Writes the kind of the object including its article, e.g. “a story”,
+ * translated for use as the object of a sentence.
  */
 HopObject.prototype.kind_macro = function(param) {
   var type = this.constructor.name.toLowerCase();
-  switch (type) {
-    default:
-    res.write(cgettext((param.prefix || String.EMPTY) + type, 'object'));
+  var kinds = {
+    // l10n: object of a sentence, e.g. “tobi added a choice”
+    choice: pgettext('object', 'a choice'),
+    // l10n: object of a sentence, e.g. “tobi posted a comment”
+    comment: pgettext('object', 'a comment'),
+    // l10n: object of a sentence, e.g. “tobi added a file”
+    file: pgettext('object', 'a file'),
+    // l10n: object of a sentence, e.g. “tobi added an image”
+    image: pgettext('object', 'an image'),
+    // l10n: object of a sentence, e.g. “tobi added a membership”
+    membership: pgettext('object', 'a membership'),
+    // l10n: object of a sentence, e.g. “tobi added a poll”
+    poll: pgettext('object', 'a poll'),
+    // l10n: object of a sentence, e.g. “tobi added a site”
+    site: pgettext('object', 'a site'),
+    // l10n: object of a sentence, e.g. “tobi added a skin”
+    skin: pgettext('object', 'a skin'),
+    // l10n: object of a sentence, e.g. “tobi posted a story”
+    story: pgettext('object', 'a story'),
+    // l10n: object of a sentence, e.g. “tobi added a tag”
+    tag: pgettext('object', 'a tag'),
+    // l10n: object of a sentence, e.g. “tobi added an account”
+    user: pgettext('object', 'an account')
+  };
+  // the article used to be passed as prefix, and still is in older skins
+  if (param.prefix === 'a ') {
     param.prefix = null;
-    break;
   }
+  res.write(kinds[type] || type);
   return;
 }
 

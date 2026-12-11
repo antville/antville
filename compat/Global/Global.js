@@ -225,3 +225,9 @@ function renderColorAsString(c) {
 function renderColor(c) {
   return res.write(renderColorAsString(c));
 }
+
+// Superseded by pgettext, which takes the context first
+function cgettext(key, context /*, value1, value2, ...*/) {
+  var values = Array.prototype.slice.call(arguments, 2);
+  return pgettext.apply(this, [context, key].concat(values));
+}

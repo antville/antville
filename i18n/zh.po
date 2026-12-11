@@ -345,7 +345,8 @@ msgstr "评论"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "评论"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "显示{0}（{1}）"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "下载"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "注册"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "注册"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "注销"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "昔日的故事"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "订阅"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -2138,12 +2143,6 @@ msgstr "正常运行时间"
 msgid "Used Memory"
 msgstr "使用的内存"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "用户"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "用户管理"
@@ -2184,7 +2183,8 @@ msgstr "用户"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "视图"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2231,7 +2231,7 @@ msgstr[0] "是的，真的擦除{0}发表评论"
 msgstr[1] "是的，真的擦除{0}评论"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/User/$User.skin:109
-#, java-format
+#, fuzzy, java-format
 msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}."
 msgstr "你（或某人假装是您）要求重设您的网站帐户密码）（0在{1}。"
 
@@ -2281,7 +2281,7 @@ msgid "You are about to reset the skin {0}.{1}."
 msgstr "您将要重置皮肤{0}。{1}。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/Site.js:649
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to unsubscribe from site {0}."
 msgstr "您即将从网站）（0退订。"
 
@@ -2461,7 +2461,8 @@ msgid "images"
 msgstr "图像"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "在"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

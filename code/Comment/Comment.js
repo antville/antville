@@ -21,8 +21,6 @@
 
 markgettext('Comment');
 markgettext('comment');
-// l10n: object of a sentence, e.g. “tobi posted a comment”
-markgettext('a comment', 'object');
 
 Comment.HTML_WHITELIST = Packages.org.jsoup.safety.Safelist.relaxed();
 

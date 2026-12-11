@@ -21,8 +21,6 @@
 
 markgettext('Account');
 markgettext('account');
-// l10n: object of a sentence, e.g. “tobi added an account”
-markgettext('a account', 'object');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');

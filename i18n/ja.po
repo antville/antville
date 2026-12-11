@@ -197,7 +197,7 @@ msgid "Are you sure you want to proceed?"
 msgstr "あなたはあなたが続行しますか？"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Tag/$Tag.skin:34
-#, java-format
+#, fuzzy, java-format
 msgid "Are you sure you want to remove the tag {0}?"
 msgstr "あなたはあなたが）タグを（0削除しますか？"
 
@@ -305,7 +305,7 @@ msgid "Cancel"
 msgstr "キャンセル"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.js:206
-#, java-format
+#, fuzzy, java-format
 msgid "Cannot parse timestamp {0} as a date."
 msgstr "することはできませんタイムスタンプを（0解析）日付として。"
 
@@ -345,7 +345,8 @@ msgstr "コメント"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "コメント"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "表示する{0}（{1}）"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "ダウンロード"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "ログイン"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "ログイン"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "ログアウト"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1512,7 +1516,7 @@ msgid "Show"
 msgstr "ショー"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:16
-#, java-format
+#, fuzzy, java-format
 msgid "Since you are an administrator of this Antville installation you are entitled to administer <a href=\"{0}\">sites</a> and <a href=\"{1}\">users</a>, view the <a href=\"{2}\">administration log</a> and configure the <a href=\"{3}\">setup</a>."
 msgstr "管理からしている権利をあなたがこのAntvilleインストールには管理者がサイト<a href=\"{0}\">や</a>ユーザー<a href=\"{1}\">を</a>表示する政権は<a href=\"{2}\">ログインして構成</a>設定を。"
 
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "ストーリーアーカイブ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "チャンネル登録"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -1681,7 +1686,7 @@ msgid "Subscriptions"
 msgstr "登録"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Members/Members.js:346
-#, java-format
+#, fuzzy, java-format
 msgid "Successfully added {0} to the list of members."
 msgstr "正常（追加0のメンバの一覧）に。"
 
@@ -1842,7 +1847,7 @@ msgid "The site is currently {0}."
 msgstr "サイトは現在、{0}。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:136
-#, java-format
+#, fuzzy, java-format
 msgid "The site is scheduled for importing the file {0}. The imported site data will be available within 24 hours."
 msgstr "このサイトはファイルを（0インポートするため）予定です。輸入サイトのデータは、24時間以内にされます。"
 
@@ -2138,12 +2143,6 @@ msgstr "稼働率"
 msgid "Used Memory"
 msgstr "使用メモリ"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "ユーザー"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "ユーザ管理"
@@ -2161,12 +2160,12 @@ msgid "User name and e-mail address do not match."
 msgstr "ユーザー名と電子メールアドレスが一致しません。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:17
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has added {1} #{2} to the site {3}:"
 msgstr "ユーザーは{0}追加されました{1}＃（2のサイト{3}）へ："
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:27
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has modified {1} #{2} at the site {3}:"
 msgstr "ユーザーは{0}（変更した1）＃{2}サイト{3}で："
 
@@ -2184,7 +2183,8 @@ msgstr "ユーザー"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "ビュー"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2224,14 +2224,14 @@ msgid "Welcome to ‚Äú{0}‚Äù, {1}. Have fun!"
 msgstr "ようこそに、Au{0}、従って、将来における、{1}。楽しんでおいで！"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/$Comment.skin:32
-#, java-format
+#, fuzzy, java-format
 msgid "Yes, really erase {0} comment"
 msgid_plural "Yes, really erase {0} comments"
 msgstr[0] "はい、実際に{}のコメントを0を消去する"
 msgstr[1] "はい、本当に消去{0}コメント"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/User/$User.skin:109
-#, java-format
+#, fuzzy, java-format
 msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}."
 msgstr "（または誰か）をする）でサイト（0のアカウントパスワードをリセットするために要求されたふりを{1}。"
 
@@ -2251,12 +2251,12 @@ msgid "You are about to delete a story by user {0}."
 msgstr "あなたはユーザーが記事を削除するには{0}。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/File.js:250
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the file {0}."
 msgstr "あなたは）ファイルを（0削除しています。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/Image.js:522
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the image {0}."
 msgstr "あなたは）画像（0削除しています。"
 
@@ -2276,7 +2276,7 @@ msgid "You are about to reset the layout of site {0}."
 msgstr "あなたはサイトのレイアウトをリセットしています{0}。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Skin/Skin.js:378
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to reset the skin {0}.{1}."
 msgstr "あなたは肌を（リセットしています0）{1}。"
 
@@ -2334,12 +2334,12 @@ msgid "Your password was changed."
 msgstr "パスワードが変更されました。"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:196
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from anonymous user"
 msgstr "[（匿名ユーザーから0）]のメッセージ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:195
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from user {1}"
 msgstr "[（ユーザから0）]のメッセージ{1}"
 
@@ -2461,7 +2461,8 @@ msgid "images"
 msgstr "イメージズ"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "で"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30

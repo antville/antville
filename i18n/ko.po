@@ -197,7 +197,7 @@ msgid "Are you sure you want to proceed?"
 msgstr "당신은 계속하시겠습니까?"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Tag/$Tag.skin:34
-#, java-format
+#, fuzzy, java-format
 msgid "Are you sure you want to remove the tag {0}?"
 msgstr "당신은 당신이) (0 태그를 삭제하시겠습니까?"
 
@@ -345,7 +345,8 @@ msgstr "논평"
 #: /Users/tobi/Projects/helma/apps/antville/code/Comment/Comment.skin:12
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:69
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:5
-msgid "Comment // verb"
+msgctxt "verb"
+msgid "Comment"
 msgstr "논평"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:182
@@ -353,7 +354,7 @@ msgid "Comments"
 msgstr "댓글"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/Story.skin:33
-#, java-format
+#, fuzzy, java-format
 msgid "Comments of the story are {0}"
 msgstr "이야기의 댓글 () 0 없습니다"
 
@@ -543,7 +544,8 @@ msgid "Displaying {0} (of {1})"
 msgstr "표시 {0} (중 {1})"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/$File.skin:60
-msgid "Download // verb"
+msgctxt "verb"
+msgid "Download"
 msgstr "다운로드"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:122
@@ -896,11 +898,13 @@ msgid "Login"
 msgstr "로그인"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:14
-msgid "Login // verb"
+msgctxt "verb"
+msgid "Login"
 msgstr "로그인"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:10
-msgid "Logout // verb"
+msgctxt "verb"
+msgid "Logout"
 msgstr "로그아웃"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Site/$Site.skin:200
@@ -1662,7 +1666,8 @@ msgid "Story Archive"
 msgstr "스토리 아카이브"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.skin:7
-msgid "Subscribe // verb"
+msgctxt "verb"
+msgid "Subscribe"
 msgstr "구독하기"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:59
@@ -1681,7 +1686,7 @@ msgid "Subscriptions"
 msgstr "구독 정보"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Members/Members.js:346
-#, java-format
+#, fuzzy, java-format
 msgid "Successfully added {0} to the list of members."
 msgstr "성공적으로 추가 (0 구성원 목록)합니다."
 
@@ -2138,12 +2143,6 @@ msgstr "가동 시간"
 msgid "Used Memory"
 msgstr "사용된 메모리"
 
-#: /Users/tobi/Projects/helma/apps/antville/code/Admin/$Admin.skin:31
-#: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:11
-#: /Users/tobi/Projects/helma/apps/antville/code/User/User.js:29
-msgid "User"
-msgstr "사용자"
-
 #: /Users/tobi/Projects/helma/apps/antville/code/Admin/Admin.js:558
 msgid "User Administration"
 msgstr "사용자 관리"
@@ -2161,7 +2160,7 @@ msgid "User name and e-mail address do not match."
 msgstr "사용자 이름 및 전자 메일 주소가 일치하지 않습니다."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/HopObject/$HopObject.skin:17
-#, java-format
+#, fuzzy, java-format
 msgid "User {0} has added {1} #{2} to the site {3}:"
 msgstr "사용자가 {0}이 추가되었습니다 {1} # (2 사이트의 {3}에) :"
 
@@ -2184,7 +2183,8 @@ msgstr "사용자"
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/$Image.skin:93
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/$Membership.skin:73
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:28
-msgid "View // verb"
+msgctxt "verb"
+msgid "View"
 msgstr "전망"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Poll/$Poll.skin:70
@@ -2231,7 +2231,7 @@ msgstr[0] "그래, 정말로 () 댓글 0 지우기"
 msgstr[1] "네, 정말 지우 {0} 덧글"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/User/$User.skin:109
-#, java-format
+#, fuzzy, java-format
 msgid "You (or someone pretending to be you) requested to reset your account password for the site {0} at {1}."
 msgstr "귀하 (또는 다른 사람)는 될 수)에 (0이 사이트에 대한 귀하의 계정 비밀 번호를 재설정하도록 요청 척 {1}."
 
@@ -2251,12 +2251,12 @@ msgid "You are about to delete a story by user {0}."
 msgstr "당신이 사용자에 의해 기사를 삭제하려고합니다 {0}."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/File/File.js:250
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the file {0}."
 msgstr "당신이) 파일을 (0 삭제하려고합니다."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Image/Image.js:522
-#, java-format
+#, fuzzy, java-format
 msgid "You are about to delete the image {0}."
 msgstr "당신에 대한 이미지를) (0 삭제하려고합니다."
 
@@ -2334,12 +2334,12 @@ msgid "Your password was changed."
 msgstr "비밀 번호가 변경되었습니다."
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:196
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from anonymous user"
 msgstr "[(익명의 사용자로부터 0)] 메시지"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Membership/Membership.js:195
-#, java-format
+#, fuzzy, java-format
 msgid "[{0}] Message from user {1}"
 msgstr "[(사용자로부터 0)] {1} 메시지"
 
@@ -2461,7 +2461,8 @@ msgid "images"
 msgstr "이미지"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Story/$Story.skin:22
-msgid "in // preposition"
+msgctxt "preposition"
+msgid "in"
 msgstr "에"
 
 #: /Users/tobi/Projects/helma/apps/antville/code/Layout/Layout.js:30
