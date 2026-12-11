@@ -563,7 +563,22 @@ HopObject.prototype.getFormOptions = function() {
  * @param {String} property
  */
 HopObject.prototype.self_macro = function(param, property) {
-  return property ? this[property] : this;
+  // Metadata records can contain secrets
+  if (this instanceof Metadata || property === 'metadata') {
+    return;
+  }
+  if (!property) {
+    return this;
+  }
+  var value = this[property];
+  var isPrivate = value instanceof User || value instanceof Membership ||
+      value instanceof Metadata;
+  if ((value instanceof HopObject && !isPrivate) || property === '__name__' ||
+      mayDebugProperty(property)) {
+    return value;
+  }
+  console.warn('self: the property “' + property + '” is only available for debugging by administrators');
+  return;
 }
 
 /**
@@ -633,7 +648,6 @@ HopObject.prototype.creator_macro = function(param, mode) {
   if (!this.creator || this.isTransient()) {
     return;
   }
-  mode || (mode = param.as);
   if (mode === 'link' && this.creator.url) {
     html.link({href: this.creator.url}, this.creator.name);
   } else if (mode === 'url') {
@@ -654,7 +668,6 @@ HopObject.prototype.modifier_macro = function(param, mode) {
   if (!this.modifier || this.isTransient()) {
     return;
   }
-  mode || (mode = param.as);
   if (mode === 'link' && this.modifier.url) {
     html.link({href: this.modifier.url}, this.modifier.name);
   } else if (mode === 'url') {

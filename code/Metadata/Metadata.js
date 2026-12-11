@@ -19,6 +19,8 @@
  * @fileoverview Defines the Metadata prototype (version 2).
  */
 
+disableMacro(Metadata, 'value');
+
 /**
  * Get an object representing the type properties settings suitable for
  * defining prototypes with the definePrototype() method.

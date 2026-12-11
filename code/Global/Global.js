@@ -364,7 +364,7 @@ var console = function(type) {
 
     if (typeof res !== 'undefined') {
       res.debug('<script>console.' + type + '("%c%s", "font-style: italic;", ' +
-          JSON.stringify(argString) + ');</script>');
+          JSON.stringify(argString).replace(/</g, '\\u003c') + ');</script>');
     }
   }
 };
@@ -415,6 +415,19 @@ function defineConstants(ctor /*, arguments */) {
       }
     });
   };
+}
+
+/**
+ * Checks if the raw value of a property may be written by a macro for debugging.
+ * Secrets are never written, not even for privileged users: skins can contain scripts.
+ * @param {String} name The name of the property
+ * @returns {Boolean}
+ */
+function mayDebugProperty(name) {
+  var secrets = ['hash', 'salt', 'password', 'resettoken'];
+  // Only plain names: the database also matches e.g. names with trailing spaces
+  return /^\w+$/.test(name) && secrets.indexOf(String(name).toLowerCase()) < 0 &&
+      User.require(User.PRIVILEGED);
 }
 
 /**
@@ -593,7 +606,7 @@ function story_macro(param, id, mode) {
     html.link({href: story.href()}, param.text || story.getTitle());
     break;
     default:
-    var skin = param.skin ? 'Story#' + param.skin : '$Story#embed';
+    var skin = param.skin ? 'Story#' + param.skin.replace(/^Story#/, '') : '$Story#embed';
     story.renderSkin(skin);
   }
   return;
@@ -654,7 +667,7 @@ function file_macro(param, id, mode) {
     if (mode === 'player') {
       param.skin = file.contentType.split('/')[0];
     }
-    file.renderSkin('File#' + (param.skin || 'main'));
+    file.renderSkin('File#' + (param.skin || 'main').replace(/^File#/, ''));
   }
   return;
 }
@@ -792,7 +805,13 @@ function list_macro(param, id, limit) {
     var parts = id.split('/');
     if (parts.length > 1) {
       type = parts[1];
-      site = root.sites.get(parts[0]);
+      if (parts[0]) {
+        site = root.sites.get(parts[0]);
+        if (!site) {
+          console.warn('list: site “' + parts[0] + '” not found');
+          return;
+        }
+      }
     } else {
       type = parts[0];
     }
@@ -814,8 +833,9 @@ function list_macro(param, id, limit) {
     switch (type) {
       case 'comments':
       if (site.commentMode !== Site.DISABLED) {
-        var comments = site.stories.comments;
-        collection = comments.list().filter(filter);
+        collection = listMatching(site.stories.comments, max, function(item) {
+          return item.getPermission('main');
+        });
         skin = 'Story#preview';
       }
       break;
@@ -835,12 +855,9 @@ function list_macro(param, id, limit) {
       return;
 
       case 'postings':
-      var content = site.stories.union;
-      collection = content.list().filter(filter).filter(function(item) {
-        if (item.constructor === Comment) {
-          return commentFilter(item);
-        }
-        return true;
+      collection = listMatching(site.stories.union, max, function(item) {
+        return item.getPermission('main') &&
+            (item.constructor !== Comment || commentFilter(item));
       });
       skin = 'Story#preview';
       break;
@@ -866,6 +883,30 @@ function list_macro(param, id, limit) {
     item && item.renderSkin(param.skin || skin);
   }
   return;
+}
+
+/**
+ * Collects the first items of a collection matching a condition.
+ * Loads the collection in batches to avoid loading all of it.
+ * @param {HopObject} collection
+ * @param {Number} max The maximum amount of items
+ * @param {Function} matches
+ * @returns {HopObject[]}
+ */
+function listMatching(collection, max, matches) {
+  var result = [];
+  for (var start = 0; result.length < max; start += max) {
+    var batch = collection.list(start, max);
+    if (!batch.length) {
+      break;
+    }
+    for (let item of batch) {
+      if (result.length < max && matches(item)) {
+        result.push(item);
+      }
+    }
+  }
+  return result;
 }
 
 /**
@@ -905,7 +946,8 @@ function href_macro(param) {
  * @param {String} [param.skin = 'preview'] The name of the skin to render in default output mode.
  * @param {String} [param.tag] Reduce the story collection to stories with the specified tag.
  * @param {String} [param.gallery] Reduce the image collection to images from the specified gallery.
- * @param {String} type The type of object to render. Either of “site”, “story” or “image”.
+ * @param {String} [type] The type of object to render. Either of “site”, “story” or “image”.
+ * Without it, a random object is picked according to the current skin, see renderRandomDefault().
  * It can be prepended by a site name delimited by a slash: “mySite/image”.
  * @param {String} [mode] Set the output mode. Currently, only “url” is supported.
  * @example <% random site skin=preview %> Renders the preview skin of a random site.
@@ -918,6 +960,11 @@ function random_macro(param, type, mode) {
   };
 
   var site = res.handlers.site;
+
+  if (!type) {
+    renderRandomDefault(param);
+    return;
+  }
 
   if (type === 'site') {
     site = root.sites.get(getRandom(root.sites.size()));
@@ -962,6 +1009,39 @@ function random_macro(param, type, mode) {
           image.renderSkin(param.skin || 'Image#preview');
     }
     break;
+  }
+  return;
+}
+
+/**
+ * Renders a random comment in the skin of a story or comment, a random tagged item in the skin
+ * of a tag, and a random story of the current site everywhere else.
+ * @param {Object} param The default Helma macro parameter object.
+ */
+function renderRandomDefault(param) {
+  var object = res.meta.object;
+  var items;
+
+  if (object && (object.constructor === Story || object.constructor === Comment)) {
+    items = (object.story || object).comments;
+  } else if (object && object.constructor === Tag) {
+    items = object;
+  } else {
+    items = res.handlers.site.stories.featured;
+  }
+
+  var size = items.size();
+  if (!size) {
+    return;
+  }
+
+  var item = items.get(Math.floor(Math.random() * size));
+  if (items.constructor === Tag) {
+    item = item.tagged;
+  }
+
+  if (item && item.getPermission('main')) {
+    item.renderSkin(param.skin || (item.constructor === Image ? 'Image#preview' : 'Story#preview'));
   }
   return;
 }
@@ -1087,6 +1167,11 @@ function clip_filter(input, param, limit, clipping, delimiter) {
 }
 
 function json_filter(value, param) {
+  // Serialized objects would contain all of their properties, including private ones
+  if (value instanceof HopObject) {
+    console.warn('json: objects cannot be converted');
+    return;
+  }
   return JSON.stringify(value);
 }
 

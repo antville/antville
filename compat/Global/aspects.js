@@ -42,6 +42,11 @@ var aspects = {
     return [param, id, mode, url];
   },
 
+  fixModeParam: function(args) {
+    var param = args[0];
+    return [param, args[1] || param.as];
+  },
+
   fixStoryEditorParams: function(args, func, story) {
     var data = req.postParams;
     // data.save === '1' means we are compatible already
@@ -113,6 +118,8 @@ helma.aspects.addBefore(global, "story_macro", function(args, func) {
       res.handlers.membermgr = res.handlers.site.members;
       return args;
     });
+    helma.aspects.addBefore(this, "creator_macro", aspects.fixModeParam);
+    helma.aspects.addBefore(this, "modifier_macro", aspects.fixModeParam);
     helma.aspects.addBefore(this, "skin_macro", function(args, func, obj) {
       param = args[0];
       return [param, args[1] || param.name];

@@ -27,6 +27,17 @@ app.addRepository('modules/helma/Aspects.js');
       res.contentType === 'text/html';
   }
 
+  // Global macros like `random` need to know which object’s skin is being rendered
+  function withCurrentObject(object, callback) {
+    var previous = res.meta.object;
+    res.meta.object = object;
+    try {
+      return callback();
+    } finally {
+      res.meta.object = previous;
+    }
+  }
+
   function renderSkin(args, func, object) {
     res.meta.skins || (res.meta.skins = {});
 
@@ -46,14 +57,18 @@ app.addRepository('modules/helma/Aspects.js');
       var skin = new Skin(prototype, skinName);
       res.write('<!-- Begin of #skin-' + id + ' -->');
       res.write('<div id="av-skin-' + id + '" class="av-skin" data-name="' + name + '" data-href="' + skin.href('edit') + '">');
-      func.apply(object, args);
+      withCurrentObject(object, function() {
+        func.apply(object, args);
+      });
       result = res.pop();
       // FIXME: Could we do something with the actual HTML for injecting the correct element?
       // (Currently, there will be e.g. <div>s around <li>s which turns out to become ugly.)
       res.write(result);
       res.write('</div><!-- End of #skin-' + id + ' -->');
     } else {
-      func.apply(object, args);
+      withCurrentObject(object, function() {
+        func.apply(object, args);
+      });
     }
 
     return;
@@ -66,7 +81,9 @@ app.addRepository('modules/helma/Aspects.js');
       object.renderSkin.apply(object, args);
       return res.pop();
     }
-    return func.apply(object, args);
+    return withCurrentObject(object, function() {
+      return func.apply(object, args);
+    });
   }
 
   var prototypes = app.__app__.getPrototypes().toArray();

@@ -136,6 +136,10 @@ HopObject.prototype.deleteMetadata = function(name) {
  * @param {String} name
  */
 HopObject.prototype.metadata_macro = function(param, name) {
+  if (!mayDebugProperty(name)) {
+    console.warn('metadata: “' + name + '” is only available for debugging by administrators');
+    return;
+  }
   var value = this.getMetadata(name);
   value && res.write(value);
   return;
