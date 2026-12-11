@@ -57,7 +57,6 @@ Root.prototype.extractMessages = function(script, scanDirs, potFile) {
  * @param {Object} key The message ID.
  * @param {Object} context The context of the message.
  * @example cgettext('comment', 'verb')
- * @example cgettext('Posted by {0}', 'byline', name)
  * @returns {String}
  */
 function cgettext(key, context /*, value1, value2, ...*/) {
