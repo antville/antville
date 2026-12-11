@@ -46,6 +46,7 @@ app.addRepository('modules/jala/code/ListRenderer.js');
 app.addRepository('modules/jala/code/Utilities.js');
 
 app.addRepository('modules/jala/code/I18n.js');
+app.addRepository(app.dir + '/../i18n/gettext.js');
 // Load the message catalogs compiled from the .po files
 jala.i18n.loadCatalogs(app.dir + '/../i18n');
 
