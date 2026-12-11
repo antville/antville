@@ -60,6 +60,8 @@ Image.add = function(data, parent, user) {
     }
   }
   image.parent = parent;
+  // Only set by Helma when the image becomes persistent, but `getFile()` needs it to find the right directory before
+  image.parent_type = parent._prototype;
   image.created = image.modified = new Date;
   image.creator = image.modifier = user;
   image.update(data);
@@ -323,26 +325,40 @@ Image.prototype.update = function(data) {
       this.deleteMetadata('thumbnailName', 'thumbnailWidth', 'thumbnailHeight');
     }
 
-    // Make the image persistent before proceeding with writing files and setting tags (also see Helma bug #607)
-    if (this.isTransient()) {
+    var isNew = this.isTransient();
+
+    try {
+      var fileName = File.getName(this.name) + extension;
+
+      // Remove existing image files if the file name has changed
+      if (fileName !== this.fileName) {
+        this.removeFiles();
+      }
+
+      this.fileName = fileName;
+
+      if (thumbnail) {
+        this.thumbnailName = fileName.replace(/(\.[^.]+$)/, '-small$1');
+      }
+
+      this.writeFiles(image.data || mime, thumbnail && thumbnail.data);
+      this.contentLength = this.getFile().getLength();
+    } catch (ex) {
+      // The new image is still transient, so it disappears with the error and must not leave files behind
+      if (isNew) {
+        try {
+          this.removeFiles();
+        } catch (cleanupEx) {
+          app.log(cleanupEx);
+        }
+      }
+      throw ex;
+    }
+
+    // Make the image persistent only after its files are written and before setting the tags (also see Helma bug #607)
+    if (isNew) {
       this.persist();
     }
-
-    var fileName = File.getName(this.name) + extension;
-
-    // Remove existing image files if the file name has changed
-    if (fileName !== this.fileName) {
-      this.removeFiles();
-    }
-
-    this.fileName = fileName;
-
-    if (thumbnail) {
-      this.thumbnailName = fileName.replace(/(\.[^.]+$)/, '-small$1');
-    }
-
-    this.writeFiles(image.data || mime, thumbnail && thumbnail.data);
-    this.contentLength = this.getFile().getLength();
   }
 
   // Layout images cannot be tagged
