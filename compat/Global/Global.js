@@ -149,16 +149,49 @@ function topiclist_macro(param) {
 
 // Superseded by the gettext macro
 function message_macro(param) {
+  if (!param.text) {
+    return;
+  }
+  var args = [param.text];
+  if (param.plural) {
+    args.push(param.plural);
+  }
   if (param.values) {
-    var allowed = param.values.split(/\s*,\s*/).every(function(name) {
+    var names = param.values.split(/\s*,\s*/);
+    var allowed = names.every(function(name) {
       return mayDebugProperty(name.split(".").pop());
     });
     if (!allowed) {
       console.warn("message: “values” is no longer supported, use the gettext macro instead");
       return;
     }
+    names.forEach(function(name) {
+      // A name is either a global property or one of a macro handler, e.g. “site.title”
+      var value;
+      var dot = name.indexOf(".");
+      if (dot > 0) {
+        var handlerName = name.substring(0, dot);
+        var handler = handlerName === "request" ? req.data :
+            handlerName === "response" ? res.data : res.handlers[handlerName];
+        if (!handler) {
+          return;
+        }
+        var key = name.substring(dot + 1);
+        if (key.charAt(0) !== "_") {
+          value = handler[key];
+        }
+      } else {
+        value = global[name];
+      }
+      if (value instanceof HopObject) {
+        value = value.size();
+      } else if (value instanceof Array) {
+        value = value.length;
+      }
+      args.push(value);
+    });
   }
-  return jala.i18n.message_macro(param);
+  return (param.plural ? ngettext : gettext).apply(null, args);
 }
 
 function username_macro(param) {
