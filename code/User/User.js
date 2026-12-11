@@ -757,7 +757,6 @@ User.prototype.update = function(data) {
  */
 User.prototype.touch = function() {
   this.modified = new Date;
-  if (session.user) this.modifier = session.
   return;
 }
 
