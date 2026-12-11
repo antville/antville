@@ -709,18 +709,6 @@ User.prototype.update = function(data) {
     data.hash = (data.password + session.data.token).md5();
   }
 
-  if (data.hash) {
-    this.hash = data.hash;
-    this.salt = session.data.token;
-
-    // A pending password reset link must not outlive a password change
-    ['resetToken', 'resetTokenExpiry'].forEach(name => {
-      if (this.getMetadata(name)) {
-        this.setMetadata(name, null);
-      }
-    });
-  }
-
   if (!(data.email = validateEmail(data.email))) {
     throw Error(gettext('Please enter a valid e-mail address'));
   }
@@ -747,6 +735,19 @@ User.prototype.update = function(data) {
 
     this.status = data.status;
     this.notes = data.notes;
+  }
+
+  // Change the password only after everything else has been validated
+  if (data.hash) {
+    this.hash = data.hash;
+    this.salt = session.data.token;
+
+    // A pending password reset link must not outlive a password change
+    ['resetToken', 'resetTokenExpiry'].forEach(name => {
+      if (this.getMetadata(name)) {
+        this.setMetadata(name, null);
+      }
+    });
   }
 
   this.email = data.email;
