@@ -491,6 +491,23 @@ function resolvePublicHost(host) {
 }
 
 /**
+ * Checks if a URL is safe to be requested by the server, i.e. uses http(s) and points to a
+ * public host.
+ * @param {String} location
+ * @returns {Boolean}
+ */
+function isPublicUrl(location) {
+  try {
+    var url = new java.net.URL(String(location));
+    var protocol = String(url.getProtocol()).toLowerCase();
+    return (protocol === 'http' || protocol === 'https') &&
+        !!resolvePublicHost(url.getHost());
+  } catch (ex) {
+    return false;
+  }
+}
+
+/**
  * Fetches a remote file for import. Only http(s) URLs pointing to public hosts are
  * allowed; redirects are followed manually and validated on every hop. Note that the
  * host is resolved again when connecting, so DNS rebinding is not fully prevented.

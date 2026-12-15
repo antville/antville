@@ -340,6 +340,7 @@ Admin.commitEntries = function() {
  */
 Admin.invokeCallbacks = function() {
   var http = helma.Http();
+  http.setFollowRedirects(false);
   http.setTimeout(200);
   http.setReadTimeout(300);
   http.setMethod('POST');
@@ -362,6 +363,10 @@ Admin.invokeCallbacks = function() {
         site: site.title || site.name,
         origin: site.href()
       });
+      if (!isPublicUrl(site.callbackUrl)) {
+        app.log('Refused to invoke non-public callback URL ' + site.callbackUrl);
+        continue;
+      }
       http.getUrl(site.callbackUrl);
     } catch (ex) {
       app.debug('Invoking callback URL ' + site.callbackUrl + ' failed: ' + ex);
@@ -415,14 +420,17 @@ Admin.resolveUrl = function(url) {
   var response;
   var location = url;
 
-  while (location) {
+  for (var hops = 0; location && hops < 5; hops += 1) {
     try {
+      if (!isPublicUrl(location)) {
+        break;
+      }
       response = http.getUrl(location);
       location = response.location;
     } catch (error) {
       location = null;
     }
-  };
+  }
 
   return String(response ? response.url : url);
 };
