@@ -415,7 +415,7 @@ Admin.resolveUrl = function(url) {
   var response;
   var location = url;
 
-  while (location) {
+  for (var hops = 0; location && hops < 5; hops += 1) {
     try {
       response = http.getUrl(location);
       location = response.location;
