@@ -258,7 +258,7 @@ File.prototype.update = function(data) {
 
   if (mime.contentLength < 1) {
     if (origin && origin !== this.origin) {
-      mime = getURL(origin);
+      mime = fetchRemoteFile(origin);
       if (!mime) {
         throw Error(gettext('Could not fetch the file from the given URL.'));
       }

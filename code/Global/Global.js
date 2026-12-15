@@ -425,6 +425,157 @@ function mayDebugProperty(name) {
 }
 
 /**
+ * Checks if an address is a public one, i.e. not part of any special-purpose range.
+ * @param {java.net.InetAddress} address
+ * @returns {Boolean}
+ */
+function isPublicAddress(address) {
+  if (address.isLoopbackAddress() || address.isAnyLocalAddress() ||
+      address.isLinkLocalAddress() || address.isSiteLocalAddress() ||
+      address.isMulticastAddress()) {
+    return false;
+  }
+
+  var bytes = [];
+  var raw = address.getAddress();
+  for (var i = 0; i < raw.length; i += 1) {
+    bytes.push(raw[i] & 0xff);
+  }
+
+  if (bytes.length === 4) {
+    var a = bytes[0];
+    var b = bytes[1];
+    var c = bytes[2];
+    return !(a === 0 || a === 10 || a === 127 || a >= 224 ||
+        (a === 100 && b >= 64 && b <= 127) ||
+        (a === 169 && b === 254) ||
+        (a === 172 && b >= 16 && b <= 31) ||
+        (a === 192 && b === 0 && (c === 0 || c === 2)) ||
+        (a === 192 && b === 168) ||
+        (a === 198 && (b === 18 || b === 19)) ||
+        (a === 198 && b === 51 && c === 100) ||
+        (a === 203 && b === 0 && c === 113));
+  }
+
+  // IPv6: only global unicast (2000::/3) is allowed, minus special-purpose ranges
+  if ((bytes[0] & 0xe0) !== 0x20) {
+    return false;
+  }
+  if (bytes[0] === 0x20 && bytes[1] === 0x01 && (bytes[2] < 0x02 || // 2001::/23 (Teredo etc.)
+      (bytes[2] === 0x0d && bytes[3] === 0xb8))) { // 2001:db8::/32
+    return false;
+  }
+  if (bytes[0] === 0x20 && bytes[1] === 0x02) { // 6to4: check the embedded IPv4 address
+    return isPublicAddress(java.net.InetAddress.getByName(bytes.slice(2, 6).join('.')));
+  }
+  return true;
+}
+
+/**
+ * Resolves a host name once and returns its address if all results are public.
+ * @param {String} host
+ * @returns {java.net.InetAddress} The address to connect to or null
+ */
+function resolvePublicHost(host) {
+  try {
+    var addresses = java.net.InetAddress.getAllByName(host);
+    for (var i = 0; i < addresses.length; i += 1) {
+      if (!isPublicAddress(addresses[i])) {
+        return null;
+      }
+    }
+    return addresses.length > 0 ? addresses[0] : null;
+  } catch (ex) {
+    return null;
+  }
+}
+
+/**
+ * Fetches a remote file for import. Only http(s) URLs pointing to public hosts are
+ * allowed; redirects are followed manually and validated on every hop. Note that the
+ * host is resolved again when connecting, so DNS rebinding is not fully prevented.
+ * @param {String} location The URL to fetch
+ * @param {String} [accept] Value of the Accept header
+ * @returns {Packages.helma.util.MimePart} The fetched content or null
+ */
+function fetchRemoteFile(location, accept) {
+  var MAX_REDIRECTS = 5;
+  var TIMEOUT = 30000;
+  var deadline = Date.now() + TIMEOUT;
+  var maxBytes = (parseInt(app.appsProperties.uploadLimit, 10) || 4096) * 1024;
+  var current = String(location);
+
+  for (var hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    var url;
+    try {
+      url = new java.net.URL(current);
+    } catch (ex) {
+      return null;
+    }
+
+    var protocol = String(url.getProtocol()).toLowerCase();
+    if (protocol !== 'http' && protocol !== 'https') {
+      app.log('Refused to fetch URL with scheme ' + protocol);
+      return null;
+    }
+    var address = resolvePublicHost(url.getHost());
+    if (!address) {
+      app.log('Refused to fetch URL with non-public host ' + url.getHost());
+      return null;
+    }
+
+    var connection = url.openConnection();
+    connection.setInstanceFollowRedirects(false);
+    connection.setConnectTimeout(10000);
+    connection.setReadTimeout(10000);
+    connection.setRequestProperty('User-Agent', req.data.http_browser || 'Mozilla/5.0 (compatible; Antville)');
+    if (accept) {
+      connection.setRequestProperty('Accept', accept);
+    }
+
+    var status = connection.getResponseCode();
+    if (status >= 300 && status < 400) {
+      var next = connection.getHeaderField('Location');
+      connection.disconnect();
+      if (!next || Date.now() > deadline) {
+        return null;
+      }
+      current = String(new java.net.URL(url, next).toString());
+      continue;
+    }
+    if (status !== 200) {
+      app.log('Fetching ' + url.getHost() + ' failed with status ' + status);
+      connection.disconnect();
+      return null;
+    }
+
+    var type = String(connection.getContentType() || 'application/octet-stream')
+        .split(';')[0].trim();
+    var input = connection.getInputStream();
+    var output = new java.io.ByteArrayOutputStream();
+    var buffer = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, 8192);
+    var total = 0;
+    var count;
+    try {
+      while ((count = input.read(buffer)) > -1) {
+        total += count;
+        if (total > maxBytes || Date.now() > deadline) {
+          return null;
+        }
+        output.write(buffer, 0, count);
+      }
+    } finally {
+      input.close();
+      connection.disconnect();
+    }
+
+    var name = String(url.getPath()).split('/').pop() || 'file';
+    return new Packages.helma.util.MimePart(name, output.toByteArray(), type);
+  }
+  return null;
+}
+
+/**
  * Disables a macro with the idle() function.
  * @see idle
  * @param {HopObject} ctor The prototype constructor the macro is defined for
