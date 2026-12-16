@@ -451,8 +451,8 @@ function fetchRemoteFile(location, accept) {
     var connection;
     try {
       connection = Packages.helma.util.UrlGuard.open(url, null,
-          String(getProperty('allowInternalUrls')) === 'true',
-          String(getProperty('allowProxiedUrls')) === 'true');
+          String(getProperty('allowInternalUrls')).toLowerCase() === 'true',
+          String(getProperty('allowProxiedUrls')).toLowerCase() === 'true');
     } catch (ex) {
       app.log('Refused to fetch ' + url.getHost() + ': ' + ex);
       return null;
