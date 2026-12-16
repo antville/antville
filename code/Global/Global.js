@@ -425,7 +425,7 @@ function mayDebugProperty(name) {
 }
 
 /**
- * Fetches a remote file for import. Requires Helma 26.12.15 or later: its UrlGuard allows
+ * Fetches a remote file for import. Requires a Helma with antville/helma#182: its UrlGuard allows
  * only http(s) URLs pointing to public hosts and pins the connection. Redirects are
  * followed manually, so that every hop is checked, and size and time are limited.
  * @param {String} location The URL to fetch
@@ -451,7 +451,8 @@ function fetchRemoteFile(location, accept) {
     var connection;
     try {
       connection = Packages.helma.util.UrlGuard.open(url, null,
-          String(getProperty('allowInternalUrls')) === 'true');
+          String(getProperty('allowInternalUrls')) === 'true',
+          String(getProperty('allowProxiedUrls')) === 'true');
     } catch (ex) {
       app.log('Refused to fetch ' + url.getHost() + ': ' + ex);
       return null;
