@@ -389,7 +389,7 @@
 
           if (error) return feedback(null, 'Access error; are you logged in?');
 
-          if (!data) {
+          if (!res) {
             feedback(null, 'Image error; maybe try again…');
           } else {
             postStory(name);
