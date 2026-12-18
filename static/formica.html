@@ -180,16 +180,7 @@
         return addImage(_sourceUri);
       }
 
-      const customCookie = settings.k;
-
-      const data = {
-        url: _sourceUri,
-        cookie: document.cookie + '; ' + customCookie,
-        ua: 'Mozilla/5.0 (Formica Bookmarklet by Antville)',
-        ref: location.href
-      }
-
-      jsonp(proxyUri, data, (result, error) => {
+      jsonp(proxyUri, {url: _sourceUri}, (result, error) => {
         const content = result ? result.content : null;
         let text = '';
 
