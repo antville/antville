@@ -190,12 +190,12 @@
       }
 
       jsonp(proxyUri, data, (result, error) => {
-        const content = result.content;
+        const content = result ? result.content : null;
         let text = '';
 
         if (settings.c) text = settings.c.trim();
 
-        if (error) {
+        if (error || !result) {
           text = `[${text}](${_sourceUri})`;
           if (settings.r) text += ` _(via ${settings.r})_.`;
           global.text.value = text;
@@ -450,6 +450,14 @@
 
       script.src = `${uri}?${queryString}&callback=${handlerId}`;
       script.id = 'script-' + handlerId;
+
+      script.onerror = () => {
+        const handler = window[handlerId];
+
+        if (handler) {
+          handler(null, 'error');
+        }
+      };
 
       script.onload = () => {
         setTimeout(() => {
