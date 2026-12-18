@@ -187,7 +187,7 @@
         if (settings.c) text = settings.c.trim();
 
         if (error || !result) {
-          text = `[${text}](${_sourceUri})`;
+          text = `[${escapeText(text)}](${escapeUrl(_sourceUri)})`;
           if (settings.r) text += ` _(via ${settings.r})_.`;
           global.text.value = text;
           return feedback(null, 'Could not fetch URL; are you logged in?');
@@ -214,7 +214,7 @@
 
         if (!text || text === openGraphTitle) text = openGraphDescription || '';
 
-        text = `[${text}](${_sourceUri})`;
+        text = `[${escapeText(text)}](${escapeUrl(_sourceUri)})`;
 
         if (settings.r) text += ` _(via ${settings.r})_.`;
 
@@ -244,6 +244,12 @@
         feedback();
       });
     };
+
+    // Keep text and URLs from breaking out of the markdown link or the image macro
+    const escapeText = text => text.replace(/[\\\[\]]/g, '\\$&').replace(/<%/g, '&lt;%');
+    const escapeUrl = url => url.replace(/[\s()'"<>]/g, character => {
+      return '%' + character.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
+    });
 
     const getBaseHref = doc => {
       const base = doc.querySelector('base');
@@ -333,7 +339,7 @@
 
         let imageMacro = '';
 
-        if (imageName) imageMacro = `\n\n<\x25 image '${imageName}' box link='${url}' \x25>`;
+        if (imageName) imageMacro = `\n\n<\x25 image '${imageName}' box link='${escapeUrl(url)}' \x25>`;
 
         const data = {
           save: 1,
