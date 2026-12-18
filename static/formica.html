@@ -233,7 +233,7 @@
         const baseHref = getBaseHref(sourceDocument);
 
         sourceDocument.querySelectorAll('img').forEach(img => {
-          addImage(img.src, baseHref);
+          addImage(img.getAttribute('src'), baseHref);
         });
 
         if (openGraphImage) addImage(openGraphImage, baseHref);
