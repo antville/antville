@@ -552,6 +552,18 @@ User.prototype.constructor = function(data) {
 User.prototype.onLogout = function() { /* ... */ }
 
 /**
+ * Accounts are edited by administrators and by the account itself.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+User.prototype.mayReadFormValues = function(name) {
+  if (isSecretProperty(name)) {
+    return false;
+  }
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+}
+
+/**
  *
  * @param {String} action
  * @returns {Boolean}

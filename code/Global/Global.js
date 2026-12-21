@@ -418,10 +418,18 @@ function defineConstants(ctor /*, arguments */) {
  * @returns {Boolean}
  */
 function mayDebugProperty(name) {
-  var secrets = ['hash', 'salt', 'password', 'resettoken'];
   // Only plain names: the database also matches e.g. names with trailing spaces
-  return /^\w+$/.test(name) && secrets.indexOf(String(name).toLowerCase()) < 0 &&
-      User.require(User.PRIVILEGED);
+  return /^\w+$/.test(name) && !isSecretProperty(name) && User.require(User.PRIVILEGED);
+}
+
+/**
+ * Checks if a property contains a secret, which is never written into a page.
+ * @param {String} name The name of the property
+ * @returns {Boolean}
+ */
+function isSecretProperty(name) {
+  var secrets = ['hash', 'salt', 'password', 'resettoken'];
+  return secrets.indexOf(String(name).toLowerCase().trim()) > -1;
 }
 
 /**

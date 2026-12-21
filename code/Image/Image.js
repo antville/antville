@@ -220,6 +220,10 @@ Image.prototype.edit_action = function() {
  * @returns {Object}
  */
 Image.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
+
   var self = this;
 
   var getOrigin = function(str) {
@@ -350,7 +354,8 @@ Image.prototype.getMacroHandler = function (name) {
  *
  */
 Image.prototype.tags_macro = function() {
-  return res.write(this.getFormValue('tags'));
+  // Tags are public, so this doesn’t go through getFormValue()
+  return res.write(this.getTags());
 }
 
 /**

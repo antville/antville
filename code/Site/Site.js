@@ -412,6 +412,9 @@ Site.prototype.getFormOptions = function(name) {
 };
 
 Site.prototype.getFormValue = function (name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
   switch (name) {
     case 'maxImageWidth':
     return this.imageDimensionLimits[0];

@@ -292,6 +292,9 @@ Skin.prototype.getFormOptions = function(name) {
 }
 
 Skin.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
   switch (name) {
     case 'source':
     return req.data.source || this.getSource();
