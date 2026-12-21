@@ -201,6 +201,8 @@ var testMembershipOfAnotherSiteIsNotUsed = function() {
   as(owner, site);
   res.handlers.site = otherSite;
   assertFalse(Membership.require(Membership.OWNER, otherSite));
+  assertFalse(Membership.require(Membership.OWNER));
+  assertEqual(otherSite.getFormValue('title'), '');
   assertFalse(closedStory.getPermission('main'));
   res.handlers.site = site;
   assertTrue(Membership.require(Membership.OWNER, site));
