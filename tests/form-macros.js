@@ -24,7 +24,8 @@ var tests = [
   'testPermissionsUseTheObjectsSite',
   'testMembershipOfAnotherSiteIsNotUsed',
   'testBlockedSitesAreHidden',
-  'testMembershipSetByTheCallerKeepsItsUser'
+  'testMembershipSetByTheCallerKeepsItsUser',
+  'testUpdatesSkipCommentsOfClosedStories'
 ];
 
 var closedSite, blockedSite, subscribedSite, owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
@@ -234,5 +235,22 @@ var testMembershipSetByTheCallerKeepsItsUser = function() {
   assertTrue(Membership.require(Membership.OWNER));
   assertTrue(Membership.require(Membership.SUBSCRIBER, subscribedSite));
   assertFalse(Membership.require(Membership.OWNER, subscribedSite));
+  return;
+};
+
+var testUpdatesSkipCommentsOfClosedStories = function() {
+  // The newest entry of `claude-macros-1796942108` is a comment of a closed story
+  var updatedSite = Site.getById(5930);
+  var comment = Comment.getById(2316179);
+  assertEqual(comment.story.status, Story.CLOSED);
+  assertEqual(updatedSite.stories.union.get(0)._id, comment._id);
+  assertTrue(root.updates.list(0, 100).some(function(item) {
+    return item._id === updatedSite._id;
+  }));
+  as(null, site);
+  var text = String(comment.text || '');
+  assertTrue(text.length > 8);
+  var html = render('<% list updates 100 %>');
+  assertFalse(html.indexOf(text) > -1);
   return;
 };

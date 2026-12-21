@@ -962,12 +962,24 @@ function list_macro(param, id, limit) {
   var collection = [];
   var max = Math.min(limit || 25, 100);
 
+  var commentFilter = function(item) {
+    if (item.story.status !== Story.CLOSED &&
+        item.site.commentMode !== Site.DISABLED &&
+        item.story.commentMode !== Story.CLOSED) {
+      return true;
+    }
+    return false;
+  }
+
   if (id === 'sites') {
     collection = root.sites.list(0, max);
     skin = 'Site#preview';
   } else if (id === 'updates') {
     collection = root.updates.list(0, max).map(function (site) {
-      return site.stories.union.get(0);
+      // The newest entry can be a comment of a closed story
+      return listMatching(site.stories.union, 1, function(item) {
+        return item.constructor !== Comment || commentFilter(item);
+      })[0];
     });
     skin = 'Story#preview';
   } else {
@@ -992,15 +1004,6 @@ function list_macro(param, id, limit) {
     }
     var filter = function(item, index) {
       return index < max && item.getPermission('main');
-    }
-
-    var commentFilter = function(item) {
-      if (item.story.status !== Story.CLOSED &&
-          item.site.commentMode !== Site.DISABLED &&
-          item.story.commentMode !== Story.CLOSED) {
-        return true;
-      }
-      return false;
     }
 
     switch (type) {
