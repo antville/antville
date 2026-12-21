@@ -6,7 +6,8 @@
 // Run with jala.Test in a running Antville with the antville-dev data:
 // `MH` is the only owner of the public site `concord` and no member of the public site `asthm`;
 // `wireless-box` is an account with notes; `anselm` is the only owner of `sh1`, a site with notes;
-// `gi` is a closed site without `MH` or `tobi`; `tobi` is an administrator.
+// `gi` is a closed site without `MH` or `tobi`; `ministr` is a public, blocked site without them;
+// `MH` is a subscriber of `exdirk`; `tobi` is an administrator.
 
 var tests = [
   'testSecretsAreNeverWritten',
@@ -21,10 +22,12 @@ var tests = [
   'testTagsStayPublic',
   'testMetadataMacrosRespectReadChecks',
   'testPermissionsUseTheObjectsSite',
-  'testMembershipOfAnotherSiteIsNotUsed'
+  'testMembershipOfAnotherSiteIsNotUsed',
+  'testBlockedSitesAreHidden',
+  'testMembershipSetByTheCallerKeepsItsUser'
 ];
 
-var closedSite, owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
+var closedSite, blockedSite, subscribedSite, owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
 
 var setup = function() {
   owner = User.getByName('MH');
@@ -35,6 +38,8 @@ var setup = function() {
   site = Site.getByName('concord');
   otherSite = Site.getByName('asthm');
   closedSite = Site.getById(49);
+  blockedSite = Site.getById(52);
+  subscribedSite = Site.getById(642);
   story = Story.getById(369951);
   closedStory = Story.getById(1849769);
   otherImage = Image.getById(368021);
@@ -207,5 +212,27 @@ var testMembershipOfAnotherSiteIsNotUsed = function() {
   res.handlers.site = site;
   assertTrue(Membership.require(Membership.OWNER, site));
   assertTrue(Membership.require(Membership.OWNER));
+  return;
+};
+
+var testBlockedSitesAreHidden = function() {
+  assertEqual(blockedSite.status, Site.BLOCKED);
+  assertEqual(blockedSite.mode, Site.PUBLIC);
+  as(owner, site);
+  assertFalse(blockedSite.getPermission('main'));
+  as(null, site);
+  assertFalse(blockedSite.getPermission('main'));
+  as(admin, site);
+  assertTrue(blockedSite.getPermission('main'));
+  return;
+};
+
+var testMembershipSetByTheCallerKeepsItsUser = function() {
+  // Like Api.constrain(): the membership of a user is set without a session
+  as(null, site);
+  res.handlers.membership = Membership.getByName(owner.name, site);
+  assertTrue(Membership.require(Membership.OWNER));
+  assertTrue(Membership.require(Membership.SUBSCRIBER, subscribedSite));
+  assertFalse(Membership.require(Membership.OWNER, subscribedSite));
   return;
 };

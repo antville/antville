@@ -43,7 +43,9 @@ Membership.require = function(role, site) {
   site || (site = res.handlers.site);
   // Compare with the membership’s own site: Story.macro_filter() switches res.handlers.site only
   if (site && (!membership || !membership.site || membership.site._id !== site._id)) {
-    membership = session.user ? Membership.getByName(session.user.name, site) : null;
+    // Keep the user of a membership set by the caller, e.g. for the API or notifications
+    var name = membership ? membership.name : session.user && session.user.name;
+    membership = name ? Membership.getByName(name, site) : null;
   }
   if (membership) {
     return membership.require(role);

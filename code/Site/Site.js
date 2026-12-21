@@ -315,13 +315,18 @@ Site.prototype.getPermission = function(action) {
     case 'rss.xsl':
     case 'search':
     case 'stories.xml':
+    if (User.require(User.PRIVILEGED)) {
+      return true;
+    }
+    // Like HopObject#onRequest(), also when other sites render the content of this one
+    if (this.status === Site.DELETED || this.status === Site.BLOCKED) {
+      return false;
+    }
     // Check this site, not the one of the request: skins can render other sites
     return Site.require(Site.PUBLIC, this) ||
         (Site.require(Site.RESTRICTED, this) &&
         Membership.require(Membership.CONTRIBUTOR, this)) ||
-        ((Site.require(Site.DELETED, this) || Site.require(Site.CLOSED, this)) &&
-        Membership.require(Membership.OWNER, this)) ||
-        User.require(User.PRIVILEGED);
+        Membership.require(Membership.OWNER, this);
 
     case 'delete':
     return this !== root && this.status !== Site.DELETED && this.getPermission('edit');
