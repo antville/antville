@@ -1,0 +1,167 @@
+// Tests which stored values the form macros (input, textarea, select, …) write.
+// Skins can render any object, so only users who may edit an object get its values,
+// accounts only themselves and administrators, and nobody gets secrets.
+//
+// Run with jala.Test in a running Antville with the antville-dev data:
+// `MH` is the only owner of the public site `concord` and no member of the public site `asthm`;
+// `wireless-box` is an account with notes; `anselm` is the only owner of `sh1`, a site with notes;
+// `tobi` is an administrator.
+
+var tests = [
+  'testSecretsAreNeverWritten',
+  'testAccountValues',
+  'testNotesOnlyForAdministrators',
+  'testValuesOfOtherSitesAreNotWritten',
+  'testValuesAreNotWrittenForVisitors',
+  'testMetadataRecordsFailClosed',
+  'testSkinsCannotReadSecretsOfVisitors',
+  'testOwnerGetsStoredValues',
+  'testNewObjectsGetDefaults',
+  'testTagsStayPublic'
+];
+
+var owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
+
+var setup = function() {
+  owner = User.getByName('MH');
+  noted = User.getByName('wireless-box');
+  notedOwner = User.getByName('anselm');
+  notedSite = Site.getByName('sh1');
+  admin = User.getByName('tobi');
+  site = Site.getByName('concord');
+  otherSite = Site.getByName('asthm');
+  story = Story.getById(369951);
+  closedStory = Story.getById(1849769);
+  otherImage = Image.getById(368021);
+  image = site.images.get(0);
+  file = site.files.get(0);
+  return;
+};
+
+var cleanup = function() {
+  session.logout();
+  return;
+};
+
+/**
+ * Sets the user and site of the request, as Antville does for each request.
+ */
+var as = function(user, currentSite) {
+  user ? session.login(user) : session.logout();
+  res.handlers.site = currentSite || site;
+  res.handlers.layout = res.handlers.site.layout;
+  res.handlers.membership = user ? Membership.getByName(user.name, res.handlers.site) : null;
+  return;
+};
+
+var render = function(source) {
+  return renderSkinAsString(createSkin(source));
+};
+
+var valueOf = function(html) {
+  var match = String(html).match(/value="([^"]*)"/);
+  return match ? match[1] : null;
+};
+
+var testSecretsAreNeverWritten = function() {
+  as(owner);
+  assertEqual(owner.getFormValue('hash'), '');
+  assertEqual(owner.getFormValue('salt'), '');
+  assertEqual(owner.getFormValue('HASH '), '');
+  as(admin);
+  assertEqual(owner.getFormValue('hash'), '');
+  assertEqual(owner.getFormValue('salt'), '');
+  return;
+};
+
+var testAccountValues = function() {
+  as(owner);
+  assertEqual(owner.getFormValue('email'), owner.email);
+  assertEqual(admin.getFormValue('email'), '');
+  as(admin);
+  assertEqual(owner.getFormValue('email'), owner.email);
+  as(null);
+  assertEqual(owner.getFormValue('email'), '');
+  return;
+};
+
+var testNotesOnlyForAdministrators = function() {
+  assertTrue(String(noted.notes || '').length > 0);
+  assertTrue(String(notedSite.notes || '').length > 0);
+  as(noted);
+  assertEqual(noted.getFormValue('email'), noted.email);
+  assertEqual(noted.getFormValue('notes'), '');
+  as(notedOwner, notedSite);
+  assertEqual(notedSite.getFormValue('title'), notedSite.title);
+  assertEqual(notedSite.getFormValue('notes'), '');
+  as(admin, notedSite);
+  assertEqual(noted.getFormValue('notes'), noted.notes);
+  assertEqual(notedSite.getFormValue('notes'), notedSite.notes);
+  return;
+};
+
+var testValuesOfOtherSitesAreNotWritten = function() {
+  // The owner of `concord` must not see values of `asthm` in the layout of `concord`
+  as(owner, site);
+  assertEqual(otherSite.getFormValue('title'), '');
+  assertEqual(closedStory.getFormValue('text'), '');
+  assertEqual(otherImage.getFormValue('name'), '');
+  return;
+};
+
+var testValuesAreNotWrittenForVisitors = function() {
+  as(null, site);
+  assertEqual(site.getFormValue('title'), '');
+  assertEqual(story.getFormValue('text'), '');
+  assertEqual(image.getFormValue('name'), '');
+  return;
+};
+
+var testMetadataRecordsFailClosed = function() {
+  as(owner);
+  var record = owner.metadata.get('hash');
+  assertNotNull(record);
+  assertEqual(record.getFormValue('value'), '');
+  return;
+};
+
+var testSkinsCannotReadSecretsOfVisitors = function() {
+  // `membership` is the visitor’s own membership, so a layout skin reaches the visitor’s account
+  as(owner, site);
+  assertEqual(valueOf(render('<% membership.user.input hash %>')), '');
+  assertEqual(valueOf(render('<% membership.user.input salt %>')), '');
+  assertEqual(valueOf(render('<% membership.user.input email %>')), owner.email);
+  return;
+};
+
+var testOwnerGetsStoredValues = function() {
+  as(owner, site);
+  assertEqual(site.getFormValue('title'), site.title);
+  assertEqual(site.getFormValue('maxImageWidth'), site.imageDimensionLimits[0]);
+  assertEqual(story.getFormValue('title'), story.title || story.getMetadata('title'));
+  assertEqual(story.getFormValue('tags'), story.getTags().join(Tag.DELIMITER));
+  assertEqual(story.getFormValue('status'), story.status);
+  assertEqual(image.getFormValue('name'), image.name);
+  assertEqual(file.getFormValue('name'), file.name);
+  assertEqual(valueOf(render('<% site.input title %>')), encode(site.title));
+  as(admin, site);
+  assertEqual(site.getFormValue('title'), site.title);
+  assertEqual(story.getFormValue('status'), story.status);
+  return;
+};
+
+var testNewObjectsGetDefaults = function() {
+  as(owner, site);
+  var newStory = new Story();
+  assertEqual(newStory.getFormValue('status'), Story.PUBLIC);
+  assertEqual(newStory.getFormValue('commentMode'), Story.OPEN);
+  return;
+};
+
+var testTagsStayPublic = function() {
+  as(null, site);
+  res.push();
+  story.tags_macro({});
+  assertEqual(res.pop(), story.getTags().join(Tag.DELIMITER));
+  return;
+};

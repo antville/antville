@@ -215,6 +215,18 @@ Image.prototype.edit_action = function() {
 }
 
 /**
+ * Images belong to a site or to the layout of a site.
+ * @returns {Site}
+ */
+Image.prototype.getSite = function() {
+  var parent = this.parent;
+  if (parent instanceof Layout) {
+    return parent.site;
+  }
+  return parent instanceof Site ? parent : null;
+}
+
+/**
  *
  * @param {String} name
  * @returns {Object}

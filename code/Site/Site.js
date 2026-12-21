@@ -378,6 +378,18 @@ Site.prototype.delete_action = function () {
 };
 
 /**
+ * Notes are written by administrators and only meant for them.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+Site.prototype.mayReadFormValues = function(name) {
+  if (name === 'notes') {
+    return User.require(User.PRIVILEGED);
+  }
+  return HopObject.prototype.mayReadFormValues.apply(this, arguments);
+}
+
+/**
  *
  * @param {String} name
  * @returns {Object}

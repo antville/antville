@@ -280,6 +280,14 @@ Skin.prototype.getTitle = function() {
 }
 
 /**
+ * Skins belong to the layout of a site.
+ * @returns {Site}
+ */
+Skin.prototype.getSite = function() {
+  return this.layout ? this.layout.site : null;
+}
+
+/**
  *
  * @param {String} name
  * @return {Object}

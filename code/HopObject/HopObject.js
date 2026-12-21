@@ -592,11 +592,23 @@ HopObject.prototype.mayReadFormValues = function(name) {
   if (this.isTransient() || User.require(User.PRIVILEGED)) {
     return true;
   }
-  var site = this instanceof Site ? this : this.site;
-  if (site && res.handlers.site && site._id !== res.handlers.site._id) {
+  // The default permission allows everything, so it says nothing about who may edit an object
+  if (this.getPermission === HopObject.prototype.getPermission) {
+    return false;
+  }
+  var site = this.getSite();
+  if (!site || !res.handlers.site || site._id !== res.handlers.site._id) {
     return false;
   }
   return Boolean(this.getPermission('edit'));
+}
+
+/**
+ * Returns the site an object belongs to.
+ * @returns {Site}
+ */
+HopObject.prototype.getSite = function() {
+  return this instanceof Site ? this : this.site || null;
 }
 
 /**
