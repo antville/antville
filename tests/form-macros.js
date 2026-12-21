@@ -20,7 +20,8 @@ var tests = [
   'testNewObjectsGetDefaults',
   'testTagsStayPublic',
   'testMetadataMacrosRespectReadChecks',
-  'testPermissionsUseTheObjectsSite'
+  'testPermissionsUseTheObjectsSite',
+  'testMembershipOfAnotherSiteIsNotUsed'
 ];
 
 var closedSite, owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
@@ -192,5 +193,17 @@ var testPermissionsUseTheObjectsSite = function() {
   as(admin, site);
   assertTrue(closedSite.getPermission('main'));
   assertTrue(closedStory.getPermission('main'));
+  return;
+};
+
+var testMembershipOfAnotherSiteIsNotUsed = function() {
+  // Story.macro_filter() switches the site handler, but not the membership handler
+  as(owner, site);
+  res.handlers.site = otherSite;
+  assertFalse(Membership.require(Membership.OWNER, otherSite));
+  assertFalse(closedStory.getPermission('main'));
+  res.handlers.site = site;
+  assertTrue(Membership.require(Membership.OWNER, site));
+  assertTrue(Membership.require(Membership.OWNER));
   return;
 };

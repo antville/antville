@@ -40,7 +40,8 @@ Membership.getByName = function(name, site) {
  */
 Membership.require = function(role, site) {
   var membership = res.handlers.membership;
-  if (site && site !== res.handlers.site) {
+  // Compare with the membership’s own site: Story.macro_filter() switches res.handlers.site only
+  if (site && (!membership || !membership.site || membership.site._id !== site._id)) {
     membership = session.user ? Membership.getByName(session.user.name, site) : null;
   }
   if (membership) {
