@@ -24,17 +24,30 @@ markgettext('site');
 
 this.handleMetadata('archiveMode');
 this.handleMetadata('callbackMode');
-this.handleMetadata('callbackUrl');
+this.handleMetadata('callbackUrl', function() {
+  return Site.mayReadPrivateMetadata(this);
+});
 this.handleMetadata('closed');
 this.handleMetadata('commentMode');
 this.handleMetadata('configured');
-this.handleMetadata('export');
-this.handleMetadata('exportError');
+this.handleMetadata('export', function() {
+  return Site.mayReadPrivateMetadata(this);
+});
+this.handleMetadata('exportError', function() {
+  return Site.mayReadPrivateMetadata(this);
+});
 this.handleMetadata('imageDimensionLimits');
-this.handleMetadata('import_id');
-this.handleMetadata('job');
+this.handleMetadata('import_id', function() {
+  return Site.mayReadPrivateMetadata(this);
+});
+this.handleMetadata('job', function() {
+  return Site.mayReadPrivateMetadata(this);
+});
 this.handleMetadata('locale');
-this.handleMetadata('notes');
+// Notes are written by administrators about the site
+this.handleMetadata('notes', function() {
+  return User.require(User.PRIVILEGED);
+});
 this.handleMetadata('notificationMode');
 this.handleMetadata('notified');
 this.handleMetadata('pageSize');
@@ -215,13 +228,23 @@ Site.getByName = function(name) {
 }
 
 /**
- *
+ * Checks if a site has at least the given mode.
  * @param {String} mode
+ * @param {Site} [site = res.handlers.site]
  * @returns {Boolean}
  */
-Site.require = function(mode) {
+Site.require = function(mode, site) {
   var modes = [Site.CLOSED, Site.RESTRICTED, Site.PUBLIC, Site.OPEN];
-  return modes.indexOf(res.handlers.site.mode) >= modes.indexOf(mode);
+  return modes.indexOf((site || res.handlers.site).mode) >= modes.indexOf(mode);
+}
+
+/**
+ * Checks if the current user may read private metadata of a site, e.g. the archive URL of an export.
+ * @param {Site} site
+ * @returns {Boolean}
+ */
+Site.mayReadPrivateMetadata = function(site) {
+  return User.require(User.PRIVILEGED) || Membership.require(Membership.OWNER, site);
 }
 
 /**
@@ -292,11 +315,12 @@ Site.prototype.getPermission = function(action) {
     case 'rss.xsl':
     case 'search':
     case 'stories.xml':
-    return Site.require(Site.PUBLIC) ||
-        (Site.require(Site.RESTRICTED) &&
-        Membership.require(Membership.CONTRIBUTOR)) ||
-        ((Site.require(Site.DELETED) || Site.require(Site.CLOSED)) &&
-        Membership.require(Membership.OWNER)) ||
+    // Check this site, not the one of the request: skins can render other sites
+    return Site.require(Site.PUBLIC, this) ||
+        (Site.require(Site.RESTRICTED, this) &&
+        Membership.require(Membership.CONTRIBUTOR, this)) ||
+        ((Site.require(Site.DELETED, this) || Site.require(Site.CLOSED, this)) &&
+        Membership.require(Membership.OWNER, this)) ||
         User.require(User.PRIVILEGED);
 
     case 'delete':

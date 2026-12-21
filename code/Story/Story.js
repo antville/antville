@@ -140,7 +140,7 @@ Story.prototype.getPermission = function(action) {
     case 'amp.html':
     return this.status !== Story.CLOSED ||
         this.creator === session.user ||
-        Membership.require(Membership.MANAGER) ||
+        Membership.require(Membership.MANAGER, this.site) ||
         User.require(User.PRIVILEGED);
 
     case 'comment':

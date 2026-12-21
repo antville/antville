@@ -987,6 +987,9 @@ function list_macro(param, id, limit) {
     }
 
     site || (site = res.handlers.site);
+    if (!site.getPermission('main')) {
+      return;
+    }
     var filter = function(item, index) {
       return index < max && item.getPermission('main');
     }
@@ -1011,7 +1014,9 @@ function list_macro(param, id, limit) {
       break;
 
       case 'featured':
-      collection = site.stories.featured.list(0, max);
+      collection = listMatching(site.stories.featured, max, function(item) {
+        return item.getPermission('main');
+      });
       skin = 'Story#preview';
       break;
 
@@ -1137,9 +1142,15 @@ function random_macro(param, type, mode) {
   }
 
   if (type === 'site') {
-    site = root.sites.get(getRandom(root.sites.size()));
-    mode === 'url' ? res.write(site.href()) :
-        site.renderSkin(param.skin || 'Site#preview');
+    // Give up after a few sites the user may not see
+    for (var i = 0; i < 10; i += 1) {
+      site = root.sites.get(getRandom(root.sites.size()));
+      if (site && site.getPermission('main')) {
+        mode === 'url' ? res.write(site.href()) :
+            site.renderSkin(param.skin || 'Site#preview');
+        return;
+      }
+    }
     return;
   }
 
@@ -1151,7 +1162,7 @@ function random_macro(param, type, mode) {
     type = parts[0];
   }
 
-  if (!site) {
+  if (!site || !site.getPermission('main')) {
     return;
   }
 
@@ -1161,8 +1172,8 @@ function random_macro(param, type, mode) {
     var stories = param.tag ? site.stories.tags.get(param.tag) :
         site.stories.featured;
     var story = stories && stories.get(getRandom(stories.size()));
-    if (story) {
-      param.tag && (story = story.tagged);
+    param.tag && story && (story = story.tagged);
+    if (story && story.getPermission('main')) {
       mode === 'url' ? res.write(story.href()) :
           story.renderSkin(param.skin || 'Story#preview');
     }

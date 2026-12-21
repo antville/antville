@@ -33,13 +33,18 @@ Membership.getByName = function(name, site) {
 };
 
 /**
- *
+ * Checks if the current user has at least the given role on a site.
  * @param {String} role
+ * @param {Site} [site = res.handlers.site] Skins can render objects of other sites.
  * @returns {Boolean}
  */
-Membership.require = function(role) {
-  if (res.handlers.membership) {
-    return res.handlers.membership.require(role);
+Membership.require = function(role, site) {
+  var membership = res.handlers.membership;
+  if (site && site !== res.handlers.site) {
+    membership = session.user ? Membership.getByName(session.user.name, site) : null;
+  }
+  if (membership) {
+    return membership.require(role);
   }
   return false;
 }

@@ -21,10 +21,12 @@
  */
 
 /**
- *
+ * Defines a getter, a setter and a macro for a metadata field.
  * @param {String} name
+ * @param {Function} [mayRead] Called on the object: the macro only writes
+ * the value if it returns true, because skins can render foreign objects.
  */
-HopObject.prototype.handleMetadata = function(name) {
+HopObject.prototype.handleMetadata = function(name, mayRead) {
   this.__defineGetter__(name, function() {
     return this.getMetadata(name);
   });
@@ -34,6 +36,9 @@ HopObject.prototype.handleMetadata = function(name) {
   });
 
   this[name + '_macro'] = function(param) {
+    if (mayRead && !mayRead.call(this)) {
+      return null;
+    }
     return this[name] || null;
   };
 };
