@@ -23,8 +23,9 @@
 /**
  * Defines a getter, a setter and a macro for a metadata field.
  * @param {String} name
- * @param {Function} [mayRead] Called on the object: the macro only writes
+ * @param {Function} [mayRead] Called on the object: the macro and the form macros only write
  * the value if it returns true, because skins can render foreign objects.
+ * @see HopObject#mayReadMetadata
  */
 HopObject.prototype.handleMetadata = function(name, mayRead) {
   this.__defineGetter__(name, function() {
@@ -35,12 +36,29 @@ HopObject.prototype.handleMetadata = function(name, mayRead) {
     return this.setMetadata(name, value);
   });
 
+  if (mayRead) {
+    if (!Object.prototype.hasOwnProperty.call(this, 'metadataReadChecks')) {
+      this.metadataReadChecks = {};
+    }
+    this.metadataReadChecks[name] = mayRead;
+  }
+
   this[name + '_macro'] = function(param) {
-    if (mayRead && !mayRead.call(this)) {
+    if (!this.mayReadMetadata(name)) {
       return null;
     }
     return this[name] || null;
   };
+};
+
+/**
+ * Checks if the current user may read a metadata field, as defined with handleMetadata().
+ * @param {String} name
+ * @returns {Boolean}
+ */
+HopObject.prototype.mayReadMetadata = function(name) {
+  var mayRead = this.metadataReadChecks && this.metadataReadChecks[name];
+  return !mayRead || Boolean(mayRead.call(this));
 };
 
 /**

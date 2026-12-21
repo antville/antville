@@ -1,11 +1,12 @@
-// Tests which stored values the form macros (input, textarea, select, …) write.
-// Skins can render any object, so only users who may edit an object get its values,
-// accounts only themselves and administrators, and nobody gets secrets.
+// Tests what macros reveal. Skins can render any object, including objects of other sites:
+// form macros (input, textarea, select, …) only write stored values for users who may edit an object,
+// accounts only for themselves and administrators, and never secrets; metadata macros respect their
+// read checks; permissions are checked against the site an object belongs to.
 //
 // Run with jala.Test in a running Antville with the antville-dev data:
 // `MH` is the only owner of the public site `concord` and no member of the public site `asthm`;
 // `wireless-box` is an account with notes; `anselm` is the only owner of `sh1`, a site with notes;
-// `tobi` is an administrator.
+// `gi` is a closed site without `MH` or `tobi`; `tobi` is an administrator.
 
 var tests = [
   'testSecretsAreNeverWritten',
@@ -17,10 +18,12 @@ var tests = [
   'testSkinsCannotReadSecretsOfVisitors',
   'testOwnerGetsStoredValues',
   'testNewObjectsGetDefaults',
-  'testTagsStayPublic'
+  'testTagsStayPublic',
+  'testMetadataMacrosRespectReadChecks',
+  'testPermissionsUseTheObjectsSite'
 ];
 
-var owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
+var closedSite, owner, noted, notedOwner, notedSite, admin, site, otherSite, story, closedStory, image, otherImage, file;
 
 var setup = function() {
   owner = User.getByName('MH');
@@ -30,6 +33,7 @@ var setup = function() {
   admin = User.getByName('tobi');
   site = Site.getByName('concord');
   otherSite = Site.getByName('asthm');
+  closedSite = Site.getById(49);
   story = Story.getById(369951);
   closedStory = Story.getById(1849769);
   otherImage = Image.getById(368021);
@@ -163,5 +167,30 @@ var testTagsStayPublic = function() {
   res.push();
   story.tags_macro({});
   assertEqual(res.pop(), story.getTags().join(Tag.DELIMITER));
+  return;
+};
+
+var testMetadataMacrosRespectReadChecks = function() {
+  as(notedOwner, notedSite);
+  assertEqual(render('<% site.notes %>'), '');
+  assertNull(noted.notes_macro());
+  as(admin, notedSite);
+  assertEqual(render('<% site.notes %>'), notedSite.notes);
+  assertEqual(noted.notes_macro(), noted.notes);
+  return;
+};
+
+var testPermissionsUseTheObjectsSite = function() {
+  // `MH` is the owner of `concord`, but has no role on `asthm` and `gi`
+  as(owner, site);
+  assertEqual(closedSite.mode, Site.CLOSED);
+  assertFalse(closedSite.getPermission('main'));
+  assertEqual(closedStory.status, Story.CLOSED);
+  assertFalse(closedStory.getPermission('main'));
+  assertTrue(story.getPermission('main'));
+  assertTrue(site.getPermission('main'));
+  as(admin, site);
+  assertTrue(closedSite.getPermission('main'));
+  assertTrue(closedStory.getPermission('main'));
   return;
 };

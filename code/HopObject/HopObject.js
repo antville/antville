@@ -586,7 +586,7 @@ HopObject.prototype.getFormValue = function(name) {
  * @returns {Boolean}
  */
 HopObject.prototype.mayReadFormValues = function(name) {
-  if (isSecretProperty(name)) {
+  if (isSecretProperty(name) || !this.mayReadMetadata(name)) {
     return false;
   }
   if (this.isTransient() || User.require(User.PRIVILEGED)) {

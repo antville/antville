@@ -562,16 +562,12 @@ User.prototype.onLogout = function() { /* ... */ }
 
 /**
  * Accounts are edited by administrators and by the account itself.
- * Notes are written by administrators and only meant for them.
  * @param {String} name
  * @returns {Boolean}
  */
 User.prototype.mayReadFormValues = function(name) {
-  if (isSecretProperty(name)) {
+  if (isSecretProperty(name) || !this.mayReadMetadata(name)) {
     return false;
-  }
-  if (name === 'notes') {
-    return User.require(User.PRIVILEGED);
   }
   return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
 }
