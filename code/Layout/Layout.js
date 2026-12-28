@@ -273,14 +273,15 @@ Layout.prototype.export_action = function() {
  * images on the top level, and skins in one directory per prototype.
  * @constant
  */
-Layout.ARCHIVE_PATTERN = /^(?:data\.xml|[^.\/\\][^\/\\]*\.(?:gif|jpe?g|png|webp)|[^.\/\\][^\/\\]*\/[^.\/\\][^\/\\]*\.skin)$/i;
+Layout.ARCHIVE_PATTERN =
+  /^(?:data\.xml|[^.\/\\][^\/\\]*\.(?:gif|jpe?g|png|webp)|[^.\/\\][^\/\\]*\/[^.\/\\][^\/\\]*\.skin)$/i;
 
 /**
  * Checks a file name from an uploaded layout archive. It must not contain a path.
  * @param {String} name
  * @returns {Boolean}
  */
-Layout.isFileName = function(name) {
+Layout.isFileName = function (name) {
   return /^[^.\/\\][^\/\\]*$/.test(name);
 };
 
@@ -298,10 +299,14 @@ Layout.prototype.import_action = function() {
       data.upload.writeToFile(zipFile.getParent(), zipFile.getName());
       var zip = new helma.Zip(zipFile);
       // Ignore any file which does not belong to a layout
-      var names = zip.list().toc.map(entry => String(entry.name))
-          .filter(name => Layout.ARCHIVE_PATTERN.test(name));
+      var names = zip
+        .list()
+        .toc.map((entry) => String(entry.name))
+        .filter((name) => Layout.ARCHIVE_PATTERN.test(name));
       if (!names.includes('data.xml')) {
-        throw Error(gettext('Sorry, this layout is not compatible with Antville.'));
+        throw Error(
+          gettext('Sorry, this layout is not compatible with Antville.')
+        );
       }
       // Remove current layout
       Layout.remove.call(this);
@@ -322,7 +327,9 @@ Layout.prototype.import_action = function() {
       data.images.forEach(function() {
         for (let name of [this.fileName, this.thumbnailName]) {
           if (name && !Layout.isFileName(name)) {
-            throw Error(gettext('Sorry, this layout is not compatible with Antville.'));
+            throw Error(
+              gettext('Sorry, this layout is not compatible with Antville.')
+            );
           }
         }
         var content = new helma.File(layoutDir, this.fileName);

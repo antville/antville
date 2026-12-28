@@ -28,7 +28,7 @@ Layout.prototype.convert_action = function() {
       var zip = new helma.Zip(file);
       zip.extractAll(dir);
       Layout.convert(dir);
-      zip = new helma.Zip;
+      zip = new helma.Zip();
       zip.add(dir);
       zip.close();
       data = zip.getData();
@@ -37,7 +37,7 @@ Layout.prototype.convert_action = function() {
       app.log(ex);
     } finally {
       file && file["delete"]();
-      dir && (new helma.File(dir.toString())).removeDirectory();
+      dir && new helma.File(dir.toString()).removeDirectory();
     }
     if (!data) {
       // Redirecting also discards any partial output of the conversion
@@ -58,12 +58,12 @@ Layout.prototype.convert_action = function() {
 
 Layout.convert = function(fpath) {
   // Incomplete archives may lack some of the directories
-  var list = function(dir) {
+  var list = function (dir) {
     return dir.list() || [];
   };
 
   // Some files are encoded in Windows-1252, even if they are declared as UTF-8
-  var readText = function(file) {
+  var readText = function (file) {
     var bytes = java.nio.ByteBuffer.wrap(file.toByteArray());
     var text;
     try {
@@ -80,12 +80,18 @@ Layout.convert = function(fpath) {
   var base = new java.io.File(fpath.toString()).getCanonicalFile();
   for (let fname of list(new helma.File(fpath.toString()))) {
     if (fname.includes("\\")) {
-      let target = new java.io.File(base, fname.replace(/\\/g, "/")).getCanonicalFile();
+      let target = new java.io.File(
+        base,
+        fname.replace(/\\/g, "/")
+      ).getCanonicalFile();
       if (!target.toPath().startsWith(base.toPath())) {
         throw Error("File is outside of the layout directory: " + fname);
       }
       target.getParentFile().mkdirs();
-      java.nio.file.Files.move(new java.io.File(base, fname).toPath(), target.toPath());
+      java.nio.file.Files.move(
+        new java.io.File(base, fname).toPath(),
+        target.toPath()
+      );
     }
   }
 
@@ -93,11 +99,13 @@ Layout.convert = function(fpath) {
   // ******************************************************
   var styles = LAYOUT_STYLES;
 
-  var values = function(data) {
+  var values = function (data) {
     // The preferences are untrusted input: only accept the object created by
     // Xml.read(), and never evaluate them as code
     if (!(data instanceof HopObject)) {
-      throw Error(gettext("Sorry, this layout is not compatible with Antville."));
+      throw Error(
+        gettext("Sorry, this layout is not compatible with Antville.")
+      );
     }
 
     res.push();
@@ -253,7 +261,9 @@ Layout.convert = function(fpath) {
     result.contentType = String("image/" + image.fileext);
     result.contentLength = inventory[result.fileName].getLength();
     if (image.thumbnail) {
-      result.thumbnailName = String(image.thumbnail.filename + "." + image.fileext);
+      result.thumbnailName = String(
+        image.thumbnail.filename + "." + image.fileext
+      );
       result.thumbnailWidth = image.thumbnail.width;
       result.thumbnailHeight = image.thumbnail.height;
     }
@@ -278,7 +288,9 @@ Layout.convert = function(fpath) {
     return result;
   }
 
-  var xml = Xml.readFromString(readText(new helma.File(fpath, "preferences.xml")));
+  var xml = Xml.readFromString(
+    readText(new helma.File(fpath, "preferences.xml"))
+  );
   var preferences = values(xml.preferences);
   var file = new helma.File(fpath, "Site");
   file.makeDirectory();
