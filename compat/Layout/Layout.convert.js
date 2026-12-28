@@ -247,11 +247,13 @@ Layout.convert = function(fpath) {
     result.created = image.exporttime;
     result.modified = image.exporttime;
     result.description = image.alltext;
-    result.fileName = image.alias + "." + image.fileext,
-    result.contentType = "image/" + image.fileext;
+    // HopObjects only store real strings: Rhino represents concatenated ones
+    // differently, and they would be missing in the resulting XML
+    result.fileName = String(image.alias + "." + image.fileext);
+    result.contentType = String("image/" + image.fileext);
     result.contentLength = inventory[result.fileName].getLength();
     if (image.thumbnail) {
-      result.thumbnailName = image.thumbnail.filename + "." + image.fileext;
+      result.thumbnailName = String(image.thumbnail.filename + "." + image.fileext);
       result.thumbnailWidth = image.thumbnail.width;
       result.thumbnailHeight = image.thumbnail.height;
     }
