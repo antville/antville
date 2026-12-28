@@ -20,22 +20,33 @@ Layout.prototype.convert_action = function() {
     var mime = req.data.file;
     var name = mime.normalizeFilename(mime.name);
     var prefix = "antville.layout.import.";
-    var dir = java.io.File.createTempFile(prefix, "");
-    dir["delete"]();
-    dir.mkdir();
-    var file = java.io.File.createTempFile(prefix, ".zip");
-    mime.writeToFile(file.getParent(), file.getName());
-    var zip = new helma.Zip(file);
-    zip.extractAll(dir);
-    Layout.convert(dir);
-    zip = new helma.Zip;
-    zip.add(dir);
-    zip.close();
-    //zip.save(java.io.File.createTempFile(prefix, ".converted.zip"));
+    var dir, file, data;
+    try {
+      dir = java.nio.file.Files.createTempDirectory(prefix).toFile();
+      file = java.io.File.createTempFile(prefix, ".zip");
+      mime.writeToFile(file.getParent(), file.getName());
+      var zip = new helma.Zip(file);
+      zip.extractAll(dir);
+      Layout.convert(dir);
+      zip = new helma.Zip();
+      zip.add(dir);
+      zip.close();
+      data = zip.getData();
+    } catch (ex) {
+      res.message = ex;
+      app.log(ex);
+    } finally {
+      file && file["delete"]();
+      dir && new helma.File(dir.toString()).removeDirectory();
+    }
+    if (!data) {
+      // Redirecting also discards any partial output of the conversion
+      res.redirect(this.href(req.action));
+    }
     res.contentType = "application/zip";
     res.setHeader("Content-Disposition",
         "attachment; filename=" + name.replace(/(\..*)$/, ".converted$1"));
-    res.writeBinary(zip.getData());
+    res.writeBinary(data);
     return;
   }
 
@@ -46,25 +57,57 @@ Layout.prototype.convert_action = function() {
 }
 
 Layout.convert = function(fpath) {
-  function runProcess(cmd, dir) {
-    var runtime = java.lang.Runtime.getRuntime();
-    var proc = runtime.exec(cmd, null, new java.io.File(dir.toString()));
-    proc.waitFor();
-    var result = new Object();
-    result.error = proc.exitValue();
-    return result;
+  // Incomplete archives may lack some of the directories
+  var list = function (dir) {
+    return dir.list() || [];
+  };
+
+  // Some files are encoded in Windows-1252, even if they are declared as UTF-8
+  var readText = function (file) {
+    var bytes = java.nio.ByteBuffer.wrap(file.toByteArray());
+    var text;
+    try {
+      text = java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(bytes);
+    } catch (ex) {
+      bytes.rewind();
+      text = java.nio.charset.Charset.forName("windows-1252").decode(bytes);
+    }
+    return String(text.toString()).replace(/^\uFEFF/, "");
+  };
+
+  // Archives created on Windows may contain names like “skins\Site\page.skin”,
+  // which are extracted as plain files; move them to the proper directories
+  var base = new java.io.File(fpath.toString()).getCanonicalFile();
+  for (let fname of list(new helma.File(fpath.toString()))) {
+    if (fname.includes("\\")) {
+      let target = new java.io.File(
+        base,
+        fname.replace(/\\/g, "/")
+      ).getCanonicalFile();
+      if (!target.toPath().startsWith(base.toPath())) {
+        throw Error("File is outside of the layout directory: " + fname);
+      }
+      target.getParentFile().mkdirs();
+      java.nio.file.Files.move(
+        new java.io.File(base, fname).toPath(),
+        target.toPath()
+      );
+    }
   }
 
   // Code copied from global convert.js file in updater app
   // ******************************************************
   var styles = LAYOUT_STYLES;
 
-  var values = function(metadata) {
-    if (!metadata) {
-      return;
+  var values = function (data) {
+    // The preferences are untrusted input: only accept the object created by
+    // Xml.read(), and never evaluate them as code
+    if (!(data instanceof HopObject)) {
+      throw Error(
+        gettext("Sorry, this layout is not compatible with Antville.")
+      );
     }
 
-    var data = eval(metadata);
     res.push();
     for (var key in styles) {
       var name = styles[key];
@@ -173,12 +216,12 @@ Layout.convert = function(fpath) {
 
   var convert2subskins = function(proto, dir) {
     res.push();
-    for (let fname of dir.list()) {
+    for (let fname of list(dir)) {
       var file = new helma.File(dir, fname);
       var name = fname.split(".")[0], skin;
       if (skin = rename(proto, name)) {
         res.writeln("<% #" + skin.name + " %>");
-        var source = clean(file.readAll());
+        var source = clean(readText(file));
         if (skin.prototype === "Site" && skin.name === "stylesheet") {
           source = source.replace(/(\.calHead)/g,
               "table.calendar thead, $1");
@@ -212,11 +255,15 @@ Layout.convert = function(fpath) {
     result.created = image.exporttime;
     result.modified = image.exporttime;
     result.description = image.alltext;
-    result.fileName = image.alias + "." + image.fileext,
-    result.contentType = "image/" + image.fileext;
+    // HopObjects only store real strings: Rhino represents concatenated ones
+    // differently, and they would be missing in the resulting XML
+    result.fileName = String(image.alias + "." + image.fileext);
+    result.contentType = String("image/" + image.fileext);
     result.contentLength = inventory[result.fileName].getLength();
     if (image.thumbnail) {
-      result.thumbnailName = image.thumbnail.filename + "." + image.fileext;
+      result.thumbnailName = String(
+        image.thumbnail.filename + "." + image.fileext
+      );
       result.thumbnailWidth = image.thumbnail.width;
       result.thumbnailHeight = image.thumbnail.height;
     }
@@ -224,7 +271,7 @@ Layout.convert = function(fpath) {
   }
 
   var dir = new helma.File(fpath, "images");
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     var file = new helma.File(dir, fname);
     file.move(new helma.File(fpath, fname));
   }
@@ -232,38 +279,33 @@ Layout.convert = function(fpath) {
   var inventory = new function() {
     var dir = new helma.File(fpath);
     var result = {};
-    for (let fname of dir.list()) {
+    for (let fname of list(dir)) {
       var file = new helma.File(dir, fname);
       if (!file.isDirectory()) {
-        // Where does the "image\" prefix come from in files from layouts.antville.org?
-        var parts = fname.split("\\");
-        var name = parts[parts.length-1];
-        if (name !== fname) {
-          res.debug(file);
-          res.debug(new helma.File(fpath, name))
-          file.renameTo(new helma.File(fpath, name));
-        }
-        result[name] = file;
+        result[fname] = file;
       }
     }
     return result;
   }
 
-  var xml = Xml.read(new helma.File(fpath, "preferences.xml"));
+  var xml = Xml.readFromString(
+    readText(new helma.File(fpath, "preferences.xml"))
+  );
+  var preferences = values(xml.preferences);
   var file = new helma.File(fpath, "Site");
   file.makeDirectory();
   file = new helma.File(file, "Site.skin");
   file.open();
   res.push();
   res.writeln("<% #values %>");
-  res.write(values(xml.preferences));
+  res.write(preferences);
   file.write(res.pop());
   file.close();
 
   dir = new helma.File(fpath, "skins");
 
   var skin;
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     file = new helma.File(dir, fname);
     skin = convert2subskins(fname, file);
   }
@@ -272,17 +314,17 @@ Layout.convert = function(fpath) {
   data.images = new HopObject;
 
   var dir = new helma.File(fpath, "imagedata");
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     if (fname.endsWith(".xml")) {
       file = new helma.File(dir, fname);
-      data.images.add(convertImage(Xml.read(file)));
+      data.images.add(convertImage(Xml.readFromString(readText(file))));
     }
   }
 
   data.version = "1.2-compatible";
   data.origin = "Antville 1.2 Layout Converter";
   data.originated = new Date;
-  data.originator = session.user;
+  data.originator = session.user.name;
   Xml.write(data, new helma.File(fpath, "data.xml"));
 
   (new helma.File(fpath, "preferences.xml")).remove();
