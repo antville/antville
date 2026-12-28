@@ -312,7 +312,7 @@ Layout.convert = function(fpath) {
   data.version = "1.2-compatible";
   data.origin = "Antville 1.2 Layout Converter";
   data.originated = new Date;
-  data.originator = session.user;
+  data.originator = session.user.name;
   Xml.write(data, new helma.File(fpath, "data.xml"));
 
   (new helma.File(fpath, "preferences.xml")).remove();
