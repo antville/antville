@@ -62,6 +62,19 @@ Layout.convert = function(fpath) {
     return dir.list() || [];
   };
 
+  // Some files are encoded in Windows-1252, even if they are declared as UTF-8
+  var readText = function(file) {
+    var bytes = java.nio.ByteBuffer.wrap(file.toByteArray());
+    var text;
+    try {
+      text = java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(bytes);
+    } catch (ex) {
+      bytes.rewind();
+      text = java.nio.charset.Charset.forName("windows-1252").decode(bytes);
+    }
+    return String(text.toString()).replace(/^\uFEFF/, "");
+  };
+
   // Archives created on Windows may contain names like “skins\Site\page.skin”,
   // which are extracted as plain files; move them to the proper directories
   var base = new java.io.File(fpath.toString()).getCanonicalFile();
@@ -200,7 +213,7 @@ Layout.convert = function(fpath) {
       var name = fname.split(".")[0], skin;
       if (skin = rename(proto, name)) {
         res.writeln("<% #" + skin.name + " %>");
-        var source = clean(file.readAll());
+        var source = clean(readText(file));
         if (skin.prototype === "Site" && skin.name === "stylesheet") {
           source = source.replace(/(\.calHead)/g,
               "table.calendar thead, $1");
@@ -263,7 +276,7 @@ Layout.convert = function(fpath) {
     return result;
   }
 
-  var xml = Xml.read(new helma.File(fpath, "preferences.xml"));
+  var xml = Xml.readFromString(readText(new helma.File(fpath, "preferences.xml")));
   var preferences = values(xml.preferences);
   var file = new helma.File(fpath, "Site");
   file.makeDirectory();
@@ -290,7 +303,7 @@ Layout.convert = function(fpath) {
   for (let fname of list(dir)) {
     if (fname.endsWith(".xml")) {
       file = new helma.File(dir, fname);
-      data.images.add(convertImage(Xml.read(file)));
+      data.images.add(convertImage(Xml.readFromString(readText(file))));
     }
   }
 
