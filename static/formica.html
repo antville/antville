@@ -247,7 +247,7 @@
 
     // Keep text and URLs from breaking out of the markdown link or the image macro
     const escapeText = text => text.replace(/[\\\[\]]/g, '\\$&').replace(/<%/g, '&lt;%');
-    const escapeUrl = url => url.replace(/[\s()'"<>]/g, character => {
+    const escapeUrl = url => url.replace(/[\s()'"<>\\]/g, character => {
       return '%' + character.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
     });
 
