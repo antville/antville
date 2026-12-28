@@ -140,7 +140,7 @@ Story.prototype.getPermission = function(action) {
     case 'amp.html':
     return this.status !== Story.CLOSED ||
         this.creator === session.user ||
-        Membership.require(Membership.MANAGER) ||
+        Membership.require(Membership.MANAGER, this.site) ||
         User.require(User.PRIVILEGED);
 
     case 'comment':
@@ -344,6 +344,9 @@ Story.prototype.comment_action = function() {
  * @returns {Object}
  */
 Story.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
   if (req.isPost()) {
     return req.postParams[name];
   }
@@ -617,7 +620,8 @@ Story.prototype.tags_macro = function(param, mode) {
   } else if (mode === 'count') {
     return this.tags.count();
   }
-  return res.write(this.getFormValue('tags'));
+  // Tags are public, so this doesn’t go through getFormValue()
+  return res.write(this.getTags().join(Tag.DELIMITER));
 }
 
 /**

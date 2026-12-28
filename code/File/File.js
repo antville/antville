@@ -220,6 +220,10 @@ File.prototype.edit_action = function() {
  * @returns {Object}
  */
 File.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
+
   var self = this;
 
   var getOrigin = function(str) {

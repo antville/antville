@@ -33,13 +33,22 @@ Membership.getByName = function(name, site) {
 };
 
 /**
- *
+ * Checks if the current user has at least the given role on a site.
  * @param {String} role
+ * @param {Site} [site = res.handlers.site] Skins can render objects of other sites.
  * @returns {Boolean}
  */
-Membership.require = function(role) {
-  if (res.handlers.membership) {
-    return res.handlers.membership.require(role);
+Membership.require = function(role, site) {
+  var membership = res.handlers.membership;
+  site || (site = res.handlers.site);
+  // Compare with the membership’s own site: Story.macro_filter() switches res.handlers.site only
+  if (site && (!membership || !membership.site || membership.site._id !== site._id)) {
+    // Keep the user of a membership set by the caller, e.g. for the API or notifications
+    var name = membership ? membership.name : session.user && session.user.name;
+    membership = name ? Membership.getByName(name, site) : null;
+  }
+  if (membership) {
+    return membership.require(role);
   }
   return false;
 }

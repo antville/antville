@@ -418,10 +418,18 @@ function defineConstants(ctor /*, arguments */) {
  * @returns {Boolean}
  */
 function mayDebugProperty(name) {
-  var secrets = ['hash', 'salt', 'password', 'resettoken'];
   // Only plain names: the database also matches e.g. names with trailing spaces
-  return /^\w+$/.test(name) && secrets.indexOf(String(name).toLowerCase()) < 0 &&
-      User.require(User.PRIVILEGED);
+  return /^\w+$/.test(name) && !isSecretProperty(name) && User.require(User.PRIVILEGED);
+}
+
+/**
+ * Checks if a property contains a secret, which is never written into a page.
+ * @param {String} name The name of the property
+ * @returns {Boolean}
+ */
+function isSecretProperty(name) {
+  var secrets = ['hash', 'salt', 'password', 'resettoken'];
+  return secrets.indexOf(String(name).toLowerCase().trim()) > -1;
 }
 
 /**
@@ -954,12 +962,24 @@ function list_macro(param, id, limit) {
   var collection = [];
   var max = Math.min(limit || 25, 100);
 
+  var commentFilter = function(item) {
+    if (item.story.status !== Story.CLOSED &&
+        item.site.commentMode !== Site.DISABLED &&
+        item.story.commentMode !== Story.CLOSED) {
+      return true;
+    }
+    return false;
+  }
+
   if (id === 'sites') {
     collection = root.sites.list(0, max);
     skin = 'Site#preview';
   } else if (id === 'updates') {
     collection = root.updates.list(0, max).map(function (site) {
-      return site.stories.union.get(0);
+      // The newest entry can be a comment of a closed story
+      return listMatching(site.stories.union, 1, function(item) {
+        return item.constructor !== Comment || commentFilter(item);
+      })[0];
     });
     skin = 'Story#preview';
   } else {
@@ -979,17 +999,11 @@ function list_macro(param, id, limit) {
     }
 
     site || (site = res.handlers.site);
+    if (!site.getPermission('main')) {
+      return;
+    }
     var filter = function(item, index) {
       return index < max && item.getPermission('main');
-    }
-
-    var commentFilter = function(item) {
-      if (item.story.status !== Story.CLOSED &&
-          item.site.commentMode !== Site.DISABLED &&
-          item.story.commentMode !== Story.CLOSED) {
-        return true;
-      }
-      return false;
     }
 
     switch (type) {
@@ -1003,7 +1017,9 @@ function list_macro(param, id, limit) {
       break;
 
       case 'featured':
-      collection = site.stories.featured.list(0, max);
+      collection = listMatching(site.stories.featured, max, function(item) {
+        return item.getPermission('main');
+      });
       skin = 'Story#preview';
       break;
 
@@ -1129,9 +1145,15 @@ function random_macro(param, type, mode) {
   }
 
   if (type === 'site') {
-    site = root.sites.get(getRandom(root.sites.size()));
-    mode === 'url' ? res.write(site.href()) :
-        site.renderSkin(param.skin || 'Site#preview');
+    // Give up after a few sites the user may not see
+    for (var i = 0; i < 10; i += 1) {
+      site = root.sites.get(getRandom(root.sites.size()));
+      if (site && site.getPermission('main')) {
+        mode === 'url' ? res.write(site.href()) :
+            site.renderSkin(param.skin || 'Site#preview');
+        return;
+      }
+    }
     return;
   }
 
@@ -1143,7 +1165,7 @@ function random_macro(param, type, mode) {
     type = parts[0];
   }
 
-  if (!site) {
+  if (!site || !site.getPermission('main')) {
     return;
   }
 
@@ -1153,8 +1175,8 @@ function random_macro(param, type, mode) {
     var stories = param.tag ? site.stories.tags.get(param.tag) :
         site.stories.featured;
     var story = stories && stories.get(getRandom(stories.size()));
-    if (story) {
-      param.tag && (story = story.tagged);
+    param.tag && story && (story = story.tagged);
+    if (story && story.getPermission('main')) {
       mode === 'url' ? res.write(story.href()) :
           story.renderSkin(param.skin || 'Story#preview');
     }

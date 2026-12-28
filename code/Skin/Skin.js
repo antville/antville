@@ -280,6 +280,14 @@ Skin.prototype.getTitle = function() {
 }
 
 /**
+ * Skins belong to the layout of a site.
+ * @returns {Site}
+ */
+Skin.prototype.getSite = function() {
+  return this.layout ? this.layout.site : null;
+}
+
+/**
  *
  * @param {String} name
  * @return {Object}
@@ -292,6 +300,9 @@ Skin.prototype.getFormOptions = function(name) {
 }
 
 Skin.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
   switch (name) {
     case 'source':
     return req.data.source || this.getSource();

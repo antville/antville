@@ -24,11 +24,20 @@ markgettext('account');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');
-this.handleMetadata('export');
-this.handleMetadata('exportError');
+this.handleMetadata('export', function() {
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+});
+this.handleMetadata('exportError', function() {
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+});
 this.handleMetadata('hash');
-this.handleMetadata('job');
-this.handleMetadata('notes');
+this.handleMetadata('job', function() {
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+});
+// Notes are written by administrators about the account
+this.handleMetadata('notes', function() {
+  return User.require(User.PRIVILEGED);
+});
 this.handleMetadata('salt');
 this.handleMetadata('url');
 
@@ -550,6 +559,18 @@ User.prototype.constructor = function(data) {
  *
  */
 User.prototype.onLogout = function() { /* ... */ }
+
+/**
+ * Accounts are edited by administrators and by the account itself.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+User.prototype.mayReadFormValues = function(name) {
+  if (isSecretProperty(name) || !this.mayReadMetadata(name)) {
+    return false;
+  }
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+}
 
 /**
  *

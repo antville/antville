@@ -215,11 +215,27 @@ Image.prototype.edit_action = function() {
 }
 
 /**
+ * Images belong to a site or to the layout of a site.
+ * @returns {Site}
+ */
+Image.prototype.getSite = function() {
+  var parent = this.parent;
+  if (parent instanceof Layout) {
+    return parent.site;
+  }
+  return parent instanceof Site ? parent : null;
+}
+
+/**
  *
  * @param {String} name
  * @returns {Object}
  */
 Image.prototype.getFormValue = function(name) {
+  if (!this.mayReadFormValues(name)) {
+    return HopObject.prototype.getFormValue.call(this, name);
+  }
+
   var self = this;
 
   var getOrigin = function(str) {
@@ -350,7 +366,8 @@ Image.prototype.getMacroHandler = function (name) {
  *
  */
 Image.prototype.tags_macro = function() {
-  return res.write(this.getFormValue('tags'));
+  // Tags are public, so this doesn’t go through getFormValue()
+  return res.write(this.getTags());
 }
 
 /**

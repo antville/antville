@@ -561,17 +561,54 @@ HopObject.prototype.kind_macro = function(param) {
 }
 
 /**
- *
+ * Gets the value of a form field for the form macros.
+ * Overrides check mayReadFormValues() before reading stored values and call this method if it fails.
  * @param {String} name
  * @returns {Number|String}
  */
 HopObject.prototype.getFormValue = function(name) {
   if (req.isPost()) {
     return req.postParams[name];
+  } else if (!this.mayReadFormValues(name)) {
+    return req.queryParams[name] || String.EMPTY;
   } else {
     var value = this[name] || req.queryParams[name] || String.EMPTY;
     return value instanceof HopObject ? value._id : value;
   }
+}
+
+/**
+ * Checks if the stored value of a property may be written into a form.
+ * Skins can render any object, so only users who may edit it see its values, and nobody sees secrets.
+ * New objects have no stored values yet.
+ * Permissions are checked with the membership of the current site, so objects of other sites are excluded.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+HopObject.prototype.mayReadFormValues = function(name) {
+  if (isSecretProperty(name) || !this.mayReadMetadata(name)) {
+    return false;
+  }
+  if (this.isTransient() || User.require(User.PRIVILEGED)) {
+    return true;
+  }
+  // The default permission allows everything, so it says nothing about who may edit an object
+  if (this.getPermission === HopObject.prototype.getPermission) {
+    return false;
+  }
+  var site = this.getSite();
+  if (!site || !res.handlers.site || site._id !== res.handlers.site._id) {
+    return false;
+  }
+  return Boolean(this.getPermission('edit'));
+}
+
+/**
+ * Returns the site an object belongs to.
+ * @returns {Site}
+ */
+HopObject.prototype.getSite = function() {
+  return this instanceof Site ? this : this.site || null;
 }
 
 /**
