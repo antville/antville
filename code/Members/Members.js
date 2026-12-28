@@ -167,8 +167,7 @@ Members.prototype.reset_action = function() {
             res.message = gettext('Please enter a new password.');
           } else {
             user.hash = (password + user.salt).md5();
-            user.setMetadata('resetToken', null);
-            user.setMetadata('resetTokenExpiry', null);
+            user.deleteMetadata('resetToken', 'resetTokenExpiry');
             res.message = gettext('Your password was changed.');
             session.login(user);
             res.redirect(this._parent.href());
