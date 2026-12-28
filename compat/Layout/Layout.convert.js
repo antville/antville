@@ -57,15 +57,6 @@ Layout.prototype.convert_action = function() {
 }
 
 Layout.convert = function(fpath) {
-  function runProcess(cmd, dir) {
-    var runtime = java.lang.Runtime.getRuntime();
-    var proc = runtime.exec(cmd, null, new java.io.File(dir.toString()));
-    proc.waitFor();
-    var result = new Object();
-    result.error = proc.exitValue();
-    return result;
-  }
-
   // Code copied from global convert.js file in updater app
   // ******************************************************
   var styles = LAYOUT_STYLES;
