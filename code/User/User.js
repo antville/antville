@@ -344,6 +344,7 @@ User.autoLogin = function() {
 
 /** @constant */
 User.BEARER_TTL = 60; // seconds a Formica bearer token stays valid
+User.RESET_TOKEN_TTL = 24 * 60 * 60; // seconds a password reset token stays valid
 
 /**
  * Issues a short-lived bearer token proving `user` is logged in, scoped to
@@ -729,11 +730,6 @@ User.prototype.update = function(data) {
     data.hash = (data.password + session.data.token).md5();
   }
 
-  if (data.hash) {
-    this.hash = data.hash;
-    this.salt = session.data.token;
-  }
-
   if (!(data.email = validateEmail(data.email))) {
     throw Error(gettext('Please enter a valid e-mail address'));
   }
@@ -760,6 +756,15 @@ User.prototype.update = function(data) {
 
     this.status = data.status;
     this.notes = data.notes;
+  }
+
+  // Change the password only after everything else has been validated
+  if (data.hash) {
+    this.hash = data.hash;
+    this.salt = session.data.token;
+
+    // A pending password reset link must not outlive a password change
+    this.deleteMetadata('resetToken', 'resetTokenExpiry');
   }
 
   this.email = data.email;

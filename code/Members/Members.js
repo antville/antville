@@ -133,8 +133,12 @@ Members.prototype.reset_action = function() {
       if (!user || user.email !== req.postParams.email) {
         throw Error(gettext('Username and e-mail address do not match.'))
       }
-      var token = User.getSalt();
+      // URL-safe Base64 without padding, so the token survives being part of a link in a mail
+      var bytes = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, 32);
+      new java.security.SecureRandom().nextBytes(bytes);
+      var token = String(java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes));
       user.setMetadata('resetToken', token);
+      user.setMetadata('resetTokenExpiry', new Date(Date.now() + User.RESET_TOKEN_TTL * 1000));
       sendMail(user.email, gettext('[{0}] Password reset confirmation', root.title),
           user.renderSkinAsString('$User#notify_reset', {
             href: this.href('reset'),
@@ -149,14 +153,21 @@ Members.prototype.reset_action = function() {
     var user = User.getById(req.data.user);
     if (user) {
       var token = user.getMetadata('resetToken');
-      if (token && token === req.data.token) {
+      var expiry = user.getMetadata('resetTokenExpiry');
+      // Compare in constant time and only accept tokens that have not expired yet
+      var isValid = token && expiry && expiry.getTime() > Date.now() &&
+          java.security.MessageDigest.isEqual(
+            new java.lang.String(token).getBytes('utf-8'),
+            new java.lang.String(String(req.data.token)).getBytes('utf-8')
+          );
+      if (isValid) {
         if (req.postParams.save) {
           var password = req.postParams.password;
           if (!password) {
             res.message = gettext('Please enter a new password.');
           } else {
             user.hash = (password + user.salt).md5();
-            user.setMetadata('resetToken', null);
+            user.deleteMetadata('resetToken', 'resetTokenExpiry');
             res.message = gettext('Your password was changed.');
             session.login(user);
             res.redirect(this._parent.href());
