@@ -275,7 +275,9 @@
 
       _images[url] = true;
 
-      if (url.charAt(0) === '/') {
+      if (/^data:/i.test(url)) {
+        // Inline image: use as is.
+      } else if (url.charAt(0) === '/') {
         if (url.charAt(1) !== '/') {
           // url starts with one single slash: prepend root of _sourceUri.
           const index = _sourceUri.indexOf('/', _sourceUri.indexOf('://') + 3);
