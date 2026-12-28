@@ -268,24 +268,48 @@ Layout.prototype.export_action = function() {
   return;
 }
 
+/**
+ * Matches the files of a layout archive, see Layout#getArchive: the data file,
+ * images on the top level, and skins in one directory per prototype.
+ * @constant
+ */
+Layout.ARCHIVE_PATTERN = /^(?:data\.xml|[^.\/\\][^\/\\]*\.(?:gif|jpe?g|png|webp)|[^.\/\\][^\/\\]*\/[^.\/\\][^\/\\]*\.skin)$/i;
+
+/**
+ * Checks a file name from an uploaded layout archive. It must not contain a path.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+Layout.isFileName = function(name) {
+  return /^[^.\/\\][^\/\\]*$/.test(name);
+};
+
 Layout.prototype.import_action = function() {
   var layout = this;
   var data = req.postParams;
   if (data.submit) {
+    var zipFile;
     try {
       if (!data.upload || data.upload.contentLength === 0) {
         throw Error(gettext('Please upload a zipped layout archive'));
       }
+      // Store the upload outside of the public static directory
+      zipFile = java.io.File.createTempFile('antville-layout-import-', '.zip');
+      data.upload.writeToFile(zipFile.getParent(), zipFile.getName());
+      var zip = new helma.Zip(zipFile);
+      // Ignore any file which does not belong to a layout
+      var names = zip.list().toc.map(entry => String(entry.name))
+          .filter(name => Layout.ARCHIVE_PATTERN.test(name));
+      if (!names.includes('data.xml')) {
+        throw Error(gettext('Sorry, this layout is not compatible with Antville.'));
+      }
       // Remove current layout
       Layout.remove.call(this);
       // Extract zipped layout
-      var baseDir = this.site.getStaticFile();
       var layoutDir = this.getFile();
-      var fname = data.upload.writeToFile(baseDir);
-      var zipFile = new helma.File(baseDir, fname);
-      var zip = new helma.Zip(zipFile);
-      zip.extractAll(layoutDir);
-      zipFile.remove();
+      for (let name of names) {
+        zip.extract(name, layoutDir);
+      }
       // Read data file
       var data = Xml.read(new helma.File(layoutDir, 'data.xml'));
       if (!data.version) {
@@ -296,6 +320,11 @@ Layout.prototype.import_action = function() {
       this.originator = data.originator;
       this.originated = data.originated;
       data.images.forEach(function() {
+        for (let name of [this.fileName, this.thumbnailName]) {
+          if (name && !Layout.isFileName(name)) {
+            throw Error(gettext('Sorry, this layout is not compatible with Antville.'));
+          }
+        }
         var content = new helma.File(layoutDir, this.fileName);
         this.file_origin = data.origin;
         this.file = Packages.helma.util.MimePart(this.name, content.toByteArray(), this.contentType);
@@ -306,6 +335,8 @@ Layout.prototype.import_action = function() {
     } catch (ex) {
       res.message = ex;
       app.log(ex);
+    } finally {
+      zipFile && zipFile['delete']();
     }
     res.redirect(this.href(req.action));
   }

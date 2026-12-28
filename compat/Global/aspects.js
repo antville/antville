@@ -189,7 +189,7 @@ Layout.prototype.onCodeUpdate = function() {
     if (!permission) {
       switch (args[0]) {
         case "convert":
-        return true;
+        return !!session.user;
       }
     }
     return permission;

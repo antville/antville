@@ -20,22 +20,33 @@ Layout.prototype.convert_action = function() {
     var mime = req.data.file;
     var name = mime.normalizeFilename(mime.name);
     var prefix = "antville.layout.import.";
-    var dir = java.io.File.createTempFile(prefix, "");
-    dir["delete"]();
-    dir.mkdir();
-    var file = java.io.File.createTempFile(prefix, ".zip");
-    mime.writeToFile(file.getParent(), file.getName());
-    var zip = new helma.Zip(file);
-    zip.extractAll(dir);
-    Layout.convert(dir);
-    zip = new helma.Zip;
-    zip.add(dir);
-    zip.close();
-    //zip.save(java.io.File.createTempFile(prefix, ".converted.zip"));
+    var dir, file, data;
+    try {
+      dir = java.nio.file.Files.createTempDirectory(prefix).toFile();
+      file = java.io.File.createTempFile(prefix, ".zip");
+      mime.writeToFile(file.getParent(), file.getName());
+      var zip = new helma.Zip(file);
+      zip.extractAll(dir);
+      Layout.convert(dir);
+      zip = new helma.Zip;
+      zip.add(dir);
+      zip.close();
+      data = zip.getData();
+    } catch (ex) {
+      res.message = ex;
+      app.log(ex);
+    } finally {
+      file && file["delete"]();
+      dir && (new helma.File(dir.toString())).removeDirectory();
+    }
+    if (!data) {
+      // Redirecting also discards any partial output of the conversion
+      res.redirect(this.href(req.action));
+    }
     res.contentType = "application/zip";
     res.setHeader("Content-Disposition",
         "attachment; filename=" + name.replace(/(\..*)$/, ".converted$1"));
-    res.writeBinary(zip.getData());
+    res.writeBinary(data);
     return;
   }
 
@@ -59,12 +70,13 @@ Layout.convert = function(fpath) {
   // ******************************************************
   var styles = LAYOUT_STYLES;
 
-  var values = function(metadata) {
-    if (!metadata) {
-      return;
+  var values = function(data) {
+    // The preferences are untrusted input: only accept the object created by
+    // Xml.read(), and never evaluate them as code
+    if (!(data instanceof HopObject)) {
+      throw Error(gettext("Sorry, this layout is not compatible with Antville."));
     }
 
-    var data = eval(metadata);
     res.push();
     for (var key in styles) {
       var name = styles[key];
@@ -250,13 +262,14 @@ Layout.convert = function(fpath) {
   }
 
   var xml = Xml.read(new helma.File(fpath, "preferences.xml"));
+  var preferences = values(xml.preferences);
   var file = new helma.File(fpath, "Site");
   file.makeDirectory();
   file = new helma.File(file, "Site.skin");
   file.open();
   res.push();
   res.writeln("<% #values %>");
-  res.write(values(xml.preferences));
+  res.write(preferences);
   file.write(res.pop());
   file.close();
 
