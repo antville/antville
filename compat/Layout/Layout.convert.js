@@ -57,6 +57,11 @@ Layout.prototype.convert_action = function() {
 }
 
 Layout.convert = function(fpath) {
+  // Incomplete archives may lack some of the directories
+  var list = function(dir) {
+    return dir.list() || [];
+  };
+
   // Code copied from global convert.js file in updater app
   // ******************************************************
   var styles = LAYOUT_STYLES;
@@ -176,7 +181,7 @@ Layout.convert = function(fpath) {
 
   var convert2subskins = function(proto, dir) {
     res.push();
-    for (let fname of dir.list()) {
+    for (let fname of list(dir)) {
       var file = new helma.File(dir, fname);
       var name = fname.split(".")[0], skin;
       if (skin = rename(proto, name)) {
@@ -227,7 +232,7 @@ Layout.convert = function(fpath) {
   }
 
   var dir = new helma.File(fpath, "images");
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     var file = new helma.File(dir, fname);
     file.move(new helma.File(fpath, fname));
   }
@@ -235,7 +240,7 @@ Layout.convert = function(fpath) {
   var inventory = new function() {
     var dir = new helma.File(fpath);
     var result = {};
-    for (let fname of dir.list()) {
+    for (let fname of list(dir)) {
       var file = new helma.File(dir, fname);
       if (!file.isDirectory()) {
         // Where does the "image\" prefix come from in files from layouts.antville.org?
@@ -267,7 +272,7 @@ Layout.convert = function(fpath) {
   dir = new helma.File(fpath, "skins");
 
   var skin;
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     file = new helma.File(dir, fname);
     skin = convert2subskins(fname, file);
   }
@@ -276,7 +281,7 @@ Layout.convert = function(fpath) {
   data.images = new HopObject;
 
   var dir = new helma.File(fpath, "imagedata");
-  for (let fname of dir.list()) {
+  for (let fname of list(dir)) {
     if (fname.endsWith(".xml")) {
       file = new helma.File(dir, fname);
       data.images.add(convertImage(Xml.read(file)));
