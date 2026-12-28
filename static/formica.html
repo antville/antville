@@ -355,7 +355,7 @@
         return jsonp(_siteUri + '/stories/create', data, (res, error) => {
           restore();
 
-          if (error) return feedback(null, 'Access error; are you logged in?');
+          if (error) return feedback(null, 'Access or story error; are you logged in?');
 
           if (!res) {
             feedback(null, 'Story error; maybe try again…');
@@ -386,7 +386,7 @@
         jsonp(_siteUri + '/images/create', data, (res, error) => {
           restore();
 
-          if (error) return feedback(null, 'Access error; are you logged in?');
+          if (error) return feedback(null, 'Access or image error; are you logged in?');
 
           if (!res) {
             feedback(null, 'Image error; maybe try again…');
