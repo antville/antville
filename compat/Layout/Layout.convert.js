@@ -62,6 +62,20 @@ Layout.convert = function(fpath) {
     return dir.list() || [];
   };
 
+  // Archives created on Windows may contain names like “skins\Site\page.skin”,
+  // which are extracted as plain files; move them to the proper directories
+  var base = new java.io.File(fpath.toString()).getCanonicalFile();
+  for (let fname of list(new helma.File(fpath.toString()))) {
+    if (fname.includes("\\")) {
+      let target = new java.io.File(base, fname.replace(/\\/g, "/")).getCanonicalFile();
+      if (!target.toPath().startsWith(base.toPath())) {
+        throw Error("File is outside of the layout directory: " + fname);
+      }
+      target.getParentFile().mkdirs();
+      java.nio.file.Files.move(new java.io.File(base, fname).toPath(), target.toPath());
+    }
+  }
+
   // Code copied from global convert.js file in updater app
   // ******************************************************
   var styles = LAYOUT_STYLES;
@@ -243,15 +257,7 @@ Layout.convert = function(fpath) {
     for (let fname of list(dir)) {
       var file = new helma.File(dir, fname);
       if (!file.isDirectory()) {
-        // Where does the "image\" prefix come from in files from layouts.antville.org?
-        var parts = fname.split("\\");
-        var name = parts[parts.length-1];
-        if (name !== fname) {
-          res.debug(file);
-          res.debug(new helma.File(fpath, name))
-          file.renameTo(new helma.File(fpath, name));
-        }
-        result[name] = file;
+        result[fname] = file;
       }
     }
     return result;
