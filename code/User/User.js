@@ -257,7 +257,9 @@ User.register = function(data) {
   if (root.admins.size() < 1) {
     user.status = User.PRIVILEGED;
   }
-  session.login(user);
+  if (User.isLoginAllowed(user)) {
+    session.login(user);
+  }
   return user;
 }
 

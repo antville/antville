@@ -102,8 +102,12 @@ Members.prototype.register_action = function() {
       membership.notify(req.action, user.email,
           gettext('[{0}] Welcome to {1}!', root.title, title));
 
-      res.message = gettext('Welcome to “{0}”, {1}. Have fun!',
-          title, user.name);
+      if (User.isLoginAllowed(user)) {
+        res.message = gettext('Welcome to “{0}”, {1}. Have fun!',
+            title, user.name);
+      } else {
+        res.message = gettext('Successfully added {0} to the list of members.', user.name);
+      }
 
       res.redirect(User.getLocation() || this._parent.href());
     } catch (ex) {
