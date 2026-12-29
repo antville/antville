@@ -169,7 +169,9 @@ Members.prototype.reset_action = function() {
             user.hash = (password + user.salt).md5();
             user.deleteMetadata('resetToken', 'resetTokenExpiry');
             res.message = gettext('Your password was changed.');
-            session.login(user);
+            if (User.isLoginAllowed(user)) {
+              session.login(user);
+            }
             res.redirect(this._parent.href());
           }
         }
@@ -193,10 +195,6 @@ Members.prototype.login_action = function() {
   if (req.postParams.login) {
     try {
       var user = User.login(req.postParams);
-
-      if (!User.require(root.loginScope, user)) {
-        throw Error(gettext('Sorry, logging in is currently not possible.'));
-      }
 
       // Check if terms and conditions have been updated
       var accepted = user.accepted || 0;

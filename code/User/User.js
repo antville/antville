@@ -323,7 +323,7 @@ User.autoLogin = function() {
 
   if (name && hash) {
     var user = User.getByName(name);
-    if (user && User.getAutoLoginHash(user.hash) === hash) {
+    if (user && User.isLoginAllowed(user) && User.getAutoLoginHash(user.hash) === hash) {
       session.login(user);
       user.touch();
       res.message = gettext('Welcome to {0}, {1}. Have fun!', res.handlers.site.title, user.name);
@@ -387,12 +387,23 @@ User.verifyBearerToken = function(raw) {
   if (!user) return null;
   var site = res.handlers.site.href();
   if (user.getDigest(data.token + data.expires + site) !== data.digest) return null;
+  if (!User.isLoginAllowed(user)) return null;
   return user;
 }
 
 User.getAutoLoginHash = function(salt) {
   const ip = req.getHeader("X-Forwarded-For") || req.data.http_remotehost;
   return (salt + ip.replace(/[0-9a-fA-F]+$/, "")).md5();
+}
+
+/**
+ * Checks if the login scope of the installation allows an account to log in.
+ * Needs to be called before every `session.login()`.
+ * @param {User} user
+ * @returns {Boolean}
+ */
+User.isLoginAllowed = function(user) {
+  return User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
@@ -417,6 +428,10 @@ User.login = function(data) {
   // Check if login is correct
   if (digest !== user.getDigest(session.data.token)) {
     throw Error(gettext('Unfortunately, your login failed. Maybe a typo?'))
+  }
+
+  if (!User.isLoginAllowed(user)) {
+    throw Error(gettext('Sorry, logging in is currently not possible.'));
   }
 
   if (data.remember) {
