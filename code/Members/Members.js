@@ -102,8 +102,12 @@ Members.prototype.register_action = function() {
       membership.notify(req.action, user.email,
           gettext('[{0}] Welcome to {1}!', root.title, title));
 
-      res.message = gettext('Welcome to “{0}”, {1}. Have fun!',
-          title, user.name);
+      if (User.isLoginAllowed(user)) {
+        res.message = gettext('Welcome to “{0}”, {1}. Have fun!',
+            title, user.name);
+      } else {
+        res.message = gettext('Successfully added {0} to the list of members.', user.name);
+      }
 
       res.redirect(User.getLocation() || this._parent.href());
     } catch (ex) {
@@ -169,7 +173,9 @@ Members.prototype.reset_action = function() {
             user.hash = (password + user.salt).md5();
             user.deleteMetadata('resetToken', 'resetTokenExpiry');
             res.message = gettext('Your password was changed.');
-            session.login(user);
+            if (User.isLoginAllowed(user)) {
+              session.login(user);
+            }
             res.redirect(this._parent.href());
           }
         }
@@ -193,10 +199,6 @@ Members.prototype.login_action = function() {
   if (req.postParams.login) {
     try {
       var user = User.login(req.postParams);
-
-      if (!User.require(root.loginScope, user)) {
-        throw Error(gettext('Sorry, logging in is currently not possible.'));
-      }
 
       // Check if terms and conditions have been updated
       var accepted = user.accepted || 0;

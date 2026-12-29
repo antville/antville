@@ -49,6 +49,10 @@ Api.getUser = function(name, password) {
     throw Error('Authentication failed for user ' + name);
   } else if (user.status === User.BLOCKED) {
     throw Error('The user account ' + name + ' is currently blocked');
+  } else if (user.status === User.DELETED) {
+    throw Error('The user account ' + name + ' is being deleted');
+  } else if (!User.isLoginAllowed(user)) {
+    throw Error('Logging in is currently not possible for user ' + name);
   }
   session.login(user);
   return user;
