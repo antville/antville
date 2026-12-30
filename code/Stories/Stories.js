@@ -165,3 +165,15 @@ Stories.prototype.list_macro = function(param, type) {
 Stories.prototype.getTags = function(group) {
   return this._parent.getTags('tags', group);
 }
+
+/**
+ * Collects the most recent stories and comments for a feed.
+ * The union collection only knows the status of a comment itself, but not the one of its story.
+ * @param {Number} max The maximum amount of items
+ * @returns {Story[]}
+ */
+Stories.prototype.getFeedItems = function(max) {
+  return listMatching(this.union, max, function(item) {
+    return item.constructor !== Comment || (item.story && item.story.status !== Story.CLOSED);
+  });
+};

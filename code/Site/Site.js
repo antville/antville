@@ -606,7 +606,7 @@ Site.prototype.rss_xml_action = function() {
   res.contentType = 'application/rss+xml';
   res.dependsOn(this.modified);
   res.digest();
-  this.renderXml(this.stories.union);
+  this.renderXml(this.stories.getFeedItems(25));
   return;
 }
 
