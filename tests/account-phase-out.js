@@ -12,6 +12,7 @@ var tests = [
   'testExemptAccounts',
   'testAccountsWithContent',
   'testSitesOfOwners',
+  'testInactiveOwners',
   'testLimit',
   'testFailedMail',
   'testMail',
@@ -227,6 +228,25 @@ var testSitesOfOwners = function() {
   users.author.notified = null;
   site.status = Site.TRUSTED;
   assertEqual(run(), '');
+};
+
+var testInactiveOwners = function() {
+  var site = createSite('inactive', users.author);
+  Membership.add(users.second, Membership.OWNER, site);
+  root.accountPhaseOutMode = Admin.ALL;
+  users.empty.notified = new Date;
+  createStory(site, users.author);
+  createStory(site, users.second);
+  // Both have contributed to the site of the other one
+  assertEqual(run(), '');
+  createStory(site, users.active);
+  assertEqual(run(), '');
+  // Somebody who was already deleted cannot take over, either
+  users.second.status = User.DELETED;
+  users.second.accessed = new Date;
+  assertEqual(run(), '');
+  users.second.status = User.REGULAR;
+  assertEqual(run(), 'author');
 };
 
 var testLimit = function() {

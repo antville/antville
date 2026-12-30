@@ -61,10 +61,14 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
     });
     contentOfOthers.push("exists (select 1 from image where image.parent_type = 'Site' and image.parent_id = site.id and image.creator_id <> account.id)");
 
-    // Deleting the only owner also deletes the site, including everything others have contributed
+    // Deleting the only owner also deletes the site, including everything others have contributed.
+    // Other owners only count if they are going to stay, because all of them could be inactive.
+    var otherOwner = "exists (select 1 from membership as other join account as owner on owner.id = other.creator_id " +
+        "where other.site_id = site.id and other.role = 'owner' and other.creator_id <> account.id and owner.status <> 'deleted' and " +
+        "(owner.status <> 'regular' or coalesce(owner.accessed, owner.modified) >= '" + date + "'))";
     query.push("not exists (select 1 from membership join site on site.id = membership.site_id " +
         "where membership.creator_id = account.id and membership.role = 'owner' and (site.status = 'trusted' or (" +
-        "not exists (select 1 from membership as other where other.site_id = site.id and other.role = 'owner' and other.creator_id <> account.id) and (" +
+        "not " + otherOwner + " and (" +
         contentOfOthers.join(' or ') + '))))');
   }
   return query.join(' and ');
