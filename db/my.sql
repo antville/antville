@@ -90,6 +90,7 @@ create table file (
   site_id int(10) unsigned,
   parent_id int(10) unsigned,
   parent_type varchar(50),
+  status varchar(50),
   requests int(10) unsigned,
   created datetime,
   creator_id int(10) unsigned,

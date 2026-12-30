@@ -25,6 +25,7 @@ markgettext('files');
 /**
  * @name Files
  * @constructor
+ * @property {File[]} available
  * @extends HopObject
  */
 
@@ -74,8 +75,8 @@ Files.prototype.create_action = function() {
 }
 
 Files.prototype.main_action = function() {
-  res.data.list = renderList(this, '$File#listItem', 25, req.queryParams.page);
-  res.data.pager = renderPager(this, this.href(req.action), 25, req.queryParams.page);
+  res.data.list = renderList(this.available, '$File#listItem', 25, req.queryParams.page);
+  res.data.pager = renderPager(this.available, this.href(req.action), 25, req.queryParams.page);
   res.data.title = gettext('Files');
   res.data.body = this.renderSkinAsString('$Files#main');
   this._parent.renderSkin('Site#page');

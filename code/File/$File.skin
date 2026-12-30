@@ -64,3 +64,12 @@
       <a href='<% site.files.href %>' class="uk-button uk-button-link"><% gettext Cancel %></a>
    </div>
 </form>
+
+<% #deleted %>
+<em><% file.placeholder %></em>
+
+<% #deletedPage %>
+<p><% file.skin $File#deleted %></p>
+<div class='uk-margin-top'>
+   <% file.link delete <% gettext Delete %> class='uk-button' %>
+</div>
