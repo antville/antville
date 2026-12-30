@@ -318,21 +318,23 @@ Image.prototype.update = function(data) {
       thumbnail = this.getHelmaImage(mime, [Image.THUMBNAILWIDTH]);
       this.thumbnailWidth = thumbnail.width;
       this.thumbnailHeight = thumbnail.height;
-    } else if (this.isPersistent()) {
-      this.getThumbnailFile().remove();
-
-      // NOTE: delete operator won't work here due to getter/setter methods
-      this.deleteMetadata('thumbnailName', 'thumbnailWidth', 'thumbnailHeight');
     }
 
     var isNew = this.isTransient();
+    var dropThumbnail = !thumbnail && !isNew;
 
     try {
       var fileName = File.getName(this.name) + extension;
 
-      // Remove existing image files if the file name has changed
-      if (fileName !== this.fileName) {
-        this.removeFiles();
+      // The old files are removed only after the new ones have been written
+      var staleFiles = [];
+      if (!isNew) {
+        if (fileName !== this.fileName) {
+          staleFiles.push(this.getFile());
+        }
+        if (this.thumbnailName && (fileName !== this.fileName || dropThumbnail)) {
+          staleFiles.push(this.getThumbnailFile());
+        }
       }
 
       this.fileName = fileName;
@@ -343,6 +345,19 @@ Image.prototype.update = function(data) {
 
       this.writeFiles(image.data || mime, thumbnail && thumbnail.data);
       this.contentLength = this.getFile().getLength();
+
+      staleFiles.forEach(function(file) {
+        try {
+          file.remove();
+        } catch (ex) {
+          app.log(ex);
+        }
+      });
+
+      if (dropThumbnail) {
+        // NOTE: delete operator won't work here due to getter/setter methods
+        this.deleteMetadata('thumbnailName', 'thumbnailWidth', 'thumbnailHeight');
+      }
     } catch (ex) {
       // The new image is still transient, so it disappears with the error and must not leave files behind
       if (isNew) {
