@@ -9,7 +9,10 @@ var tests = [
   'testSharedSiteStays',
   'testEverySiteGoesToItsOwnOwner',
   'testAccountData',
-  'testRoleOfManagement'
+  'testRoleOfManagement',
+  'testFailedJobIsRepeated',
+  'testOrphanedComments',
+  'testCancelledDeletion'
 ];
 
 var site, ownSite, users;
@@ -171,14 +174,14 @@ var testSharedSiteStays = function() {
   assertEqual(Number(creatorId), Number(users.owner._id));
 };
 
-var getCreatorId = function(table, id) {
-  var creatorId;
+var getUserId = function(table, id, column) {
+  var userId;
   var sql = new Sql;
-  sql.retrieve('select creator_id from $0 where id = $1', table, id);
+  sql.retrieve('select $0 as user_id from $1 where id = $2', column, table, id);
   sql.traverse(function() {
-    creatorId = this.creator_id || this.CREATOR_ID;
+    userId = this.user_id || this.USER_ID;
   });
-  return Number(creatorId);
+  return Number(userId);
 };
 
 var testEverySiteGoesToItsOwnOwner = function() {
@@ -195,13 +198,14 @@ var testEverySiteGoesToItsOwnOwner = function() {
   });
   items.forEach(function(item) {
     ['site', 'layout', 'skin', 'image'].forEach(function(table) {
-      assertEqual(getCreatorId(table, item[table]._id), Number(users.author._id));
+      assertEqual(getUserId(table, item[table]._id, 'creator_id'), Number(users.author._id));
     });
   });
   removeAccount();
   var results = items.map(function(item) {
     return ['site', 'layout', 'skin', 'image'].map(function(table) {
-      return getCreatorId(table, item[table]._id) === item.owner;
+      return getUserId(table, item[table]._id, 'creator_id') === item.owner &&
+          getUserId(table, item[table]._id, 'modifier_id') !== Number(users.author._id);
     }).join();
   });
   items.forEach(function(item) {
@@ -244,4 +248,80 @@ var testRoleOfManagement = function() {
   users.author.deletedBy = null;
   removeAccount();
   assertEqual(item.getDeletedBy(), HopObject.MANAGEMENT);
+};
+
+var testFailedJobIsRepeated = function() {
+  as(users.author);
+  var poll = Poll.add({question: 'Secret', title_array: ['a', 'b'], save: Poll.OPEN}, site);
+  var file = File.add({file: getMime('failed.png'), name: 'failed'}, site, users.author);
+  // The same as in User.delete_action()
+  users.author.status = User.DELETED;
+  users.author.deleted = null;
+  users.author.deletedBy = HopObject.AUTHOR;
+  users.author.notes = 'Secret notes';
+  res.commit();
+  as(null);
+  var process = function() {
+    Admin.purgeAccounts();
+    res.commit();
+    Admin.dequeue();
+    res.commit();
+  };
+  var remove = Poll.remove;
+  Poll.remove = function() {
+    throw Error('Made-up error');
+  };
+  try {
+    process();
+  } finally {
+    Poll.remove = remove;
+  }
+  // Everything else is gone nevertheless
+  assertFalse(poll.isDeleted());
+  assertTrue(file.isDeleted());
+  assertEqual(users.author.email, '');
+  assertNull(users.author.notes);
+  assertNull(users.author.job);
+  assertFalse(Boolean(users.author.deleted));
+  process();
+  assertTrue(poll.isDeleted());
+  assertEqual(poll.getDeletedBy(), HopObject.AUTHOR);
+  assertTrue(Boolean(users.author.deleted));
+};
+
+var testOrphanedComments = function() {
+  as(users.owner);
+  var stories = [1, 2].map(function(number) {
+    return Story.add({title: 'Story ' + number, text: 'Text'}, site, users.owner);
+  });
+  res.commit();
+  // The story of the first comment and the parent of the second one are going to be removed
+  var withoutStory = comment(users.author, stories[0]);
+  var parent = comment(users.reader, stories[1]);
+  var withoutParent = comment(users.author, parent);
+  var ids = [withoutStory._id, withoutParent._id];
+  var sql = new Sql;
+  sql.execute('delete from content where id in ($0, $1)', stories[0]._id, parent._id);
+  app.clearCache();
+  users.author = User.getByName('account-test-author');
+  ids.forEach(function(id) {
+    assertNotNull(Comment.getById(id));
+  });
+  assertNull(Comment.getById(ids[0]).story);
+  assertNull(Comment.getById(ids[1]).parent);
+  removeAccount();
+  ids.forEach(function(id) {
+    assertNull(Comment.getById(id));
+  });
+};
+
+var testCancelledDeletion = function() {
+  var user = users.author;
+  user.status = User.DELETED;
+  user.deletedBy = HopObject.AUTHOR;
+  res.commit();
+  as(users.admin);
+  user.update({email: 'author@example.invalid', status: User.REGULAR});
+  assertEqual(user.status, User.REGULAR);
+  assertNull(user.deletedBy);
 };

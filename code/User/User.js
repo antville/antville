@@ -77,6 +77,7 @@ User.add = function(data) {
  * Removes the data and the content of an account; the account itself stays to prevent others from using its name.
  * Sites without any other owner are removed completely. On other sites, content others depend on
  * is emptied and stays as a placeholder.
+ * @throws {Error} If some of the content could not be removed; the account needs to be processed again then
  * @see HopObject#leavePlaceholder
  */
 User.remove = function() {
@@ -84,6 +85,7 @@ User.remove = function() {
 
   // Without a role the account was not deleted by its owner
   const role = this.deletedBy || HopObject.MANAGEMENT;
+  let failures = 0;
 
   const removeContent = (Prototype, table, filter) => {
     const ids = [];
@@ -97,7 +99,13 @@ User.remove = function() {
       const item = Prototype.getById(itemId);
       // Removing a placeholder would also remove the content of others
       if (item && !item.isDeleted()) {
-        Prototype.remove.call(item, null, role);
+        try {
+          Prototype.remove.call(item, null, role);
+        } catch (ex) {
+          // A single broken item must not keep all the others from being removed
+          failures += 1;
+          app.logger.error('Failed to remove ' + Prototype.name + ' #' + itemId + ' due to ' + ex);
+        }
       }
       if (index % 100 === 99) {
         res.commit();
@@ -118,6 +126,15 @@ User.remove = function() {
   const id = this._id;
 
   app.log('Removing data from account #' + id);
+
+  // Personal data goes first; the role and the job are still needed if something fails
+  this.email = String.EMPTY;
+  this.metadata.list().forEach(item => {
+    if (item.name !== 'deletedBy' && item.name !== 'job') {
+      this.deleteMetadata(item.name);
+    }
+  });
+  res.commit();
 
   // Remove sites
   this.ownerships.forEach(function() {
@@ -160,6 +177,7 @@ User.remove = function() {
     if (!creator) return;
     sql.execute('update image set creator_id = $0 where id = $1', creator._id, this.id);
   });
+  sql.execute('update image set modifier_id = creator_id where modifier_id = $0', id);
 
   // Remove and re-assign skins
   sql.retrieve('select id from skin where creator_id = $0', id);
@@ -185,10 +203,12 @@ User.remove = function() {
   });
   sql.execute('update layout set modifier_id = creator_id where modifier_id = $0', id);
 
-  // This comes last because the role is still needed if the job is interrupted and starts again
+  if (failures > 0) {
+    throw Error('Could not remove ' + failures + ' items of account #' + id);
+  }
+
   this.deleteMetadata();
   this.deleted = new Date();
-  this.email = String.EMPTY;
   return User.require(User.PRIVILEGED) ? this.href('edit') : root.href();
 };
 
@@ -765,6 +785,11 @@ User.prototype.update = function(data) {
     }
     if (this.status === User.PRIVILEGED && data.status === User.DELETED) {
       throw Error(gettext('You cannot delete a privileged account.'));
+    }
+
+    // If the account is deleted once more, somebody else could be doing it
+    if (this.status === User.DELETED && this.status !== data.status) {
+      this.deletedBy = null;
     }
 
     // Remove the corresponding job if site deletion is cancelled

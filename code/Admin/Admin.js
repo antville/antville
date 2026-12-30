@@ -166,6 +166,10 @@ Admin.dequeue = function() {
       } catch (ex) {
         app.log('Failed to process job ' + job + ' due to ' + ex);
         app.debug(ex.rhinoException);
+        if (job.method === 'remove' && job.target.constructor === User) {
+          // Let Admin.purgeAccounts() queue the account again
+          job.target.job = null;
+        }
       } finally {
         job.remove(true);
       }
