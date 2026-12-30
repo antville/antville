@@ -651,6 +651,8 @@ function nightly() {
   app.log('***** Running nightly scripts *****');
   Admin.purgeReferrers();
   Admin.dequeue();
+  // This comes last, so accounts are not removed before the next night
+  Admin.phaseOutAccounts();
   global.nightly.lastRun = now;
   return;
 }

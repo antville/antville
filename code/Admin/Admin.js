@@ -644,6 +644,9 @@ Admin.prototype.users_action = function() {
  */
 Admin.prototype.update = function(data) {
   root.map({
+    accountGracePeriod: data.accountGracePeriod,
+    accountInactivityPeriod: data.accountInactivityPeriod,
+    accountPhaseOutMode: data.accountPhaseOutMode,
     creationScope: data.creationScope,
     creationDelay: data.creationDelay,
     loginScope: data.loginScope,

@@ -39,6 +39,10 @@ this.handleMetadata('job', function() {
 this.handleMetadata('notes', function() {
   return User.require(User.PRIVILEGED);
 });
+// The date of the warning before the account is deleted because of inactivity
+this.handleMetadata('notified', function() {
+  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+});
 this.handleMetadata('salt');
 this.handleMetadata('url');
 
@@ -723,14 +727,23 @@ User.prototype.timeline_action = function() {
   res.handlers.site.renderSkin('Site#page');
 };
 
+/**
+ * Makes an account unusable and lets Admin.purgeAccounts() queue it for removal.
+ * @param {String} role The role in which the account is deleted
+ */
+User.prototype.markAsDeleted = function(role) {
+  this.hash = String.EMPTY;
+  this.status = User.DELETED;
+  this.deleted = null;
+  this.deletedBy = role;
+  return;
+};
+
 User.prototype.delete_action = function() {
   if (!res.handlers.context) res.handlers.context = this;
   res.data.action = res.handlers.context.href(req.action);
   if (req.postParams.proceed) {
-    this.hash = String.EMPTY;
-    this.status = User.DELETED;
-    this.deleted = null;
-    this.deletedBy = this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT;
+    this.markAsDeleted(this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT);
     if (this.countContributions() < 1) {
       // If an account contains no content, delete it immediately
       HopObject.prototype.delete_action.call(this);
@@ -859,6 +872,10 @@ User.prototype.recordAccess = function() {
   var now = new Date;
   if (!this.accessed || now - this.accessed >= Date.ONEDAY) {
     this.accessed = now;
+  }
+  // The account is not inactive any more
+  if (this.notified) {
+    this.notified = null;
   }
   return;
 };

@@ -172,6 +172,62 @@ msgstr "Alle Skins"
 msgid "All of this will be deleted irreversibly."
 msgstr "All das wird unwiderruflich gelöscht werden."
 
+#: Admin/phase-out.js
+msgid "Account Phase-Out"
+msgstr "Automatisches Löschen von Konten"
+
+#: Admin/phase-out.js
+msgid "Without Content"
+msgstr "Ohne Inhalte"
+
+#: Admin/phase-out.js
+msgid "Inactivity Period"
+msgstr "Inaktivitätsfrist"
+
+#: Admin/phase-out.js
+msgid "Inactive Accounts"
+msgstr "Inaktive Konten"
+
+#: Admin/phase-out.js
+msgid "Show inactive accounts"
+msgstr "Inaktive Konten anzeigen"
+
+#: Admin/phase-out.js
+msgid "Last Used"
+msgstr "Zuletzt verwendet"
+
+#: Admin/phase-out.js
+msgid "Warned"
+msgstr "Gewarnt"
+
+#: Admin/phase-out.js
+msgid "Please define an inactivity period in the settings first."
+msgstr "Bitte zuerst in den Einstellungen eine Inaktivitätsfrist festlegen."
+
+#: Admin/phase-out.js
+msgid "Accounts which have not been used for {0}:"
+msgstr "Konten, die seit {0} nicht verwendet wurden:"
+
+#: Admin/phase-out.js
+msgid "{0} without content, {1} altogether."
+msgstr "{0} ohne Inhalte, {1} insgesamt."
+
+#: Admin/phase-out.js
+msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
+msgstr "Privilegierte, vertrauenswürdige und gesperrte Konten sind nicht betroffen, ebenso wenig alleinige Eigentümer von Websites mit Inhalten anderer."
+
+#: Admin/phase-out.js
+msgid "[{0}] Warning: Account will be deleted"
+msgstr "[{0}] Warnung: Konto wird gelöscht"
+
+#: Admin/phase-out.js
+msgid "Your account at {0} has not been used for a long time. It will be deleted in {1}, including all of its content."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird in {1} gelöscht, einschließlich aller Inhalte."
+
+#: Admin/phase-out.js
+msgid "If you want to keep your account, just log in before then:"
+msgstr "Wenn Sie das Konto behalten möchten, melden Sie sich einfach vorher an:"
+
 #: /Users/tobi/Projects/antville/current/code/Root/$Root.skin:62
 msgid "An error occurred while processing your request."
 msgstr "Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten."
