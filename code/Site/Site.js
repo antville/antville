@@ -606,7 +606,10 @@ Site.prototype.rss_xml_action = function() {
   res.contentType = 'application/rss+xml';
   res.dependsOn(this.modified);
   res.digest();
-  this.renderXml(this.stories.union);
+  // The collection also contains comments of closed stories
+  this.renderXml(listMatching(this.stories.union, 25, function(item) {
+    return item.constructor !== Comment || (item.story && !item.story.isClosed());
+  }));
   return;
 }
 

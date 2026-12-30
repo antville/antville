@@ -83,7 +83,7 @@ Story.prototype.allowTextMacros = function(skin) {
 }
 
 Story.prototype.commentform_macro = function(param) {
-  if (this.site.commentMode === Site.DISABLED || this.commentMode === Story.CLOSED) {
+  if (this.isDeleted() || this.site.commentMode === Site.DISABLED || this.commentMode === Story.CLOSED) {
     return;
   }
   if (session.user) {
@@ -141,6 +141,9 @@ Story.prototype.content_macro = function(param) {
 }
 
 Story.prototype.getRenderedContentPart = function(name, mode) {
+  if (this.isDeleted()) {
+    return name === "text" ? this.getPlaceholderText() : "";
+  }
   var part = this.getMetadata(name);
   if (!part) {
     return "";
@@ -432,7 +435,9 @@ Story.prototype.summary_macro = function(param) {
     }
     summary = res.pop();
   }
-  if (!summary) {
+  if (this.isDeleted()) {
+    summary = this.getPlaceholderText();
+  } else if (!summary) {
     summary = (this.title || String.EMPTY) + String.SPACE + (this.text || String.EMPTY);
   }
   var clipped = stripTags(summary).clip(param.limit, param.clipping, '\\s');

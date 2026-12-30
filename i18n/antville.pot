@@ -1809,6 +1809,28 @@ msgstr ""
 msgid "This comment was removed."
 msgstr ""
 
+#: Story/Story.js
+msgid "This story was removed by the author."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed by a moderator."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed by the management."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed."
+msgstr ""
+
+#: Story/Story.js
+msgid "You are about to delete a removed story and its comment."
+msgid_plural "You are about to delete a removed story and its {0} comments."
+msgstr[0] ""
+msgstr[1] ""
+
 #: Image/Image.js:295
 msgid "This does not seem to be a valid JPG, PNG or GIF image."
 msgstr ""

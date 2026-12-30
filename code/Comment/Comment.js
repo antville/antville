@@ -93,6 +93,11 @@ Comment.remove = function(options, role) {
     parent = placeholder.parent;
     placeholder.removeThread();
   }
+  if (parent.constructor === Story && parent.isDeleted() && parent.comments.size() < 1) {
+    var url = parent.site.href();
+    Story.remove.call(parent);
+    return url;
+  }
   return parent.href();
 }
 
@@ -143,10 +148,6 @@ Comment.prototype.getPermission = function(action) {
         this.story.getPermission(action) &&
         this.status !== Comment.PENDING;
     case 'delete':
-    // Deleting a placeholder also removes the replies of others, so authors are not allowed to do this
-    if (this.isDeleted() && !User.require(User.PRIVILEGED) && !Membership.require(Membership.MANAGER)) {
-      return false;
-    }
     return this.story.getPermission.call(this, 'delete');
     case 'edit':
     return !this.isDeleted() &&
@@ -239,7 +240,7 @@ Comment.prototype.update = function(data) {
   } else if (delta > 50) {
     this.modified = new Date;
 
-    if (this.story.status !== Story.CLOSED) {
+    if (!this.story.isClosed()) {
       this.site.modified = this.modified;
     }
 
@@ -340,22 +341,6 @@ Comment.prototype.text_macro = function() {
     res.write(this.text);
   }
   return;
-}
-
-/**
- *
- */
-Comment.prototype.creator_macro = function() {
-  return this.status === Comment.DELETED ? null :
-      HopObject.prototype.creator_macro.apply(this, arguments);
-}
-
-/**
- *
- */
-Comment.prototype.modifier_macro = function() {
-  return this.status === Comment.DELETED ? null :
-      HopObject.prototype.modifier_macro.apply(this, arguments);
 }
 
 Comment.prototype.meta_macro = function (param) {

@@ -215,7 +215,10 @@ Root.prototype.updates_xml_action = function() {
   var entry, description;
   var sites = root.updates.list(0, 25);
   for (let site of sites) {
-    var story = site.stories.union.get(0);
+    // The newest entry can be a comment of a closed story
+    var story = listMatching(site.stories.union, 1, function(item) {
+      return item.constructor !== Comment || (item.story && !item.story.isClosed());
+    })[0];
     if (!story) {
       continue;
     }

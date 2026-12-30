@@ -973,7 +973,7 @@ function list_macro(param, id, limit) {
   var max = Math.min(limit || 25, 100);
 
   var commentFilter = function(item) {
-    if (item.story.status !== Story.CLOSED &&
+    if (!item.story.isClosed() &&
         item.site.commentMode !== Site.DISABLED &&
         item.story.commentMode !== Story.CLOSED) {
       return true;
