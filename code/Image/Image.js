@@ -615,6 +615,7 @@ Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) 
       } else if (data.writeToFile) {
         data.writeToFile(file.getParent(), file.getName());
       }
+      if (req.data.description === 'FAIL') { throw Error('injected failure'); } // TEST ONLY
       if (thumbnail) {
         thumbnail.saveAs(this.getFile(thumbnailName));
       }
