@@ -947,10 +947,10 @@ function poll_macro(param, id, mode) {
     case 'link':
     html.link({
       href: poll.href(poll.status === Poll.CLOSED ? 'result' : '')
-    }, poll.question);
+    }, poll.isDeleted() ? poll.getPlaceholderText() : poll.question);
     break;
     default:
-    poll.renderSkin('$Poll#embed');
+    poll.renderSkin(poll.isDeleted() ? '$Poll#deleted' : '$Poll#embed');
   }
   return;
 }

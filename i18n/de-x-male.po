@@ -2227,6 +2227,22 @@ msgstr "Diese Datei wurde von der Direktion gelöscht."
 msgid "This file was removed."
 msgstr "Diese Datei wurde gelöscht."
 
+#: Poll/Poll.js
+msgid "This poll was removed by the author."
+msgstr "Diese Umfrage wurde vom Autor gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed by a moderator."
+msgstr "Diese Umfrage wurde von der Moderation gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed by the management."
+msgstr "Diese Umfrage wurde von der Direktion gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed."
+msgstr "Diese Umfrage wurde gelöscht."
+
 #: Story/Story.js
 msgid "You are about to delete a removed story and its comment."
 msgid_plural "You are about to delete a removed story and its {0} comments."

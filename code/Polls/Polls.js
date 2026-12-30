@@ -53,8 +53,8 @@ Polls.prototype.getPermission = function(action) {
 }
 
 Polls.prototype.main_action = function() {
-  res.data.list = renderList(this, '$Poll#listItem', 25, req.queryParams.page);
-  res.data.pager = renderPager(this, this.href(), 25, req.queryParams.page);
+  res.data.list = renderList(this.available, '$Poll#listItem', 25, req.queryParams.page);
+  res.data.pager = renderPager(this.available, this.href(), 25, req.queryParams.page);
   res.data.title = gettext('All Polls');
   res.data.body = this.renderSkinAsString('$Polls#main');
   this._parent.renderSkin('Site#page');
