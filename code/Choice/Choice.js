@@ -62,6 +62,23 @@ Choice.prototype.constructor = function(title) {
 }
 
 /**
+ * Choices have no actions of their own; deleting one is the same as editing
+ * its poll, so delegate to the poll’s permission check.
+ * @param {String} action
+ * @returns {Boolean}
+ */
+Choice.prototype.getPermission = function(action) {
+  if (!this.poll) {
+    return false;
+  }
+  switch (action) {
+    case 'delete':
+    return this.poll.getPermission('edit');
+  }
+  return false;
+}
+
+/**
  *
  */
 Choice.prototype.selected_macro = function() {
