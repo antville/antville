@@ -297,6 +297,14 @@ Image.prototype.update = function(data) {
       throw Error(gettext('This does not seem to be a valid JPG, PNG or GIF image.'));
     }
 
+    // Helma saves the changes made so far even if the update fails, so the old values are needed to restore them
+    var previous = this.isPersistent() ? {} : null;
+    if (previous) {
+      for (let key of ['contentType', 'width', 'height', 'fileName', 'thumbnailName', 'thumbnailWidth', 'thumbnailHeight']) {
+        previous[key] = this[key];
+      }
+    }
+
     var mimeName = mime.normalizeFilename(mime.name);
     this.contentType = mime.contentType;
     File.prototype.setOrigin.call(this, origin);
@@ -365,6 +373,14 @@ Image.prototype.update = function(data) {
           this.removeFiles();
         } catch (cleanupEx) {
           app.log(cleanupEx);
+        }
+      } else if (previous) {
+        for (let key in previous) {
+          if (previous[key] === undefined || previous[key] === null) {
+            this.deleteMetadata(key);
+          } else {
+            this[key] = previous[key];
+          }
         }
       }
       throw ex;
