@@ -297,94 +297,74 @@ Image.prototype.update = function(data) {
       throw Error(gettext('This does not seem to be a valid JPG, PNG or GIF image.'));
     }
 
-    // Helma saves the changes made so far even if the update fails, so the old values are needed to restore them
-    var previous = this.isPersistent() ? {} : null;
-    if (previous) {
-      for (let key of ['contentType', 'width', 'height', 'fileName', 'thumbnailName', 'thumbnailWidth', 'thumbnailHeight']) {
-        previous[key] = this[key];
-      }
-    }
-
     var mimeName = mime.normalizeFilename(mime.name);
-    this.contentType = mime.contentType;
-    File.prototype.setOrigin.call(this, origin);
 
     if (this.isTransient()) {
        var name = data.name || mimeName.replace(/\.[^.]+$/, '');
        this.name = this.parent.images.getAccessName(name);
     }
 
+    // Helma saves the changes made so far even if the update fails, so nothing of the image is changed
+    // before its new files are written: everything is kept in local variables until then
+    var isNew = this.isTransient();
     var thumbnail;
     var image = this.getHelmaImage(mime, isLayout ? null :
         res.handlers.site.imageDimensionLimits);
 
-    this.width = image.width;
-    this.height = image.height;
-
     // Create a thumbnail version if the image size exceeds constraints
-    if (this.width > Image.THUMBNAILWIDTH) {
+    if (image.width > Image.THUMBNAILWIDTH) {
       thumbnail = this.getHelmaImage(mime, [Image.THUMBNAILWIDTH]);
-      this.thumbnailWidth = thumbnail.width;
-      this.thumbnailHeight = thumbnail.height;
     }
 
-    var isNew = this.isTransient();
-    var dropThumbnail = !thumbnail && !isNew;
+    // The names are new every time, so the new files never overwrite the old ones
+    var fileName = File.getName(this.name) + extension;
+    var thumbnailName = thumbnail ? fileName.replace(/(\.[^.]+$)/, '-small$1') : null;
+    var contentLength;
 
     try {
-      var fileName = File.getName(this.name) + extension;
-
-      // The old files are removed only after the new ones have been written
-      var staleFiles = [];
-      if (!isNew) {
-        if (fileName !== this.fileName) {
-          staleFiles.push(this.getFile());
-        }
-        if (this.thumbnailName && (fileName !== this.fileName || dropThumbnail)) {
-          staleFiles.push(this.getThumbnailFile());
-        }
-      }
-
-      this.fileName = fileName;
-
-      if (thumbnail) {
-        this.thumbnailName = fileName.replace(/(\.[^.]+$)/, '-small$1');
-      }
-
-      this.writeFiles(image.data || mime, thumbnail && thumbnail.data);
-      this.contentLength = this.getFile().getLength();
-
-      staleFiles.forEach(function(file) {
-        try {
-          file.remove();
-        } catch (ex) {
-          app.log(ex);
-        }
-      });
-
-      if (dropThumbnail) {
-        // NOTE: delete operator won't work here due to getter/setter methods
-        this.deleteMetadata('thumbnailName', 'thumbnailWidth', 'thumbnailHeight');
-      }
+      this.writeFiles(image.data || mime, thumbnail && thumbnail.data, fileName, thumbnailName);
+      contentLength = this.getFile(fileName).getLength();
     } catch (ex) {
-      // The new image is still transient, so it disappears with the error and must not leave files behind
-      if (isNew) {
-        try {
-          this.removeFiles();
-        } catch (cleanupEx) {
-          app.log(cleanupEx);
-        }
-      } else if (previous) {
-        for (let key in previous) {
-          if (previous[key] === undefined || previous[key] === null) {
-            this.deleteMetadata(key);
-          } else {
-            this[key] = previous[key];
-          }
-        }
+      // Do not leave the new files behind, nothing refers to them
+      try {
+        this.getFile(fileName).remove();
+        thumbnailName && this.getFile(thumbnailName).remove();
+      } catch (cleanupEx) {
+        app.log(cleanupEx);
       }
       throw ex;
     }
+
+    // The files which are replaced by the new ones
+    var staleFiles = [];
+    if (!isNew) {
+      this.fileName && staleFiles.push(this.getFile());
+      this.thumbnailName && staleFiles.push(this.getThumbnailFile());
+    }
+
+    this.contentType = mime.contentType;
+    File.prototype.setOrigin.call(this, origin);
+    this.width = image.width;
+    this.height = image.height;
+    this.fileName = fileName;
+    this.contentLength = contentLength;
+
+    if (thumbnail) {
+      this.thumbnailName = thumbnailName;
+      this.thumbnailWidth = thumbnail.width;
+      this.thumbnailHeight = thumbnail.height;
+    } else if (!isNew) {
+      // NOTE: delete operator won't work here due to getter/setter methods
+      this.deleteMetadata('thumbnailName', 'thumbnailWidth', 'thumbnailHeight');
+    }
+
+    staleFiles.forEach(function(file) {
+      try {
+        file.remove();
+      } catch (ex) {
+        app.log(ex);
+      }
+    });
 
     // Make the image persistent only after its files are written and before setting the tags (also see Helma bug #607)
     if (isNew) {
@@ -620,21 +600,23 @@ Image.prototype.getHelmaImage = function(mime, dimensionLimits) {
  *
  * @param {helma.Image|helma.util.MimePart} data
  * @param {Object} thumbnail
+ * @param {String} fileName
+ * @param {String} thumbnailName
  * @throws {Error}
  */
-Image.prototype.writeFiles = function(data, thumbnail) {
+Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) {
   if (data) {
     try {
       // If data is a MimeObject (ie. has the writeToFile method)
       // the image was not resized and thus, we directly write it to disk
-      var file = this.getFile();
+      var file = this.getFile(fileName);
       if (data.saveAs) {
         data.saveAs(file);
       } else if (data.writeToFile) {
         data.writeToFile(file.getParent(), file.getName());
       }
       if (thumbnail) {
-        thumbnail.saveAs(this.getThumbnailFile());
+        thumbnail.saveAs(this.getFile(thumbnailName));
       }
     } catch (ex) {
       app.log(ex);
