@@ -30,6 +30,7 @@ Captcha.verify = function (data) {
   const response = req.postParams['h-captcha-response'];
   const http = new helma.Http();
 
+  http.setUserAgent(getUserAgent());
   http.setMethod('POST');
 
   http.setContent({
