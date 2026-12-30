@@ -279,7 +279,7 @@
         if (this.width < 100 || this.height < 100) return;
 
         _images.push(this);
-        displayImage(_images[0]);
+        displayImage(_images[_currentIndex]);
         addImage.counter += 1;
 
         if (_images.length && addImage.counter) {
