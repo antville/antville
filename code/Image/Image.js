@@ -260,6 +260,7 @@ Image.prototype.update = function(data) {
   var mime = data.file;
   var origin = data.file_origin;
   var isLayout = (this.parent_type === 'Layout' || path && !!path.layout);
+  var isNew = this.isTransient();
 
   if (!mime || mime.contentLength < 1) {
     if (origin && origin !== this.origin) {
@@ -306,7 +307,6 @@ Image.prototype.update = function(data) {
 
     // Helma saves the changes made so far even if the update fails, so nothing of the image is changed
     // before its new files are written: everything is kept in local variables until then
-    var isNew = this.isTransient();
     var thumbnail;
     var image = this.getHelmaImage(mime, isLayout ? null :
         res.handlers.site.imageDimensionLimits);
@@ -367,7 +367,9 @@ Image.prototype.update = function(data) {
     });
 
     // Make the image persistent only after its files are written and before setting the tags (also see Helma bug #607)
+    // Metadata set after persist() would be stored a second time, so the description has to be set before
     if (isNew) {
+      this.description = data.description;
       this.persist();
     }
   }
@@ -377,7 +379,9 @@ Image.prototype.update = function(data) {
     this.setTags(data.tags || data.tag_array);
   }
 
-  this.description = data.description;
+  if (!isNew) {
+    this.description = data.description;
+  }
   this.touch();
   return;
 }
