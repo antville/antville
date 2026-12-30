@@ -90,3 +90,9 @@
       <a href='.' class="uk-button uk-button-link"><% gettext Cancel %></a>
    </div>
 </form>
+
+<% #deleted %>
+<p><% image.render %></p>
+<div class='uk-margin-top'>
+   <% image.link delete <% gettext Delete %> class='uk-button' %>
+</div>

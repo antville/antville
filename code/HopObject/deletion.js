@@ -64,6 +64,40 @@ HopObject.getDeletionRole = function(item) {
 };
 
 /**
+ * Finds the placeholder of a deleted file or image which may be replaced by a new one with the same name.
+ * The new one appears wherever the deleted one was embedded, so authors can only replace what they have
+ * deleted themselves, but not what was removed by somebody else.
+ * @param {Object} data
+ * @param {Files|Images} collection
+ * @param {User} user
+ * @returns {File|Image}
+ */
+HopObject.getPlaceholder = function(data, collection, user) {
+  var name = data && data.name;
+  if (!name) {
+    var mime = data && data.file;
+    var origin = data && data.file_origin;
+    if (mime && mime.contentLength > 0) {
+      name = mime.normalizeFilename(mime.name);
+    } else if (origin) {
+      // This is how fetchRemoteFile() is determining the name
+      name = String(origin).replace(/[?#].*$/, '').split('/').pop();
+    }
+    name = name && name.replace(/\.[^.]+$/, '');
+  }
+  if (!name) {
+    return null;
+  }
+  var item = collection.get(name);
+  if (!item || !item.isDeleted()) {
+    return null;
+  }
+  var isAuthor = item.creator === user && item.getDeletedBy() === HopObject.AUTHOR;
+  return isAuthor || Membership.require(Membership.MANAGER, item.getSite()) ||
+      User.require(User.PRIVILEGED, user) ? item : null;
+};
+
+/**
  * @returns {Boolean}
  */
 HopObject.prototype.isDeleted = function() {
@@ -90,6 +124,32 @@ HopObject.prototype.leavePlaceholder = function(role) {
   this.modifier = this.creator;
   this.clearCache();
   return;
+};
+
+/**
+ * Placeholders without any content of others can be removed by their authors, unless somebody else
+ * has deleted the original.
+ * @returns {Boolean}
+ */
+HopObject.prototype.mayRemovePlaceholder = function() {
+  return Boolean(session.user && this.creator === session.user && this.getDeletedBy() === HopObject.AUTHOR ||
+      Membership.require(Membership.MANAGER) || User.require(User.PRIVILEGED));
+};
+
+/**
+ * Turns the placeholder of a deleted file or image into a new one with the same name.
+ * @param {Object} data
+ * @param {User} user
+ * @returns {File|Image}
+ */
+HopObject.prototype.replacePlaceholder = function(data, user) {
+  // This fails if the data is not valid, so the placeholder needs to be intact until then
+  this.update(data);
+  this.deleteMetadata('deletedBy');
+  this.status = null;
+  this.created = this.modified = new Date;
+  this.creator = this.modifier = user;
+  return this;
 };
 
 /**

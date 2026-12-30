@@ -2195,6 +2195,22 @@ msgstr "Dieser Beitrag wurde von der Direktion gelöscht."
 msgid "This story was removed."
 msgstr "Dieser Beitrag wurde gelöscht."
 
+#: Image/Image.js
+msgid "This image was removed by the author."
+msgstr "Dieses Bild wurde vom Autor gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed by a moderator."
+msgstr "Dieses Bild wurde von der Moderation gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed by the management."
+msgstr "Dieses Bild wurde von der Direktion gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed."
+msgstr "Dieses Bild wurde gelöscht."
+
 #: Story/Story.js
 msgid "You are about to delete a removed story and its comment."
 msgid_plural "You are about to delete a removed story and its {0} comments."

@@ -53,6 +53,10 @@ Image.add = function(data, parent, user) {
   HopObject.confirmConstructor(Image);
   parent || (parent = res.handlers.site);
   user || (user = session.user);
+  var placeholder = HopObject.getPlaceholder(data, parent.images, user);
+  if (placeholder) {
+    return placeholder.replacePlaceholder(data, user);
+  }
   var image = new Image;
   if (data) {
     for (let key of Image.KEYS) {
@@ -68,15 +72,27 @@ Image.add = function(data, parent, user) {
 }
 
 /**
- *
+ * Removes the files and the data of an image. It stays as a placeholder because it could be embedded
+ * anywhere; deleting the placeholder removes it completely. Images of layouts are always removed.
+ * @param {Object} [options] The submitted form data
+ * @param {String} [role] The role of the user deleting the image
+ * @returns {String}
+ * @see HopObject#leavePlaceholder
  */
-Image.remove = function() {
-  if (this.constructor === Image) {
-    this.removeFiles();
-    this.setTags(null);
-    this.deleteMetadata();
-    this.remove();
+Image.remove = function(options, role) {
+  if (this.constructor !== Image) {
+    return;
   }
+  if (!this.isDeleted()) {
+    this.removeFiles();
+    if (this.parent_type !== 'Layout') {
+      this.leavePlaceholder(role);
+      return this.parent.images.href();
+    }
+  }
+  this.setTags(null);
+  this.deleteMetadata();
+  this.remove();
   return;
 }
 
@@ -147,6 +163,17 @@ Image.prototype.constructor = function(data) {
  */
 Image.prototype.getPermission = function(action) {
   var defaultGrant = this._parent.getPermission('main');
+  if (this.isDeleted()) {
+    switch (action) {
+      case '.':
+      case 'main':
+      return true;
+
+      case 'delete':
+      return this.mayRemovePlaceholder();
+    }
+    return false;
+  }
   switch (action) {
     case '.':
     case 'main':
@@ -182,6 +209,14 @@ Image.prototype.href = function(action) {
 }
 
 Image.prototype.main_action = function() {
+  if (this.isDeleted()) {
+    res.status = 410; // Gone
+    res.handlers.site.renderPage({
+      title: this.getPlaceholderText(),
+      body: this.renderSkinAsString('$Image#deleted')
+    });
+    return;
+  }
   res.handlers.site.renderPage({
     type: 'article',
     schema: 'http://schema.org/ImageObject',
@@ -283,7 +318,9 @@ Image.prototype.update = function(data) {
       if (!mime) {
         throw Error(gettext('Could not fetch the file from the given URL.'));
       }
-    } else if (this.isTransient()) {
+    }
+    // A placeholder needs a new image, too
+    if ((!mime || mime.contentLength < 1) && (this.isTransient() || this.isDeleted())) {
       throw Error(gettext('There was nothing to upload. Please be sure to choose a file.'));
     }
   }
@@ -354,6 +391,53 @@ Image.prototype.update = function(data) {
   this.touch();
   return;
 }
+
+/**
+ * @returns {String} The text displayed instead of a deleted image
+ */
+Image.prototype.getPlaceholderText = function() {
+  switch (this.getDeletedBy()) {
+    case HopObject.AUTHOR:
+      return gettext('This image was removed by the author.');
+    case HopObject.MODERATOR:
+      return gettext('This image was removed by a moderator.');
+    case HopObject.MANAGEMENT:
+      return gettext('This image was removed by the management.');
+    default:
+      return gettext('This image was removed.');
+  }
+};
+
+/**
+ * Creates a small image containing the text of the placeholder, so it can be used wherever the
+ * original image was embedded.
+ * @returns {String} The image as data URL
+ */
+Image.prototype.getPlaceholderUrl = function() {
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100">' +
+      '<rect width="100%" height="100%" fill="#eee"/>' +
+      '<text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#666">' +
+      encodeXml(this.getPlaceholderText()) + '</text></svg>';
+  var bytes = new java.lang.String(svg).getBytes('utf-8');
+  // Base64 is not affected if the URL is encoded again
+  return 'data:image/svg+xml;base64,' + java.util.Base64.getEncoder().encodeToString(bytes);
+};
+
+/**
+ *
+ */
+Image.prototype.creator_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.creator_macro.apply(this, arguments);
+};
+
+/**
+ *
+ */
+Image.prototype.modifier_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.modifier_macro.apply(this, arguments);
+};
 
 Image.prototype.getMacroHandler = function (name) {
   switch (name) {
@@ -427,6 +511,10 @@ Image.prototype.thumbnail_macro = function(param) {
  */
 Image.prototype.render_macro = function(param) {
   param.src = encodeURI(this.getUrl());
+  // Default images are using this method, too, but they are no HopObjects
+  if (this instanceof HopObject && this.isDeleted()) {
+    param.alt = param.title = this.getPlaceholderText();
+  }
   if (!param.title) { param.title = encode(this.description || ''); }
   param.alt = encode(param.alt || param.title);
   param.loading = "lazy";
@@ -469,6 +557,9 @@ Image.prototype.getFile = function(name) {
  * @see Site#getStaticUrl
  */
 Image.prototype.getUrl = function(name) {
+  if (this.isDeleted()) {
+    return this.getPlaceholderUrl();
+  }
   name || (name = this.fileName);
   if (this.parent_type === 'Layout') {
     var layout = this.parent || res.handlers.layout;
