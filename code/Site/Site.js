@@ -622,7 +622,9 @@ Site.prototype.comments_xml_action = function() {
   res.contentType = 'application/rss+xml';
   res.dependsOn(this.modified);
   res.digest();
-  this.renderXml(this.stories.comments);
+  this.renderXml(listMatching(this.stories.comments, 25, function(comment) {
+    return comment.isListed();
+  }));
   return;
 }
 

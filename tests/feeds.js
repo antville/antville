@@ -5,6 +5,8 @@
 var tests = [
   'testPublicStory',
   'testClosedStory',
+  'testClosedComments',
+  'testDisabledComments',
   'testAmountOfItems',
   'testNewestItem'
 ];
@@ -120,4 +122,26 @@ var testNewestItem = function() {
   site.stories.union.invalidate();
   assertEqual(site.stories.union.get(0).text, 'Comment two');
   assertEqual(site.stories.getFeedItems(1)[0].text, 'Story one');
+};
+
+var testClosedComments = function() {
+  create('one');
+  create('two').commentMode = Story.CLOSED;
+  res.commit();
+  ['rss', 'comments'].forEach(function(action) {
+    assertTrue(contains(action, 'Comment one'));
+    assertFalse(contains(action, 'Comment two'));
+  });
+  assertTrue(contains('rss', 'Story two'));
+  var list = site.renderSkinAsString(createSkin('<% list postings %>'));
+  assertTrue(list.indexOf(site.stories.comments.get(0).story.href()) > -1);
+};
+
+var testDisabledComments = function() {
+  create('one');
+  site.commentMode = Site.DISABLED;
+  res.commit();
+  assertTrue(contains('rss', 'Story one'));
+  assertFalse(contains('rss', 'Comment one'));
+  assertFalse(contains('comments', 'Comment one'));
 };

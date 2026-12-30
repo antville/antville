@@ -972,15 +972,6 @@ function list_macro(param, id, limit) {
   var collection = [];
   var max = Math.min(limit || 25, 100);
 
-  var commentFilter = function(item) {
-    if (item.story.status !== Story.CLOSED &&
-        item.site.commentMode !== Site.DISABLED &&
-        item.story.commentMode !== Story.CLOSED) {
-      return true;
-    }
-    return false;
-  }
-
   if (id === 'sites') {
     collection = root.sites.list(0, max);
     skin = 'Site#preview';
@@ -988,7 +979,7 @@ function list_macro(param, id, limit) {
     collection = root.updates.list(0, max).map(function (site) {
       // The newest entry can be a comment of a closed story
       return listMatching(site.stories.union, 1, function(item) {
-        return item.constructor !== Comment || commentFilter(item);
+        return item.constructor !== Comment || item.isListed();
       })[0];
     });
     skin = 'Story#preview';
@@ -1045,7 +1036,7 @@ function list_macro(param, id, limit) {
       case 'postings':
       collection = listMatching(site.stories.union, max, function(item) {
         return item.getPermission('main') &&
-            (item.constructor !== Comment || commentFilter(item));
+            (item.constructor !== Comment || item.isListed());
       });
       skin = 'Story#preview';
       break;
