@@ -609,6 +609,10 @@ Image.prototype.getHelmaImage = function(mime, dimensionLimits) {
 Image.prototype.writeFiles = function(data, thumbnail) {
   if (data) {
     try {
+      // TEST ONLY: simulate a write failure
+      if (req.data.description === 'FAIL') {
+        throw Error('injected failure');
+      }
       // If data is a MimeObject (ie. has the writeToFile method)
       // the image was not resized and thus, we directly write it to disk
       var file = this.getFile();
