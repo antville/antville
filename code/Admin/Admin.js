@@ -171,6 +171,8 @@ Admin.dequeue = function() {
           job.target.job = null;
         }
       } finally {
+        // Store the result first: if this is interrupted, the job needs to be processed again
+        res.commit();
         job.remove(true);
       }
     }
