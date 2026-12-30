@@ -55,38 +55,45 @@ Comment.add = function(data, parent) {
 }
 
 /**
+ * Removes a comment. It stays as a placeholder if there are replies to it; deleting the placeholder
+ * removes the whole thread. Placeholders disappear together with the last reply to them.
+ * @param {Object} [options] The submitted form data
+ * @param {String} [role] The role of the user deleting the comment
  * @returns {String}
+ * @see HopObject#leavePlaceholder
  */
-Comment.remove = function(options) {
+Comment.remove = function(options, role) {
   if (this.constructor !== Comment) {
     return;
   }
   // Remove all comments of this comment’s creator if corresponding option is set
   if (options && options.mode === 'user' && options.confirm === '1') {
+    var site = this.site;
+    var story = this.story;
     var membership = this.creator.getMembership();
-    // Not using HopObject.remove() because it will comepletely remove all comments
-    membership.comments.forEach(function() {
-      Comment.remove.call(this);
-    })
-  } else {
-    // Mark comment as deleted if not already done so or if there are child comments
-    if (this.size() > 0 && this.status !== Comment.DELETED) {
-      this.status = Comment.DELETED;
-      this.deleteMetadata();
-      this.touch();
-      return this.href();
-    }
-    // Completely remove comment and its children otherwise
-    while (this.size() > 0) {
-      Comment.remove.call(this.get(0));
-    }
-    // Explicitely remove comment from aggressively cached collections:
-    (this.parent || this).removeChild(this);
-    this.story.comments.removeChild(this);
-    this.deleteMetadata();
-    this.remove();
+    // Removing a comment changes the collection, so do not iterate over it directly.
+    // Replies need to be removed before the comments they belong to, and always have a higher ID.
+    membership.comments.list().sort(function(a, b) {
+      return b._id - a._id;
+    }).forEach(function(comment) {
+      Comment.remove.call(comment, null, role);
+    });
+    return Story.getById(story._id) ? story.href() : site.href();
   }
-  return this.parent.href();
+  // Leave a placeholder if there are child comments and it is not already one
+  if (this.size() > 0 && !this.isDeleted()) {
+    this.leavePlaceholder(role);
+    return this.href();
+  }
+  var parent = this.parent;
+  this.removeThread();
+  // A placeholder is not needed any more if this was the last reply to it
+  while (parent.constructor === Comment && parent.isDeleted() && parent.size() < 1) {
+    var placeholder = parent;
+    parent = placeholder.parent;
+    placeholder.removeThread();
+  }
+  return parent.href();
 }
 
 /**
@@ -102,6 +109,21 @@ Comment.prototype.constructor = function() {
   HopObject.confirmConstructor.call(this);
   return this;
 }
+
+/**
+ * Completely removes a comment and all replies to it.
+ */
+Comment.prototype.removeThread = function() {
+  while (this.size() > 0) {
+    this.get(0).removeThread();
+  }
+  // Explicitely remove comment from aggressively cached collections:
+  (this.parent || this).removeChild(this);
+  this.story.comments.removeChild(this);
+  this.deleteMetadata();
+  this.remove();
+  return;
+};
 
 /**
  *
@@ -121,12 +143,16 @@ Comment.prototype.getPermission = function(action) {
         this.story.getPermission(action) &&
         this.status !== Comment.PENDING;
     case 'delete':
+    // Deleting a placeholder also removes the replies of others, so authors are not allowed to do this
+    if (this.isDeleted() && !User.require(User.PRIVILEGED) && !Membership.require(Membership.MANAGER)) {
+      return false;
+    }
     return this.story.getPermission.call(this, 'delete');
     case 'edit':
-    return User.require(User.PRIVILEGED) ||
+    return !this.isDeleted() &&
+        (User.require(User.PRIVILEGED) ||
         Membership.require(Membership.MANAGER) ||
-        this.creator === session.user &&
-        this.status !== Comment.DELETED;
+        this.creator === session.user);
     case 'filter':
     return this.creator !== session.user &&
         this.site.trollFilter.indexOf(this.creator.name) < 0 &&
@@ -283,14 +309,28 @@ Comment.prototype.getMacroHandler = function(name) {
 };
 
 /**
+ * @returns {String} The text displayed instead of a deleted comment
+ */
+Comment.prototype.getPlaceholderText = function() {
+  switch (this.getDeletedBy()) {
+    case HopObject.AUTHOR:
+      return gettext('This comment was removed by the author.');
+    case HopObject.MODERATOR:
+      return gettext('This comment was removed by a moderator.');
+    case HopObject.MANAGEMENT:
+      return gettext('This comment was removed by the management.');
+    default:
+      return gettext('This comment was removed.');
+  }
+};
+
+/**
  *
  */
 Comment.prototype.text_macro = function() {
   if (this.status === Comment.DELETED) {
     res.write('<em>');
-    res.write(this.modifier === this.creator ?
-        gettext('This comment was removed by the author.') :
-        gettext('This comment was removed.'));
+    res.write(this.getPlaceholderText());
     res.writeln('</em>');
   } else if (this.isGaslighted()) {
     res.write('<em>');

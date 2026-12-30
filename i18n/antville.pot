@@ -1797,6 +1797,14 @@ msgstr ""
 msgid "This comment was removed by the author."
 msgstr ""
 
+#: Comment/Comment.js
+msgid "This comment was removed by a moderator."
+msgstr ""
+
+#: Comment/Comment.js
+msgid "This comment was removed by the management."
+msgstr ""
+
 #: Comment/Comment.js:293
 msgid "This comment was removed."
 msgstr ""
