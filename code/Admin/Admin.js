@@ -340,6 +340,7 @@ Admin.commitEntries = function() {
  */
 Admin.invokeCallbacks = function() {
   var http = helma.Http();
+  http.setUserAgent(getUserAgent());
   http.setFollowRedirects(false);
   http.setTimeout(200);
   http.setReadTimeout(300);
@@ -412,6 +413,7 @@ Admin.updateDomains = function() {
 
 Admin.resolveUrl = function(url) {
   var http = new helma.Http();
+  http.setUserAgent(getUserAgent());
   http.setMethod('HEAD');
   http.setFollowRedirects(false);
   http.setTimeout(5000);

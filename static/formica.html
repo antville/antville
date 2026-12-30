@@ -180,23 +180,14 @@
         return addImage(_sourceUri);
       }
 
-      const customCookie = settings.k;
-
-      const data = {
-        url: _sourceUri,
-        cookie: document.cookie + '; ' + customCookie,
-        ua: 'Mozilla/5.0 (Formica Bookmarklet by Antville)',
-        ref: location.href
-      }
-
-      jsonp(proxyUri, data, (result, error) => {
-        const content = result.content;
+      jsonp(proxyUri, {url: _sourceUri}, (result, error) => {
+        const content = result ? result.content : null;
         let text = '';
 
         if (settings.c) text = settings.c.trim();
 
-        if (error) {
-          text = `[${text}](${_sourceUri})`;
+        if (error || !result) {
+          text = `[${escapeText(text)}](${escapeUrl(_sourceUri)})`;
           if (settings.r) text += ` _(via ${settings.r})_.`;
           global.text.value = text;
           return feedback(null, 'Could not fetch URL; are you logged in?');
@@ -223,7 +214,7 @@
 
         if (!text || text === openGraphTitle) text = openGraphDescription || '';
 
-        text = `[${text}](${_sourceUri})`;
+        text = `[${escapeText(text)}](${escapeUrl(_sourceUri)})`;
 
         if (settings.r) text += ` _(via ${settings.r})_.`;
 
@@ -233,7 +224,7 @@
         const baseHref = getBaseHref(sourceDocument);
 
         sourceDocument.querySelectorAll('img').forEach(img => {
-          addImage(img.src, baseHref);
+          addImage(img.getAttribute('src'), baseHref);
         });
 
         if (openGraphImage) addImage(openGraphImage, baseHref);
@@ -254,42 +245,32 @@
       });
     };
 
+    // Keep text and URLs from breaking out of the markdown link or the image macro
+    const escapeText = text => text.replace(/[\\\[\]]/g, '\\$&').replace(/<%/g, '&lt;%');
+    const escapeUrl = url => url.replace(/[\s()'"<>\\]/g, character => {
+      return '%' + character.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0');
+    });
+
     const getBaseHref = doc => {
       const base = doc.querySelector('base');
-
-      if (base) {
-        const href = base.getAttribute('href');
-        if (href) return href;
-      }
-
-      const index = _sourceUri.lastIndexOf('/');
-
-      if (index !== _sourceUri.length - 1) {
-        return _sourceUri.substring(0, index + 1);
-      }
-
-      return _sourceUri;
+      return (base && base.getAttribute('href')) || _sourceUri;
     };
 
     const addImage = (url, baseUri) => {
-      if (!url || _images[url]) return;
+      // The server can only fetch images via http(s)
+      if (!url || /^data:/i.test(url) || _images[url]) {
+        return;
+      }
 
       if (!addImage.counter) addImage.counter = 0;
 
       _images[url] = true;
 
-      if (url.charAt(0) === '/') {
-        if (url.charAt(1) !== '/') {
-          // url starts with one single slash: prepend root of _sourceUri.
-          const index = _sourceUri.indexOf('/', _sourceUri.indexOf('://') + 3);
-          baseUri = index > -1 ? _sourceUri.substring(0, index) : _sourceUri;
-          url = baseUri + url;
-        }
-      } else if (url.indexOf('://') < 0) {
-        // url does neither start with a slash, nor contain
-        // a protocol: prepend _sourceUri up to the final slash.
-        baseUri || (baseUri = _sourceUri.substring(0, _sourceUri.lastIndexOf('/') + 1));
-        url = baseUri + url;
+      try {
+        // A base href can itself be relative to the source page.
+        url = new URL(url, new URL(baseUri || _sourceUri, _sourceUri)).href;
+      } catch (error) {
+        return;
       }
 
       const image = new Image();
@@ -298,7 +279,7 @@
         if (this.width < 100 || this.height < 100) return;
 
         _images.push(this);
-        displayImage(_images[0]);
+        displayImage(_images[_currentIndex]);
         addImage.counter += 1;
 
         if (_images.length && addImage.counter) {
@@ -342,7 +323,7 @@
 
         let imageMacro = '';
 
-        if (imageName) imageMacro = `\n\n<\x25 image '${imageName}' box link='${url}' \x25>`;
+        if (imageName) imageMacro = `\n\n<\x25 image '${imageName}' box link='${escapeUrl(url)}' \x25>`;
 
         const data = {
           save: 1,
@@ -356,7 +337,7 @@
         return jsonp(_siteUri + '/stories/create', data, (res, error) => {
           restore();
 
-          if (error) return feedback(null, 'Access error; are you logged in?');
+          if (error) return feedback(null, 'Access or story error; are you logged in?');
 
           if (!res) {
             feedback(null, 'Story error; maybe try again…');
@@ -387,9 +368,9 @@
         jsonp(_siteUri + '/images/create', data, (res, error) => {
           restore();
 
-          if (error) return feedback(null, 'Access error; are you logged in?');
+          if (error) return feedback(null, 'Access or image error; are you logged in?');
 
-          if (!data) {
+          if (!res) {
             feedback(null, 'Image error; maybe try again…');
           } else {
             postStory(name);
@@ -450,6 +431,14 @@
 
       script.src = `${uri}?${queryString}&callback=${handlerId}`;
       script.id = 'script-' + handlerId;
+
+      script.onerror = () => {
+        const handler = window[handlerId];
+
+        if (handler) {
+          handler(null, 'error');
+        }
+      };
 
       script.onload = () => {
         setTimeout(() => {

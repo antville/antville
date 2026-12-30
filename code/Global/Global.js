@@ -433,6 +433,16 @@ function isSecretProperty(name) {
 }
 
 /**
+ * Returns the User-Agent string for requests made by the server. It is set with
+ * `httpUserAgent` in `app.properties` and should identify the site, e.g.
+ * `Antville (+https://antville.org/)`.
+ * @returns {String}
+ */
+function getUserAgent() {
+  return getProperty('httpUserAgent') || 'Antville';
+}
+
+/**
  * Checks if an address is a public one, i.e. not part of any special-purpose range.
  * @param {java.net.InetAddress} address
  * @returns {Boolean}
@@ -553,7 +563,7 @@ function fetchRemoteFile(location, accept) {
     connection.setInstanceFollowRedirects(false);
     connection.setConnectTimeout(10000);
     connection.setReadTimeout(10000);
-    connection.setRequestProperty('User-Agent', req.data.http_browser || 'Mozilla/5.0 (compatible; Antville)');
+    connection.setRequestProperty('User-Agent', getUserAgent());
     if (accept) {
       connection.setRequestProperty('Accept', accept);
     }

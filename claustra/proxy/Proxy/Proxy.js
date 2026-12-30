@@ -33,7 +33,7 @@ Proxy.prototype.main_action = function () {
   http.setHeader('Accept-Encoding', 'gzip');
   http.setHeader('Cache-Control', 'no-cache');
   http.setHeader('Pragma', 'no-cache');
-  http.setHeader('User-Agent', req.data.http_browser);
+  http.setUserAgent(getUserAgent());
 
   const data = http.getUrl(url);
 
