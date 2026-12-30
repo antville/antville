@@ -112,7 +112,10 @@ var run = function() {
   res.commit();
   Admin.phaseOutAccounts();
   res.commit();
-  return mails.map(function(mail) {
+  // Ignore other inactive accounts of the test installation
+  return mails.filter(function(mail) {
+    return mail.recipient.startsWith('phase-test-');
+  }).map(function(mail) {
     return mail.recipient.replace(/^phase-test-|@.*$/g, '');
   }).sort().join();
 };
