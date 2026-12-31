@@ -167,7 +167,7 @@ User.remove = function() {
   resetModifier('site');
 
   // Remove and re-assign memberships
-  sql.execute("delete from membership where name = '$0'", this.name);
+  sql.execute('delete from membership where creator_id = $0', id);
   resetModifier('membership');
 
   // Remove content on the sites of others
