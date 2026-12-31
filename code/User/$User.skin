@@ -199,8 +199,7 @@ else
 <% gettext 'Hello {0}.' <% user.name %> %>
 
 <% gettext 'Your account at {0} has not been used for a long time. It will be
-      deleted {1}, including all of its content and
-      all sites without any other owner.' <% root.title %>
+      deleted {1}, including all of its content.' <% root.title %>
       <% ngettext 'in {0} day' 'in {0} days' <% root.accountGracePeriod %> %> %>
 
 <% gettext 'If you want to keep your account, just log in before then:' %>

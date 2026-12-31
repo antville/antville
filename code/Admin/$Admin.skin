@@ -142,7 +142,7 @@
       },
 
       getUrl: function() {
-         return "<% admin.href phaseout %>?mode=" + encodeURIComponent(this.mode) + "&days=" + encodeURIComponent(this.period);
+         return "<% admin.href phase-out %>?mode=" + encodeURIComponent(this.mode) + "&days=" + encodeURIComponent(this.period);
       }
    }'>
       <legend><% gettext 'Account Phase-Out' %></legend>
@@ -180,7 +180,7 @@
       </div>
       <div class='uk-form-row'>
          <% // A new tab keeps settings which are not saved yet %>
-         <a href='<% admin.href phaseout %>' :href='getUrl()' target='_blank' hidden :hidden='!isReady()'><% gettext 'Show inactive accounts' %></a>
+         <a href='<% admin.href phase-out %>' :href='getUrl()' target='_blank' hidden :hidden='!isReady()'><% gettext 'Show inactive accounts' %></a>
          <div class='uk-form-help-block uk-margin-bottom'>
             <span :hidden='warning === "none"'><% gettext 'Accounts without an e-mail address are deleted without a notification.' %></span>
             <span hidden :hidden='warning !== "none"'><% gettext 'All accounts are deleted without a notification.' %></span>
@@ -487,10 +487,7 @@
    <strong><% response.summary %></strong>
 </p>
 <p>
-   <% if <% response.isAll %> is true then '' else <% gettext 'Abandoned accounts have neither content nor a site of their own.' %> %>
    <% gettext 'Privileged, trusted and blocked accounts are excluded.' %>
-   <% if <% response.isAll %> is true then <% gettext 'The same applies to owners of trusted sites.' %> else '' %>
-   <% if <% response.isAll %> is true then <% gettext 'Sites without any other owner are deleted together with the account.' %> else '' %>
    <% if <% response.isSilent %> is true then <% gettext 'All accounts are deleted without a notification.' %> else <% gettext 'Accounts without an e-mail address are deleted without a notification.' %> %>
 </p>
 <% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} results are displayed.' <% response.limit %> prefix=<p> suffix=</p> %> %>
