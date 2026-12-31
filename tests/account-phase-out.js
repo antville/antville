@@ -22,7 +22,8 @@ var tests = [
   'testFailedAccountsTakeTurns',
   'testShorterGracePeriod',
   'testMail',
-  'testPreview'
+  'testPreview',
+  'testSettingsForm'
 ];
 
 var NAMES = ['empty', 'author', 'second', 'admin', 'trusted', 'blocked', 'noemail', 'active'];
@@ -86,7 +87,7 @@ var setup = function() {
   };
   original.replace();
   settings = {};
-  ['accountPhaseOutMode', 'accountInactivityPeriod', 'accountGracePeriod', 'loginScope'].forEach(function(name) {
+  ['accountPhaseOutMode', 'accountNotificationPeriod', 'accountGracePeriod', 'loginScope'].forEach(function(name) {
     settings[name] = root[name];
   });
   users = {};
@@ -98,8 +99,8 @@ var setup = function() {
   users.blocked.status = User.BLOCKED;
   users.noemail.email = '';
   users.active.accessed = ago(364);
-  root.accountPhaseOutMode = Admin.WITHOUTCONTENT;
-  root.accountInactivityPeriod = 365;
+  root.accountPhaseOutMode = Admin.ABANDONED;
+  root.accountNotificationPeriod = 365;
   root.accountGracePeriod = 30;
   root.loginScope = Admin.REGULAR;
   session.logout();
@@ -149,7 +150,7 @@ var testDisabled = function() {
     assertNull(users.author.notified);
   });
   // Old warnings are not valid any more after enabling it again
-  root.accountPhaseOutMode = Admin.WITHOUTCONTENT;
+  root.accountPhaseOutMode = Admin.ABANDONED;
   assertEqual(run(), 'author,empty,second');
   assertEqual(users.author.status, User.REGULAR);
 };
@@ -157,7 +158,7 @@ var testDisabled = function() {
 var testMissingPeriods = function() {
   setWarned(users.author, 100);
   [['', 30], [365, ''], [0, 30], [365, 0], [-1, 30], ['x', 30]].forEach(function(values) {
-    root.accountInactivityPeriod = values[0];
+    root.accountNotificationPeriod = values[0];
     root.accountGracePeriod = values[1];
     assertEqual(run(), '');
     assertEqual(users.author.status, User.REGULAR);
@@ -228,7 +229,7 @@ var testChangesCancelPhaseOut = function() {
   run();
   users.empty.notified = setWarned(users.second, 31);
   users.empty.status = User.TRUSTED;
-  root.accountInactivityPeriod = 500;
+  root.accountNotificationPeriod = 500;
   run();
   ['empty', 'second'].forEach(function(name) {
     assertNull(users[name].notified);
@@ -434,6 +435,85 @@ var testMail = function() {
   });
 };
 
+// Runs the code of the form without a browser
+var testSettingsForm = function() {
+  session.login(users.admin);
+  res.handlers.site = root;
+  res.handlers.layout = root.layout;
+  res.handlers.membership = User.getMembership();
+  res.push();
+  (new Admin).main_action();
+  var page = res.pop();
+  var source = page.match(/x-data='(\{\s+mode:[^']+)'/)[1];
+  var requests = [];
+  var fetch = function(url) {
+    var callbacks = [];
+    var promise = {
+      then: function(callback) {
+        callbacks.push(callback);
+        return promise;
+      },
+      'catch': function(callback) {
+        promise.fail = callback;
+      },
+      respond: function(response) {
+        try {
+          callbacks.reduce(function(value, callback) {
+            return callback(value);
+          }, response);
+        } catch (ex) {
+          promise.fail(ex);
+        }
+      },
+      url: url
+    };
+    requests.push(promise);
+    return promise;
+  };
+  var respond = function(index, text, isRedirected) {
+    requests[index].respond({ok: true, redirected: Boolean(isRedirected), text: function() {
+      return text;
+    }});
+  };
+  var form = (new Function('fetch', 'return ' + source))(fetch);
+  form.$refs = {error: {innerHTML: 'Error'}};
+
+  assertEqual(form.mode, Admin.ABANDONED);
+  assertEqual(form.period, '365');
+  assertTrue(form.isReady());
+  // Nothing is loaded until the list is opened
+  form.load();
+  assertEqual(requests.length, 0);
+  form.toggle();
+  assertEqual(requests[0].url, root.admin.href('phaseout') + '?mode=abandoned&days=365&fragment=true');
+  assertTrue(form.isLoading);
+
+  // A late response does not replace the list of the current settings
+  form.mode = Admin.ALL;
+  form.period = '30';
+  form.load();
+  assertTrue(requests[1].url.endsWith('?mode=all&days=30&fragment=true'));
+  respond(1, 'New');
+  respond(0, 'Old');
+  assertEqual(form.list, 'New');
+  assertFalse(form.isLoading);
+
+  // Being logged out leads to another page
+  form.load();
+  respond(2, 'Login', true);
+  assertEqual(form.list, 'Error');
+
+  form.period = '';
+  assertFalse(form.isReady());
+  form.load();
+  form.period = '30';
+  form.mode = Admin.DISABLED;
+  assertFalse(form.isReady());
+  form.load();
+  assertEqual(requests.length, 3);
+  assertFalse(form.isLoading);
+};
+
 var testPreview = function() {
   session.login(users.admin);
   res.handlers.site = root;
@@ -450,6 +530,35 @@ var testPreview = function() {
   ['phase-test-trusted', 'phase-test-active', 'undefined', '{0}', 'Unhandled'].forEach(function(text) {
     assertEqual(page.indexOf(text), -1);
   });
+  // The form sends settings which are not saved yet, and only needs the list
+  var preview = function(data) {
+    ['mode', 'days', 'fragment'].forEach(function(name) {
+      req.data[name] = data[name];
+    });
+    res.push();
+    try {
+      (new Admin).phaseout_action();
+    } finally {
+      var result = res.pop();
+      req.data.mode = req.data.days = req.data.fragment = null;
+    }
+    return result;
+  };
+  var list = preview({days: '363', mode: Admin.ABANDONED, fragment: 'true'});
+  assertTrue(list.indexOf('phase-test-active') > -1);
+  assertEqual(list.indexOf('<html'), -1);
+  assertEqual(list.indexOf('<h1'), -1);
+  assertEqual(preview({days: '364000000000', fragment: 'true'}).indexOf('phase-test-'), -1);
+  assertEqual(preview({days: "1' or 1=1", fragment: 'true'}).indexOf('phase-test-trusted'), -1);
+  assertEqual(preview({days: '-1', fragment: 'true'}).indexOf('<table'), -1);
+  createStory(createSite('preview', users.active), users.second);
+  session.login(users.admin);
+  res.handlers.site = root;
+  assertEqual(preview({mode: Admin.ABANDONED, fragment: 'true'}).indexOf('phase-test-second'), -1);
+  assertTrue(preview({mode: Admin.ALL, fragment: 'true'}).indexOf('phase-test-second') > -1);
+  assertEqual(root.accountPhaseOutMode, Admin.ABANDONED);
+  assertEqual(root.accountNotificationPeriod, 365);
+
   // Nothing has changed
   assertEqual(mails.length, 0);
   assertNull(users.empty.notified);

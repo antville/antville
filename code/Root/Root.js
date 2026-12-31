@@ -49,7 +49,7 @@ this.handleMetadata('creationScope');
 this.handleMetadata('loginScope');
 this.handleMetadata('notificationScope');
 this.handleMetadata('accountGracePeriod');
-this.handleMetadata('accountInactivityPeriod');
+this.handleMetadata('accountNotificationPeriod');
 this.handleMetadata('accountPhaseOutMode');
 this.handleMetadata('phaseOutGracePeriod');
 this.handleMetadata('phaseOutNotificationPeriod');
@@ -74,7 +74,7 @@ this.handleMetadata('termsStory');
  * @property {String} creationScope
  * @property {String} notificationScope
  * @property {String} accountGracePeriod
- * @property {String} accountInactivityPeriod
+ * @property {String} accountNotificationPeriod
  * @property {String} accountPhaseOutMode
  * @property {String} phaseOutGracePeriod
  * @property {String} phaseOutMode

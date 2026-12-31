@@ -28,7 +28,7 @@
  * @returns {String[]}
  * @see defineConstants
  */
-Admin.getAccountPhaseOutModes = defineConstants(Admin, markgettext('Disabled'), markgettext('Without Content'), markgettext('All'));
+Admin.getAccountPhaseOutModes = defineConstants(Admin, markgettext('Disabled'), markgettext('Abandoned'), markgettext('All'));
 
 /**
  * The maximum amount of accounts warned per night, because mail providers limit the amount of e-mails.
@@ -50,7 +50,7 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
   var query = ["account where account.status = 'regular'",
       "coalesce(account.accessed, account.modified) < '" + date + "'"];
 
-  if (mode === Admin.WITHOUTCONTENT) {
+  if (mode === Admin.ABANDONED) {
     ['content', 'image', 'file', 'poll', 'vote', 'site', 'layout', 'skin'].forEach(function(table) {
       query.push('not exists (select 1 from ' + table + ' where ' + table + '.creator_id = account.id)');
     });
@@ -137,13 +137,13 @@ Admin.getWarnedAccounts = function() {
  */
 Admin.phaseOutAccounts = function() {
   var mode = root.accountPhaseOutMode;
-  var days = parseInt(root.accountInactivityPeriod, 10);
+  var days = parseInt(root.accountNotificationPeriod, 10);
   var gracePeriod = parseInt(root.accountGracePeriod, 10);
-  var isEnabled = mode === Admin.WITHOUTCONTENT || mode === Admin.ALL;
+  var isEnabled = mode === Admin.ABANDONED || mode === Admin.ALL;
   var warned = Admin.getWarnedAccounts();
 
   if (isEnabled && (!(days > 0) || !(gracePeriod > 0))) {
-    app.logger.warn('Account phase-out needs an inactivity period and a grace period');
+    app.logger.warn('Account phase-out needs a notification period and a grace period');
     isEnabled = false;
   }
 
@@ -238,19 +238,25 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
 };
 
 /**
- * Displays the accounts affected by the current settings without changing anything.
+ * Displays the affected accounts without changing anything. The settings are only used by default,
+ * so the effect of other ones can be displayed before they are saved.
  */
 Admin.prototype.phaseout_action = function() {
-  var days = parseInt(root.accountInactivityPeriod, 10);
+  // Anything longer than a century makes no sense and could exceed the range of dates
+  var days = Math.min(parseInt(req.data.days || root.accountNotificationPeriod, 10), 36500);
   var limit = 100;
   res.data.title = gettext('Inactive Accounts');
   if (days > 0) {
     // Without any mode this is a preview of the most careful one
-    var mode = root.accountPhaseOutMode === Admin.ALL ? Admin.ALL : Admin.WITHOUTCONTENT;
+    var mode = (req.data.mode || root.accountPhaseOutMode) === Admin.ALL ? Admin.ALL : Admin.ABANDONED;
     res.data.days = days;
-    res.data.withoutContent = Admin.countInactiveAccounts(Admin.WITHOUTCONTENT, days);
+    res.data.withoutContent = Admin.countInactiveAccounts(Admin.ABANDONED, days);
     res.data.all = Admin.countInactiveAccounts(Admin.ALL, days);
     res.data.list = renderList(Admin.getInactiveAccounts(mode, days, limit), '$User#inactive');
+  }
+  if (req.data.fragment) {
+    this.renderSkin(days > 0 ? '$Admin#inactiveAccounts' : '$Admin#phaseOutMissing');
+    return;
   }
   res.data.body = this.renderSkinAsString(days > 0 ? '$Admin#phaseOut' : '$Admin#phaseOutMissing');
   root.renderSkin('Site#page');
