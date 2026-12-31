@@ -55,7 +55,8 @@ Image.add = function(data, parent, user) {
   user || (user = session.user);
   var image = new Image;
   if (data) {
-    for (let key of Image.KEYS) {
+    // The metadata (e.g. description) is set by `update()` after the image is persistent
+    for (let key of ['name', 'created', 'modified', 'site']) {
       image[key] = data[key];
     }
   }
@@ -341,6 +342,13 @@ Image.prototype.update = function(data) {
       this.thumbnailName && staleFiles.push(this.getThumbnailFile());
     }
 
+    // A new image is made persistent only now, after its files are written. Its metadata is set afterwards and
+    // only once: metadata set on the transient image would be stored a second time, and could not be read back
+    // in this request (e.g. for the URL returned by the API). See also Helma bug #607
+    if (isNew) {
+      this.persist();
+    }
+
     this.contentType = mime.contentType;
     File.prototype.setOrigin.call(this, origin);
     this.width = image.width;
@@ -364,13 +372,6 @@ Image.prototype.update = function(data) {
         app.log(ex);
       }
     });
-
-    // Make the image persistent only after its files are written and before setting the tags (also see Helma bug #607)
-    // Metadata set after persist() would be stored a second time, so the description has to be set before
-    if (isNew) {
-      this.description = data.description;
-      this.persist();
-    }
   }
 
   // Layout images cannot be tagged
@@ -378,9 +379,7 @@ Image.prototype.update = function(data) {
     this.setTags(data.tags || data.tag_array);
   }
 
-  if (!isNew) {
-    this.description = data.description;
-  }
+  this.description = data.description;
   this.touch();
   return;
 }
