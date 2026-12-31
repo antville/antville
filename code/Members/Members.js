@@ -416,13 +416,10 @@ Members.prototype.accept_action = function() {
 Members.prototype.search = function(searchString, limit) {
   limit || (limit = 50);
   var self = this;
-  var mode = '=';
-  if (searchString.contains('*')) {
-    searchString = searchString.replace(/\*/g, '%');
-    mode = 'like';
-  }
-  var sql = new Sql;
-  sql.retrieve(Sql.MEMBERSEARCH, mode, searchString, limit + 1, this._parent._id);
+  // Only the asterisk is a wildcard, anything else needs to match literally
+  var pattern = String(searchString).replace(/[\\%_]/g, '\\$&').replace(/\*/g, '%');
+  var sql = new Sql({prepared: true});
+  sql.retrieve(Sql.MEMBERSEARCH, pattern, limit + 1);
   var counter = 0, name;
   res.push();
   sql.traverse(function() {

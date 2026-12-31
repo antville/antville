@@ -112,7 +112,7 @@ User.remove = function() {
   sql.execute('update site set modifier_id = creator_id where modifier_id = $0', id);
 
   // Remove and re-assign memberships
-  sql.execute("delete from membership where name = '$0'", this.name);
+  sql.execute('delete from membership where creator_id = $0', id);
   sql.execute('update membership set modifier_id = creator_id where modifier_id = $0', id);
 
   // Remove tags
