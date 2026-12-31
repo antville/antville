@@ -6,6 +6,7 @@
 var tests = [
   'testDisabled',
   'testMissingPeriods',
+  'testLoginNotAllowed',
   'testWarningAndDeletion',
   'testAccessCancelsPhaseOut',
   'testChangesCancelPhaseOut',
@@ -82,7 +83,7 @@ var setup = function() {
   };
   original.replace();
   settings = {};
-  ['accountPhaseOutMode', 'accountInactivityPeriod', 'accountGracePeriod'].forEach(function(name) {
+  ['accountPhaseOutMode', 'accountInactivityPeriod', 'accountGracePeriod', 'loginScope'].forEach(function(name) {
     settings[name] = root[name];
   });
   users = {};
@@ -97,6 +98,7 @@ var setup = function() {
   root.accountPhaseOutMode = Admin.WITHOUTCONTENT;
   root.accountInactivityPeriod = 365;
   root.accountGracePeriod = 30;
+  root.loginScope = Admin.REGULAR;
   session.logout();
   res.commit();
 };
@@ -157,6 +159,25 @@ var testMissingPeriods = function() {
     assertEqual(run(), '');
     assertEqual(users.author.status, User.REGULAR);
   });
+};
+
+// Nobody could keep the account by logging in
+var testLoginNotAllowed = function() {
+  [Admin.TRUSTED, Admin.PRIVILEGED, null].forEach(function(scope) {
+    root.loginScope = scope;
+    setWarned(users.author, 100);
+    assertEqual(run(), '');
+    assertEqual(users.author.status, User.REGULAR);
+    assertNull(users.author.notified);
+  });
+  // There are new warnings as soon as it is possible again
+  root.loginScope = Admin.REGULAR;
+  assertEqual(run(), 'author,empty,second');
+  // This scope means that there is no restriction
+  root.loginScope = Admin.NONE;
+  run();
+  assertNotNull(users.author.notified);
+  assertEqual(users.author.status, User.REGULAR);
 };
 
 var testWarningAndDeletion = function() {

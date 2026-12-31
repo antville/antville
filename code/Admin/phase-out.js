@@ -147,6 +147,12 @@ Admin.phaseOutAccounts = function() {
     isEnabled = false;
   }
 
+  if (isEnabled && !User.isLoginAllowed({status: User.REGULAR})) {
+    // The warning asks to log in, and accounts look inactive just because nobody is able to use them
+    app.logger.warn('Account phase-out is paused because regular accounts are not allowed to log in');
+    isEnabled = false;
+  }
+
   if (!isEnabled) {
     // Otherwise, old warnings would still be valid if the phase-out is enabled again
     warned.forEach(function(user) {
