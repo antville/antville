@@ -243,6 +243,13 @@ var testUrlInText = function() {
   assertEqual(html.indexOf('Old'), -1);
   assertTrue(format('<img src="<% image address url %>" width="100" height="60">').indexOf('style="width: 100px; height: 60px;"') > -1);
 
+  // Everything which defines the size or the position is kept
+  var size = 'width: 200px; aspect-ratio: 200 / 50; ';
+  assertTrue(format('<img src="<% image address url %>" width="50%">').indexOf('style="' + size + 'width: 50%;"') > -1);
+  assertTrue(format('<img src="<% image address url %>" align="Left">').indexOf('style="' + size + 'float: left;"') > -1);
+  assertTrue(format('<img src="<% image address url %>" align="middle">').indexOf('style="' + size.trim() + '"') > -1);
+  assertTrue(format('<img src="<% image address url %>" style="float: right; width: 90px">').indexOf('style="' + size + 'float: right; width: 90px"') > -1);
+
   html = format('Before <a href="<% image address url %>" target="_blank">Link</a> &amp; after');
   assertTrue(html.indexOf('Before <span title="' + info + '">Link</span> &amp; after') > -1);
 
