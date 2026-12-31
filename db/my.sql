@@ -77,6 +77,7 @@ create table content (
   key requests (requests),
   key created (created),
   key creator_id (creator_id),
+  key modifier_id (modifier_id),
   key site_id (site_id),
   key type (site_id, prototype, status, created, modified, id),
   key modified (site_id, modified, status, prototype,id),
@@ -121,6 +122,7 @@ create table image (
   key prototype (prototype),
   key created (created),
   key creator_id (creator_id),
+  key modifier_id (modifier_id),
   unique key parent_name (parent_id, parent_type, name(191)),
   key images (parent_id, parent_type, created)
 );
