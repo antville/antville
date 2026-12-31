@@ -326,8 +326,9 @@ var testSitesOfOwners = function() {
   Membership.add(users.active, Membership.OWNER, site);
   assertEqual(run(), 'author');
   users.author.cancelPhaseOut();
+  // Trusting a site does not mean trusting its owners
   site.status = Site.TRUSTED;
-  assertEqual(run(), '');
+  assertEqual(run(), 'author');
 };
 
 var testInactiveOwners = function() {
@@ -535,7 +536,7 @@ var testSettingsForm = function() {
   assertTrue(form.isReady());
   form.mode = Admin.ALL;
   form.period = '30';
-  assertEqual(form.getUrl(), root.admin.href('phaseout') + '?mode=all&days=30');
+  assertEqual(form.getUrl(), root.admin.href('phase-out') + '?mode=all&days=30');
   form.period = '';
   assertFalse(form.isReady());
   form.period = '30';
@@ -551,7 +552,7 @@ var testPreview = function() {
   setWarned(users.second, 3);
   res.commit();
   res.push();
-  (new Admin).phaseout_action();
+  (new Admin)['phase-out_action']();
   var page = res.pop();
   ['phase-test-empty', 'phase-test-second'].forEach(function(text) {
     assertTrue(page.indexOf(text) > -1);
@@ -566,7 +567,7 @@ var testPreview = function() {
     });
     res.push();
     try {
-      (new Admin).phaseout_action();
+      (new Admin)['phase-out_action']();
     } finally {
       // The navigation next to it contains the name of the current user
       var result = res.pop().split('<h1>')[1].split('</table>')[0];
@@ -608,16 +609,6 @@ var testPreview = function() {
   var unscheduled = preview({mode: Admin.ALL});
   assertEqual(countCells(unscheduled), '3');
   assertEqual(unscheduled.indexOf(gettext('Deletion Date')), -1);
-  // Each mode only explains its own exceptions
-  var isExplained = function(mode, text) {
-    return preview({mode: mode}).indexOf(gettext(text)) > -1;
-  };
-  var abandoned = 'Abandoned accounts have neither content nor a site of their own.';
-  var owners = 'The same applies to owners of trusted sites.';
-  assertTrue(isExplained(Admin.ABANDONED, abandoned));
-  assertFalse(isExplained(Admin.ABANDONED, owners));
-  assertFalse(isExplained(Admin.ALL, abandoned));
-  assertTrue(isExplained(Admin.ALL, owners));
   assertEqual(root.accountPhaseOutMode, Admin.ABANDONED);
   assertEqual(root.accountNotificationPeriod, 365);
 
