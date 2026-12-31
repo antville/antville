@@ -157,20 +157,20 @@ msgid "Account Phase-Out"
 msgstr "Automatisches Löschen von Konten"
 
 #: Admin/phase-out.js
-msgid "Without Content"
-msgstr "Ohne Inhalte"
-
-#: Admin/phase-out.js
-msgid "Inactivity Period"
-msgstr "Inaktivitätsfrist"
-
-#: Admin/phase-out.js
 msgid "Inactive Accounts"
 msgstr "Inaktive Konten"
 
 #: Admin/phase-out.js
 msgid "Show inactive accounts"
 msgstr "Inaktive Konten anzeigen"
+
+#: Admin/$Admin.skin
+msgid "The list could not be loaded."
+msgstr "Die Liste konnte nicht geladen werden."
+
+#: Admin/$Admin.skin
+msgid "Hide inactive accounts"
+msgstr "Inaktive Konten ausblenden"
 
 #: Admin/phase-out.js
 msgid "Last Used"
@@ -185,16 +185,16 @@ msgid "Accounts without an e-mail address are deleted without a warning."
 msgstr "Konten ohne E-Mail-Adresse werden ohne Warnung gelöscht."
 
 #: Admin/phase-out.js
-msgid "Please define an inactivity period in the settings first."
-msgstr "Bitte zuerst in den Einstellungen eine Inaktivitätsfrist festlegen."
+msgid "Please define a notification period in the settings first."
+msgstr "Bitte zuerst in den Einstellungen eine Benachrichtigungsfrist festlegen."
 
 #: Admin/phase-out.js
 msgid "Accounts which have not been used for {0}:"
 msgstr "Konten, die seit {0} nicht verwendet wurden:"
 
 #: Admin/phase-out.js
-msgid "{0} without content, {1} altogether."
-msgstr "{0} ohne Inhalte, {1} insgesamt."
+msgid "{0} abandoned (without content), {1} altogether."
+msgstr "{0} verwaist (ohne Inhalte), {1} insgesamt."
 
 #: Admin/phase-out.js
 msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
