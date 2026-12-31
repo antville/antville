@@ -131,7 +131,7 @@ var testManySkippedComments = function() {
   old.modified = new Date(Date.now() - 2 * Date.ONEDAY);
   old.comments.get(0).modified = new Date(Date.now() - 3 * Date.ONEDAY);
   var pending = create('pending');
-  pending.status = Story.PENDING;
+  pending.status = 'pending';
   var story = create('long');
   story.modified = new Date(Date.now() - Date.ONEDAY);
   as(users.reader);
@@ -142,6 +142,11 @@ var testManySkippedComments = function() {
   res.commit();
   site.stories.union.invalidate();
   assertEqual(site.stories.union.size(), 100);
+  // The other collection contains it
+  site.stories.recent.invalidate();
+  assertTrue(site.stories.recent.list().some(function(item) {
+    return item._id === pending._id;
+  }));
   var feed = getFeed('rss');
   assertEqual(feed.indexOf('Skipped comment'), -1);
   assertEqual(feed.indexOf('Story pending'), -1);

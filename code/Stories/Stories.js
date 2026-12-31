@@ -179,11 +179,12 @@ Stories.prototype.getFeedItems = function(max) {
   if (items.length < max) {
     // The size of the union collection is limited, so it could mostly consist of skipped comments.
     // Stories which are not part of it are older than all of its items.
+    var status = [Story.PUBLIC, Story.SHARED, Story.OPEN];
     var ids = items.map(function(item) {
       return item._id;
     });
     items = items.concat(listMatching(this.recent, max - items.length, function(item) {
-      return item.status !== Story.PENDING && ids.indexOf(item._id) < 0;
+      return status.indexOf(item.status) > -1 && ids.indexOf(item._id) < 0;
     }));
   }
   return items;
