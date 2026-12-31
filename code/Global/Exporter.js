@@ -106,6 +106,23 @@ global.Exporter = (function() {
     }
   };
 
+  /**
+   * Deletes the archive of the latest export because anybody knowing its URL can download it.
+   * @param {String} url
+   */
+  Exporter.removeArchive = function(url) {
+    if (!url) return;
+    const archive = new java.io.File(app.appsProperties['static'] + '/export', String(url).split('/').pop());
+    if (archive.isFile() && !archive['delete']()) {
+      throw Error('Could not delete the archive ' + archive);
+    }
+  };
+
+  // The files are only needed until they are part of the archive
+  const removeTempDir = dir => {
+    dir && new helma.File(dir.getPath()).removeDirectory();
+  };
+
   Exporter.saveSite = function(site, user) {
     const sql = new Sql({quote: true});
     const metadataSql = new Sql({quote: true});
@@ -118,13 +135,11 @@ global.Exporter = (function() {
 
     if (!dir.exists()) dir.mkdirs();
 
-    if (site.export) {
-      const archive = new java.io.File(dirName, site.export.split('/').pop());
-      if (archive.exists()) archive['delete']();
-    }
+    Exporter.removeArchive(site.export);
+    let tempDir;
 
     try {
-      const tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(site.name));
+      tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(site.name));
       const skinWriter = getJsonWriter(tempDir, 'skins.json');
       let writer = getJsonWriter(tempDir, 'index.json');
 
@@ -289,6 +304,7 @@ global.Exporter = (function() {
       app.log('Failed to export site #' + site._id + ' (' + site.name + '): ' + ex);
       site.exportError = ex.toString();
     } finally {
+      removeTempDir(tempDir);
       site.job = null;
     }
 
@@ -307,13 +323,11 @@ global.Exporter = (function() {
 
     if (!dir.exists()) dir.mkdirs();
 
-    if (account.export) {
-      const archive = new java.io.File(dirName, account.export.split('/').pop());
-      if (archive.exists()) archive['delete']();
-    }
+    Exporter.removeArchive(account.export);
+    let tempDir;
 
     try {
-      const tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(account.name));
+      tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(account.name));
       let writer = getJsonWriter(tempDir, 'index.json');
 
       sql.retrieve("select * from account where id = $0", account._id);
@@ -492,6 +506,7 @@ global.Exporter = (function() {
       app.log('Failed to export account #' + account._id + ' (' + account.name + '): ' + ex);
       account.exportError = ex.toString();
     } finally {
+      removeTempDir(tempDir);
       account.job = null;
     }
 

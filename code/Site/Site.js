@@ -177,15 +177,14 @@ Site.add = function(data, user) {
 Site.remove = function() {
   if (this.constructor !== Site || this === root) return;
 
-  const sql = new Sql();
+  const sql = new Sql({strict: true});
   const id = this._id;
-  const dir = this.getStaticFile();
 
   app.log('Removing site #' + id);
-  this.remove();
-  root.cache.sites = null;
 
-  sql.execute('delete from site where id = $0', id);
+  // The archive can only be found with the metadata of the site
+  Exporter.removeArchive(this.export);
+  this.getStaticFile().removeDirectory();
 
   // The metadata has to go first because it is found through the rows of its owners.
   // Comments are rows of the content table, too, and their metadata has the parent type 'Story'.
@@ -200,10 +199,14 @@ Site.remove = function() {
 
   sql.execute('delete from content where site_id = $0', id);
   sql.execute('delete from file where site_id = $0', id);
-  sql.execute('delete from membership where site_id = $0', id);
 
   sql.execute("delete from image where parent_type = 'Site' and parent_id = $0", id);
   sql.execute("delete from metadata where parent_type = 'Site' and parent_id = $0", id);
+
+  const layoutImages = "parent_type = 'Layout' and parent_id in (select id from layout where site_id = $0)";
+  sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where " + layoutImages + ')', id);
+  sql.execute("delete from tag_hub where tagged_type = 'Image' and tagged_id in (select id from image where " + layoutImages + ')', id);
+  sql.execute('delete from image where ' + layoutImages, id);
 
   sql.execute('delete from skin where layout_id in (select id from layout where site_id = $0)', id);
   sql.execute('delete from layout where site_id = $0', id);
@@ -216,7 +219,12 @@ Site.remove = function() {
   sql.execute('delete from choice where poll_id in ($0 = $1)', subQuery, id);
   sql.execute('delete from poll where site_id = $0', id);
 
-  dir.removeDirectory();
+  // There are no transactions, so the site and its owners have to go last:
+  // if anything fails before, the site can still be found and removed later
+  sql.execute('delete from membership where site_id = $0', id);
+  this.remove();
+  sql.execute('delete from site where id = $0', id);
+  root.cache.sites = null;
 };
 
 /**
