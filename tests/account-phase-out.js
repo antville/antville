@@ -17,6 +17,7 @@ var tests = [
   'testLimit',
   'testFailedMail',
   'testUnavailableServer',
+  'testFailedAccountsTakeTurns',
   'testShorterGracePeriod',
   'testMail',
   'testPreview'
@@ -347,6 +348,18 @@ var testUnavailableServer = function() {
     Admin.getInactiveAccounts = getAccounts;
   }
   assertEqual(attempts, 5);
+};
+
+var testFailedAccountsTakeTurns = function() {
+  Admin.MAXPHASEOUTMAILS = 1;
+  // The account with the oldest access failed most recently
+  users.empty.accessed = ago(900);
+  users.empty.setMetadata('warningFailed', ago(1));
+  users.author.setMetadata('warningFailed', ago(3));
+  users.second.setMetadata('warningFailed', ago(2));
+  assertEqual(run(), 'author');
+  assertEqual(run(), 'second');
+  assertEqual(run(), 'empty');
 };
 
 // The date in the e-mail is a promise

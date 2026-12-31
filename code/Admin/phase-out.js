@@ -104,9 +104,9 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
   }
   var ids = [];
   var sql = new Sql;
-  // Accounts which could not be warned come last
-  query += " order by (select count(*) from metadata where metadata.parent_type = 'User' and metadata.parent_id = account.id " +
-      "and metadata.name = 'warningFailed'), coalesce(account.accessed, account.modified), account.id";
+  // Accounts which could not be warned come last and take turns. The date is stored as text in milliseconds
+  query += " order by coalesce((select max(metadata.value) from metadata where metadata.parent_type = 'User' " +
+      "and metadata.parent_id = account.id and metadata.name = 'warningFailed'), '0'), coalesce(account.accessed, account.modified), account.id";
   sql.retrieve(query + ' limit ' + Number(limit));
   sql.traverse(function() {
     ids.push(this.id);
