@@ -210,11 +210,11 @@ msgstr "Bitte zuerst in den Einstellungen eine Benachrichtigungsfrist festlegen.
 
 #: Admin/phase-out.js
 msgid "Accounts which have not been used for {0}: {1}"
-msgstr "Konten, die seit {0} nicht verwendet wurden: {1}"
+msgstr "Konten, die {0} lang nicht verwendet wurden: {1}"
 
 #: Admin/phase-out.js
 msgid "Abandoned accounts (without content) which have not been used for {0}: {1}"
-msgstr "Verwaiste Konten (ohne Inhalte), die seit {0} nicht verwendet wurden: {1}"
+msgstr "Verwaiste Konten (ohne Inhalte), die {0} lang nicht verwendet wurden: {1}"
 
 #: Admin/phase-out.js
 msgid "Only the first {0} are displayed."
@@ -229,8 +229,8 @@ msgid "[{0}] Warning: Account will be deleted"
 msgstr "[{0}] Warnung: Konto wird gelöscht"
 
 #: Admin/phase-out.js
-msgid "Your account at {0} has not been used for a long time. It will be deleted in {1}, including all of its content."
-msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird in {1} gelöscht, einschließlich aller Inhalte."
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte."
 
 #: Admin/phase-out.js
 msgid "If you want to keep your account, just log in before then:"
