@@ -978,9 +978,7 @@ function list_macro(param, id, limit) {
   } else if (id === 'updates') {
     collection = root.updates.list(0, max).map(function (site) {
       // The newest entry can be a comment of a closed story
-      return listMatching(site.stories.union, 1, function(item) {
-        return item.constructor !== Comment || item.isListed();
-      })[0];
+      return site.stories.getFeedItems(1)[0];
     });
     skin = 'Story#preview';
   } else {
@@ -1011,7 +1009,7 @@ function list_macro(param, id, limit) {
       case 'comments':
       if (site.commentMode !== Site.DISABLED) {
         collection = listMatching(site.stories.comments, max, function(item) {
-          return item.getPermission('main');
+          return item.isListed() && item.getPermission('main');
         });
         skin = 'Story#preview';
       }
@@ -1034,9 +1032,8 @@ function list_macro(param, id, limit) {
       return;
 
       case 'postings':
-      collection = listMatching(site.stories.union, max, function(item) {
-        return item.getPermission('main') &&
-            (item.constructor !== Comment || item.isListed());
+      collection = site.stories.getFeedItems(max).filter(function(item) {
+        return item.getPermission('main');
       });
       skin = 'Story#preview';
       break;

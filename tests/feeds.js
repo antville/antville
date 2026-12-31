@@ -8,7 +8,8 @@ var tests = [
   'testClosedComments',
   'testDisabledComments',
   'testAmountOfItems',
-  'testNewestItem'
+  'testNewestItem',
+  'testManySkippedComments'
 ];
 
 var site, users;
@@ -124,6 +125,32 @@ var testNewestItem = function() {
   assertEqual(site.stories.getFeedItems(1)[0].text, 'Story one');
 };
 
+// The union collection contains 100 items at most, and here all of them are skipped
+var testManySkippedComments = function() {
+  var old = create('old');
+  old.modified = new Date(Date.now() - 2 * Date.ONEDAY);
+  old.comments.get(0).modified = new Date(Date.now() - 3 * Date.ONEDAY);
+  var pending = create('pending');
+  pending.status = Story.PENDING;
+  var story = create('long');
+  story.modified = new Date(Date.now() - Date.ONEDAY);
+  as(users.reader);
+  for (var i = 0; i < 100; i += 1) {
+    Comment.add({text: 'Skipped comment'}, story);
+  }
+  story.commentMode = Story.CLOSED;
+  res.commit();
+  site.stories.union.invalidate();
+  assertEqual(site.stories.union.size(), 100);
+  var feed = getFeed('rss');
+  assertEqual(feed.indexOf('Skipped comment'), -1);
+  assertEqual(feed.indexOf('Story pending'), -1);
+  assertTrue(feed.indexOf('Story long') > -1);
+  assertTrue(feed.indexOf('Story long') < feed.indexOf('Story old'));
+  assertEqual(feed.split('Story long</').length, feed.split('Story old</').length);
+  assertEqual(site.stories.getFeedItems(1)[0].text, 'Story long');
+};
+
 var testClosedComments = function() {
   create('one');
   create('two').commentMode = Story.CLOSED;
@@ -134,7 +161,12 @@ var testClosedComments = function() {
   });
   assertTrue(contains('rss', 'Story two'));
   var list = site.renderSkinAsString(createSkin('<% list postings %>'));
-  assertTrue(list.indexOf(site.stories.comments.get(0).story.href()) > -1);
+  assertTrue(list.indexOf('Story two') > -1);
+  assertTrue(list.indexOf('Comment one') > -1);
+  assertEqual(list.indexOf('Comment two'), -1);
+  list = site.renderSkinAsString(createSkin('<% list comments %>'));
+  assertTrue(list.indexOf('Comment one') > -1);
+  assertEqual(list.indexOf('Comment two'), -1);
 };
 
 var testDisabledComments = function() {

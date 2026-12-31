@@ -173,7 +173,18 @@ Stories.prototype.getTags = function(group) {
  * @returns {Story[]}
  */
 Stories.prototype.getFeedItems = function(max) {
-  return listMatching(this.union, max, function(item) {
+  var items = listMatching(this.union, max, function(item) {
     return item.constructor !== Comment || item.isListed();
   });
+  if (items.length < max) {
+    // The size of the union collection is limited, so it could mostly consist of skipped comments.
+    // Stories which are not part of it are older than all of its items.
+    var ids = items.map(function(item) {
+      return item._id;
+    });
+    items = items.concat(listMatching(this.recent, max - items.length, function(item) {
+      return item.status !== Story.PENDING && ids.indexOf(item._id) < 0;
+    }));
+  }
+  return items;
 };
