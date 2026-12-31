@@ -138,6 +138,16 @@ Comment.prototype.removeThread = function() {
 };
 
 /**
+ * Lists and feeds only contain comments which are displayed below their story, too.
+ * @returns {Boolean}
+ */
+Comment.prototype.isListed = function() {
+  return Boolean(this.story) && !this.story.isClosed() &&
+      this.story.commentMode !== Story.CLOSED &&
+      this.site.commentMode !== Site.DISABLED;
+};
+
+/**
  *
  * @param {Object} action
  * @returns {Boolean}
