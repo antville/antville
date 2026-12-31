@@ -258,11 +258,10 @@ Admin.prototype['phase-out_action'] = function() {
     // Without any mode this is a preview of the most careful one
     var mode = (req.data.mode || root.accountPhaseOutMode) === Admin.ALL ? Admin.ALL : Admin.ABANDONED;
     var accounts = Admin.getInactiveAccounts(mode, days, limit);
-    var period = ngettext('{0} day', '{0} days', days);
     var total = accounts.total.format('#,##0');
     res.data.summary = mode === Admin.ALL ?
-        gettext('Accounts which have not been used for {0}: {1}', period, total) :
-        gettext('Abandoned accounts which have not been used for {0}: {1}', period, total);
+        ngettext('Accounts which have not been used for {0} day: {1}', 'Accounts which have not been used for {0} days: {1}', days, total) :
+        ngettext('Abandoned accounts which have not been used for {0} day: {1}', 'Abandoned accounts which have not been used for {0} days: {1}', days, total);
     res.data.isSilent = root.accountPhaseOutWarning === Admin.NONE ? true : null;
     res.data.limit = accounts.total > limit ? limit : null;
     // Without any scheduled deletion the column would be empty

@@ -579,6 +579,17 @@ var testPreview = function() {
   assertTrue(list.indexOf('phase-test-active') > -1);
   // Other inactive accounts of the test installation count, too
   assertTrue(/<strong>[^<]*363[^<]*: \d+<\/strong>/.test(list));
+  // In German, the singular needs another case
+  var locale = root.cache.locale;
+  root.cache.locale = java.util.Locale.GERMAN;
+  try {
+    var singular = preview({days: '1', mode: Admin.ALL});
+    var plural = preview({days: '2', mode: Admin.ABANDONED});
+  } finally {
+    root.cache.locale = locale;
+  }
+  assertTrue(singular.indexOf('Konten, die einen Tag lang nicht verwendet wurden: ') > -1);
+  assertTrue(plural.indexOf('Verwaiste Konten, die 2 Tage lang nicht verwendet wurden: ') > -1);
   assertEqual(preview({days: '364000000000'}).indexOf('phase-test-'), -1);
   assertEqual(preview({days: "1' or 1=1"}).indexOf('phase-test-trusted'), -1);
   assertEqual(preview({days: '-1'}).indexOf('<table'), -1);
