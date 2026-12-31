@@ -277,7 +277,8 @@ Admin.prototype.phaseout_action = function() {
     var total = accounts.total.format('#,##0');
     res.data.summary = mode === Admin.ALL ?
         gettext('Accounts which have not been used for {0}: {1}', period, total) :
-        gettext('Abandoned accounts (without content) which have not been used for {0}: {1}', period, total);
+        gettext('Abandoned accounts which have not been used for {0}: {1}', period, total);
+    res.data.isAll = mode === Admin.ALL ? true : null;
     res.data.isSilent = root.accountPhaseOutWarning === Admin.NONE ? true : null;
     res.data.limit = accounts.total > limit ? limit : null;
     res.data.list = renderList(accounts, '$User#inactive');

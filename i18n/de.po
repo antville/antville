@@ -165,12 +165,12 @@ msgid "Show inactive accounts"
 msgstr "Inaktive Konten anzeigen"
 
 #: Admin/phase-out.js
-msgid "All accounts are deleted without a warning."
-msgstr "Alle Konten werden ohne Warnung gelöscht."
+msgid "All accounts are deleted without a notification."
+msgstr "Alle Konten werden ohne Benachrichtigung gelöscht."
 
 #: Admin/phase-out.js
-msgid "Warning"
-msgstr "Warnung"
+msgid "Notification"
+msgstr "Benachrichtigung"
 
 #: Admin/phase-out.js
 msgid "E-Mail"
@@ -185,8 +185,8 @@ msgid "Deletion Date"
 msgstr "Löschdatum"
 
 #: Admin/phase-out.js
-msgid "Accounts without an e-mail address are deleted without a warning."
-msgstr "Konten ohne E-Mail-Adresse werden ohne Warnung gelöscht."
+msgid "Accounts without an e-mail address are deleted without a notification."
+msgstr "Konten ohne E-Mail-Adresse werden ohne Benachrichtigung gelöscht."
 
 #: Admin/phase-out.js
 msgid "Please define a notification period in the settings first."
@@ -197,16 +197,24 @@ msgid "Accounts which have not been used for {0}: {1}"
 msgstr "Konten, die {0} lang nicht verwendet wurden: {1}"
 
 #: Admin/phase-out.js
-msgid "Abandoned accounts (without content) which have not been used for {0}: {1}"
-msgstr "Verwaiste Konten (ohne Inhalte), die {0} lang nicht verwendet wurden: {1}"
+msgid "Abandoned accounts which have not been used for {0}: {1}"
+msgstr "Verwaiste Konten, die {0} lang nicht verwendet wurden: {1}"
 
 #: Admin/phase-out.js
 msgid "Only the first {0} are displayed."
 msgstr "Nur die ersten {0} werden angezeigt."
 
 #: Admin/phase-out.js
-msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
-msgstr "Privilegierte, vertrauenswürdige und gesperrte Konten sind nicht betroffen, ebenso wenig alleinige Eigentümerinnen von Websites mit Inhalten anderer."
+msgid "Privileged, trusted and blocked accounts are excluded."
+msgstr "Ausgenommen sind privilegierte, vertrauenswürdige und gesperrte Konten."
+
+#: Admin/$Admin.skin
+msgid "Abandoned accounts have neither content nor a site of their own."
+msgstr "Verwaiste Konten haben weder eigene Inhalte noch eine eigene Website."
+
+#: Admin/$Admin.skin
+msgid "The same applies to owners of trusted sites and to the only owners of sites with content by others."
+msgstr "Das gilt auch für Eigentümerinnen vertrauenswürdiger Websites und für alleinige Eigentümerinnen von Websites mit Inhalten anderer."
 
 #: Admin/phase-out.js
 msgid "[{0}] Warning: Account will be deleted"

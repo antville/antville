@@ -153,11 +153,11 @@ msgid "Show inactive accounts"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "All accounts are deleted without a warning."
+msgid "All accounts are deleted without a notification."
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Warning"
+msgid "Notification"
 msgstr ""
 
 #: Admin/phase-out.js
@@ -173,7 +173,7 @@ msgid "Deletion Date"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Accounts without an e-mail address are deleted without a warning."
+msgid "Accounts without an e-mail address are deleted without a notification."
 msgstr ""
 
 #: Admin/phase-out.js
@@ -185,7 +185,7 @@ msgid "Accounts which have not been used for {0}: {1}"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Abandoned accounts (without content) which have not been used for {0}: {1}"
+msgid "Abandoned accounts which have not been used for {0}: {1}"
 msgstr ""
 
 #: Admin/phase-out.js
@@ -193,7 +193,15 @@ msgid "Only the first {0} are displayed."
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
+msgid "Privileged, trusted and blocked accounts are excluded."
+msgstr ""
+
+#: Admin/$Admin.skin
+msgid "Abandoned accounts have neither content nor a site of their own."
+msgstr ""
+
+#: Admin/$Admin.skin
+msgid "The same applies to owners of trusted sites and to the only owners of sites with content by others."
 msgstr ""
 
 #: Admin/phase-out.js
