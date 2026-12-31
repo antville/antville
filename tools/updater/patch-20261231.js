@@ -20,5 +20,5 @@
 var sql = new Sql;
 
 // Remember when an account was used the last time; until now, logging in updated the modification date
-sql.execute('alter table account add column accessed datetime');
+sql.execute('alter table account add column accessed ' + (Sql.dbType === 'mysql' ? 'datetime' : 'timestamp'));
 sql.execute('update account set accessed = modified');
