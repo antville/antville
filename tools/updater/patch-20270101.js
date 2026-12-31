@@ -20,5 +20,8 @@
 var sql = new Sql;
 
 // Deleting an account looks for everything it has modified in the largest tables
-sql.execute('create index modifier_id on content (modifier_id)');
-sql.execute('create index modifier_id on image (modifier_id)');
+['content', 'image'].forEach(function(table) {
+  // Names of indexes are only unique within a table in MySQL, but not in the other databases
+  var name = Sql.dbType === 'mysql' ? 'modifier_id' : table + '_modifier_idx';
+  sql.execute('create index ' + name + ' on ' + table + ' (modifier_id)');
+});
