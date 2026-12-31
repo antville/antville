@@ -936,11 +936,19 @@ User.prototype.recordAccess = function() {
 };
 
 /**
+ * @returns {Boolean}
+ */
+User.prototype.hasEmail = function() {
+  return Boolean(this.email && this.email.trim());
+};
+
+/**
  * Forgets the warning of an inactive account. If it is inactive again later, there is a new warning.
  */
 User.prototype.cancelPhaseOut = function() {
   this.notified = null;
   this.deletionDate = null;
+  this.deleteMetadata('wasMailed');
   return;
 };
 

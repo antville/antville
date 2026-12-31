@@ -135,6 +135,7 @@
    <fieldset class='uk-margin-top' x-data='{
       mode: "<% root.accountPhaseOutMode default=disabled %>",
       period: "<% root.accountNotificationPeriod %>",
+      warning: "<% root.accountPhaseOutWarning default=e-mail %>",
 
       isReady: function() {
          return this.mode !== "disabled" && Number(this.period) > 0;
@@ -170,10 +171,19 @@
          </div>
       </div>
       <div class='uk-form-row'>
+         <label class='uk-form-label' for='accountPhaseOutWarning'>
+            <% gettext Warning %>
+         </label>
+         <div class='uk-form-controls'>
+            <% root.select accountPhaseOutWarning x-model='warning' :disabled="mode === 'disabled'" %>
+         </div>
+      </div>
+      <div class='uk-form-row'>
          <% // A new tab keeps settings which are not saved yet %>
          <a href='<% admin.href phaseout %>' :href='getUrl()' target='_blank' hidden :hidden='!isReady()'><% gettext 'Show inactive accounts' %></a>
          <div class='uk-form-help-block uk-margin-bottom'>
-            <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
+            <span :hidden='warning === "none"'><% gettext 'Accounts without an e-mail address are deleted without a warning.' %></span>
+            <span hidden :hidden='warning !== "none"'><% gettext 'All accounts are deleted without a warning.' %></span>
          </div>
       </div>
    </fieldset>
@@ -479,7 +489,7 @@
 </p>
 <p>
    <% gettext 'Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others.' %>
-   <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
+   <% if <% response.isSilent %> is true then <% gettext 'All accounts are deleted without a warning.' %> else <% gettext 'Accounts without an e-mail address are deleted without a warning.' %> %>
 </p>
 <table class='uk-table uk-table-striped uk-table-hover uk-table-condensed'>
    <thead>

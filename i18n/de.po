@@ -165,6 +165,18 @@ msgid "Show inactive accounts"
 msgstr "Inaktive Konten anzeigen"
 
 #: Admin/phase-out.js
+msgid "All accounts are deleted without a warning."
+msgstr "Alle Konten werden ohne Warnung gelöscht."
+
+#: Admin/phase-out.js
+msgid "Warning"
+msgstr "Warnung"
+
+#: Admin/phase-out.js
+msgid "E-Mail"
+msgstr "E-Mail"
+
+#: Admin/phase-out.js
 msgid "Last Used"
 msgstr "Zuletzt verwendet"
 

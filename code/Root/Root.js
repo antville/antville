@@ -51,6 +51,7 @@ this.handleMetadata('notificationScope');
 this.handleMetadata('accountGracePeriod');
 this.handleMetadata('accountNotificationPeriod');
 this.handleMetadata('accountPhaseOutMode');
+this.handleMetadata('accountPhaseOutWarning');
 this.handleMetadata('phaseOutGracePeriod');
 this.handleMetadata('phaseOutNotificationPeriod');
 this.handleMetadata('phaseOutMode');
@@ -76,6 +77,7 @@ this.handleMetadata('termsStory');
  * @property {String} accountGracePeriod
  * @property {String} accountNotificationPeriod
  * @property {String} accountPhaseOutMode
+ * @property {String} accountPhaseOutWarning
  * @property {String} phaseOutGracePeriod
  * @property {String} phaseOutMode
  * @property {String} phaseOutNotificationPeriod
@@ -430,6 +432,8 @@ Root.prototype.getFormOptions = function(name) {
     return Admin.getNotificationScopes();
     case 'accountPhaseOutMode':
     return Admin.getAccountPhaseOutModes();
+    case 'accountPhaseOutWarning':
+    return Admin.getAccountPhaseOutWarnings();
     case 'phaseOutMode':
     return Admin.getPhaseOutModes();
   }

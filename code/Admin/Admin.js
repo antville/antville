@@ -664,6 +664,7 @@ Admin.prototype.update = function(data) {
     accountGracePeriod: data.accountGracePeriod,
     accountNotificationPeriod: data.accountNotificationPeriod,
     accountPhaseOutMode: data.accountPhaseOutMode,
+    accountPhaseOutWarning: data.accountPhaseOutWarning,
     creationScope: data.creationScope,
     creationDelay: data.creationDelay,
     loginScope: data.loginScope,
