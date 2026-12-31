@@ -201,8 +201,8 @@ msgid "Abandoned accounts which have not been used for {0}: {1}"
 msgstr "Verwaiste Konten, die {0} lang nicht verwendet wurden: {1}"
 
 #: Admin/phase-out.js
-msgid "Only the first {0} are displayed."
-msgstr "Nur die ersten {0} werden angezeigt."
+msgid "Only the first {0} results are displayed."
+msgstr "Es werden nur die ersten {0} Ergebnisse angezeigt."
 
 #: Admin/phase-out.js
 msgid "Privileged, trusted and blocked accounts are excluded."
@@ -213,16 +213,20 @@ msgid "Abandoned accounts have neither content nor a site of their own."
 msgstr "Verwaiste Konten haben weder eigene Inhalte noch eine eigene Website."
 
 #: Admin/$Admin.skin
-msgid "The same applies to owners of trusted sites and to the only owners of sites with content by others."
-msgstr "Das gilt auch für Eigentümerinnen vertrauenswürdiger Websites und für alleinige Eigentümerinnen von Websites mit Inhalten anderer."
+msgid "The same applies to owners of trusted sites."
+msgstr "Das gilt auch für Eigentümerinnen vertrauenswürdiger Websites."
+
+#: Admin/$Admin.skin
+msgid "Sites without any other owner are deleted together with the account."
+msgstr "Websites ohne andere Eigentümerin werden zusammen mit dem Konto gelöscht."
 
 #: Admin/phase-out.js
 msgid "[{0}] Warning: Account will be deleted"
 msgstr "[{0}] Warnung: Konto wird gelöscht"
 
 #: Admin/phase-out.js
-msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
-msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte."
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content and all sites without any other owner."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte. Das betrifft auch alle Websites ohne andere Eigentümerin."
 
 #: Admin/phase-out.js
 msgid "If you want to keep your account, just log in before then:"

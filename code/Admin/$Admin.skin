@@ -489,10 +489,11 @@
 <p>
    <% if <% response.isAll %> is true then '' else <% gettext 'Abandoned accounts have neither content nor a site of their own.' %> %>
    <% gettext 'Privileged, trusted and blocked accounts are excluded.' %>
-   <% if <% response.isAll %> is true then <% gettext 'The same applies to owners of trusted sites and to the only owners of sites with content by others.' %> else '' %>
+   <% if <% response.isAll %> is true then <% gettext 'The same applies to owners of trusted sites.' %> else '' %>
+   <% if <% response.isAll %> is true then <% gettext 'Sites without any other owner are deleted together with the account.' %> else '' %>
    <% if <% response.isSilent %> is true then <% gettext 'All accounts are deleted without a notification.' %> else <% gettext 'Accounts without an e-mail address are deleted without a notification.' %> %>
 </p>
-<% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} are displayed.' <% response.limit %> prefix=<p> suffix=</p> %> %>
+<% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} results are displayed.' <% response.limit %> prefix=<p> suffix=</p> %> %>
 <table class='uk-table uk-table-striped uk-table-hover uk-table-condensed'>
    <thead>
       <tr>

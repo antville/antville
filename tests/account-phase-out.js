@@ -318,10 +318,11 @@ var testSitesOfOwners = function() {
   createStory(site, users.author);
   assertEqual(run(), 'author');
   users.author.cancelPhaseOut();
-  // The site contains content by somebody else now
+  // Content by others does not protect the owner
   createStory(site, users.active);
-  assertEqual(run(), '');
-  // Another owner can take over
+  assertEqual(run(), 'author');
+  users.author.cancelPhaseOut();
+  // Another owner makes no difference, either
   Membership.add(users.active, Membership.OWNER, site);
   assertEqual(run(), 'author');
   users.author.cancelPhaseOut();
@@ -331,21 +332,27 @@ var testSitesOfOwners = function() {
 
 var testInactiveOwners = function() {
   var site = createSite('inactive', users.author);
+  var id = site._id;
   Membership.add(users.second, Membership.OWNER, site);
-  root.accountPhaseOutMode = Admin.ALL;
-  setWarned(users.empty, 0);
-  createStory(site, users.author);
-  createStory(site, users.second);
-  // Both have contributed to the site of the other one
-  assertEqual(run(), '');
   createStory(site, users.active);
+  root.accountPhaseOutMode = Admin.ALL;
+  users.noemail.accessed = users.empty.accessed = new Date;
+  setWarned(users.author, 31);
+  res.commit();
+  // The other owner is inactive, too, but still there
+  assertEqual(run(), 'second');
+  assertEqual(users.author.status, User.DELETED);
+  User.remove.call(users.author);
+  res.commit();
+  assertNotNull(Site.getById(id));
+  // Nobody is left now, so the site is deleted including the content of others
+  setWarned(users.second, 31);
+  res.commit();
   assertEqual(run(), '');
-  // Somebody who was already deleted cannot take over, either
-  users.second.status = User.DELETED;
-  users.second.accessed = new Date;
-  assertEqual(run(), '');
-  users.second.status = User.REGULAR;
-  assertEqual(run(), 'author');
+  assertEqual(users.second.status, User.DELETED);
+  User.remove.call(users.second);
+  res.commit();
+  assertNull(Site.getById(id));
 };
 
 var testLimit = function() {
@@ -584,7 +591,7 @@ var testPreview = function() {
     return preview({mode: mode}).indexOf(gettext(text)) > -1;
   };
   var abandoned = 'Abandoned accounts have neither content nor a site of their own.';
-  var owners = 'The same applies to owners of trusted sites and to the only owners of sites with content by others.';
+  var owners = 'The same applies to owners of trusted sites.';
   assertTrue(isExplained(Admin.ABANDONED, abandoned));
   assertFalse(isExplained(Admin.ABANDONED, owners));
   assertFalse(isExplained(Admin.ALL, abandoned));
