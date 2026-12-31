@@ -37,6 +37,11 @@ this.handleMetadata('width');
 
 /** @constant */
 Image.THUMBNAILWIDTH = 100;
+/**
+ * The text of a placeholder is reduced to a single line if there is less space.
+ * @constant
+ */
+Image.MINPLACEHOLDERHEIGHT = 50;
 
 /** @constant */
 Image.KEYS = ['name', 'created', 'modified', 'origin', 'description',
@@ -89,7 +94,14 @@ Image.remove = function(options, role) {
   if (!this.isDeleted()) {
     this.removeFiles();
     if (this.parent_type !== 'Layout') {
+      // The placeholder is as large as the image, so the layout of a page stays the same
+      var size = {width: this.width, height: this.height};
+      if (this.thumbnailName) {
+        size.thumbnailWidth = this.thumbnailWidth;
+        size.thumbnailHeight = this.thumbnailHeight;
+      }
       this.leavePlaceholder(role);
+      this.setMetadata(size);
       return this.parent.images.href();
     }
   }
@@ -438,18 +450,116 @@ Image.prototype.getPlaceholderText = function() {
 };
 
 /**
- * Creates a small image containing the text of the placeholder, so it can be used wherever the
- * original image was embedded.
- * @returns {String} The image as data URL
+ * The URL of an empty image, because only a valid image can replace another one if it was embedded by its URL.
+ * The ID allows to add more information later.
+ * @returns {String}
+ * @see Image.renderPlaceholders
  */
 Image.prototype.getPlaceholderUrl = function() {
-  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="100" viewBox="0 0 400 100">' +
-      '<rect width="100%" height="100%" fill="#eee"/>' +
-      '<text x="50%" y="50%" dy=".35em" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#666">' +
-      encodeXml(this.getPlaceholderText()) + '</text></svg>';
-  var bytes = new java.lang.String(svg).getBytes('utf-8');
-  // Base64 is not affected if the URL is encoded again
-  return 'data:image/svg+xml;base64,' + java.util.Base64.getEncoder().encodeToString(bytes);
+  return Images.Default['pixel.gif'].getUrl() + '#image-' + this._id;
+};
+
+/**
+ * Renders a box telling who has deleted the image. It has the same size as the image.
+ * @param {Object} param
+ * @param {String} [param.class]
+ * @param {String} [param.width]
+ * @param {String} [param.height]
+ * @param {Number} [width] The original width
+ * @param {Number} [height] The original height
+ * @returns {String}
+ */
+Image.prototype.renderPlaceholder = function(param, width, height) {
+  var getSize = function(value) {
+    return /^\s*\d+(px)?\s*$/.test(value) ? parseInt(value, 10) : 0;
+  };
+  var text = encode(this.getPlaceholderText());
+  var cls = ['av-image-placeholder'];
+  var style = [];
+  var ratio = width > 0 && height > 0 ? width / height : 0;
+  var boxWidth = getSize(param.width);
+  var boxHeight = getSize(param.height);
+  var isFixed = boxHeight > 0;
+
+  if (!boxWidth) {
+    boxWidth = isFixed ? Math.round(boxHeight * ratio) : getSize(width);
+  }
+  if (!isFixed && ratio) {
+    boxHeight = Math.round(boxWidth / ratio);
+  }
+
+  // Images shrink if there is not enough space, and keep their ratio unless the height is defined
+  boxWidth && style.push('width: ' + boxWidth + 'px;');
+  if (isFixed) {
+    style.push('height: ' + boxHeight + 'px;');
+  } else if (boxWidth && boxHeight) {
+    style.push('aspect-ratio: ' + boxWidth + ' / ' + boxHeight + ';');
+  }
+  if (boxHeight > 0 && boxHeight < Image.MINPLACEHOLDERHEIGHT) {
+    // There is only enough space for a single line
+    cls.push('av-image-placeholder-small');
+    style.push('line-height: ' + Math.max(boxHeight - 2, 1) + 'px;');
+  }
+  param['class'] && cls.push(param['class']);
+
+  res.push();
+  html.openTag('span', {'class': cls.join(String.SPACE), style: style.join(String.SPACE), title: text});
+  res.write(text);
+  html.closeTag('span');
+  return res.pop();
+};
+
+/**
+ * Finds the URLs of deleted images in HTML code written by users and tells who has deleted them:
+ * images are replaced, links are removed, and everything with such a background image gets a title.
+ * @param {String} str
+ * @returns {String}
+ * @see Image#getPlaceholderUrl
+ */
+Image.renderPlaceholders = function(str) {
+  var marker = /\/pixel\.gif#image-(\d+)/;
+  if (!marker.test(str)) {
+    return str;
+  }
+
+  var doc = Packages.org.jsoup.Jsoup.parseBodyFragment(str);
+  doc.outputSettings().prettyPrint(false);
+
+  var process = function(name, callback) {
+    var elements = doc.body().select('[' + name + '*=/pixel.gif#image-]');
+    for (var i = 0; i < elements.size(); i += 1) {
+      var element = elements.get(i);
+      var match = marker.exec(String(element.attr(name)));
+      var image = match && Image.getById(match[1]);
+      image && image.isDeleted() && callback(element, image);
+    }
+  };
+
+  process('style', function(element, image) {
+    element.attr('title', image.getPlaceholderText());
+  });
+
+  process('href', function(element, image) {
+    if (String(element.tagName()) === 'a') {
+      ['href', 'target', 'rel', 'onclick'].forEach(function(name) {
+        element.removeAttr(name);
+      });
+      element.tagName('span').attr('title', image.getPlaceholderText());
+    }
+  });
+
+  process('src', function(element, image) {
+    if (String(element.tagName()) === 'img') {
+      element.before(image.renderPlaceholder({
+        'class': encode(String(element.attr('class'))),
+        width: String(element.attr('width')),
+        height: String(element.attr('height'))
+      }, image.width, image.height));
+      element.remove();
+    }
+  });
+
+  return String(doc.body().html());
 };
 
 /**
@@ -513,6 +623,10 @@ Image.prototype.macro_macro = function(param) {
  * @param {Object} param
  */
 Image.prototype.thumbnail_macro = function(param) {
+  if (this instanceof HopObject && this.isDeleted()) {
+    res.write(this.renderPlaceholder(param, this.thumbnailWidth || this.width, this.thumbnailHeight || this.height));
+    return;
+  }
   if (!this.thumbnailName) {
     return this.render_macro(param);
   }
@@ -539,11 +653,12 @@ Image.prototype.thumbnail_macro = function(param) {
  * @param {Object} param
  */
 Image.prototype.render_macro = function(param) {
-  param.src = encodeURI(this.getUrl());
   // Default images are using this method, too, but they are no HopObjects
   if (this instanceof HopObject && this.isDeleted()) {
-    param.alt = param.title = this.getPlaceholderText();
+    res.write(this.renderPlaceholder(param, this.width, this.height));
+    return;
   }
+  param.src = encodeURI(this.getUrl());
   if (!param.title) { param.title = encode(this.description || ''); }
   param.alt = encode(param.alt || param.title);
   param.loading = "lazy";
