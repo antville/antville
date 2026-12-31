@@ -37,6 +37,13 @@ Admin.getAccountPhaseOutModes = defineConstants(Admin, markgettext('Disabled'), 
 Admin.MAXPHASEOUTMAILS = parseInt(getProperty('phaseOutMailLimit', 50), 10);
 
 /**
+ * The time after which no further accounts are warned in the same night, even if the limit is not reached.
+ * @constant
+ * @see Admin.MAXBATCHTIME
+ */
+Admin.MAXPHASEOUTTIME = 20 * Date.ONEMINUTE;
+
+/**
  * Defines which accounts are affected. All of the conditions are part of the query, so accounts which are
  * not affected do not need to be loaded.
  *
@@ -200,6 +207,7 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
   // Give up after some failures in a row, because the mail server is probably not available
   var MAXFAILURES = 5;
   var failures = 0;
+  var start = Date.now();
 
   // The skin only depends on root, but there is no request defining this
   res.handlers.site = root;
@@ -226,7 +234,7 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
     }
     // Do not send the same warning again if this is interrupted
     res.commit();
-    return failures >= MAXFAILURES;
+    return failures >= MAXFAILURES || Date.now() - start > Admin.MAXPHASEOUTTIME;
   });
   return;
 };
@@ -251,10 +259,6 @@ Admin.prototype.phaseout_action = function() {
         gettext('Abandoned accounts (without content) which have not been used for {0}: {1}', period, total);
     res.data.limit = accounts.total > limit ? limit : null;
     res.data.list = renderList(accounts, '$User#inactive');
-  }
-  if (req.data.fragment) {
-    this.renderSkin(days > 0 ? '$Admin#inactiveAccounts' : '$Admin#phaseOutMissing');
-    return;
   }
   res.data.body = this.renderSkinAsString(days > 0 ? '$Admin#phaseOut' : '$Admin#phaseOutMissing');
   root.renderSkin('Site#page');

@@ -132,13 +132,9 @@
          </div>
       </div>
    </fieldset>
-   <fieldset class='uk-margin-top' @input.debounce.500ms='load()' x-data='{
+   <fieldset class='uk-margin-top' x-data='{
       mode: "<% root.accountPhaseOutMode default=disabled %>",
       period: "<% root.accountNotificationPeriod %>",
-      isOpen: false,
-      isLoading: false,
-      list: "",
-      request: 0,
 
       isReady: function() {
          return this.mode !== "disabled" && Number(this.period) > 0;
@@ -146,29 +142,6 @@
 
       getUrl: function() {
          return "<% admin.href phaseout %>?mode=" + encodeURIComponent(this.mode) + "&days=" + encodeURIComponent(this.period);
-      },
-
-      toggle: function() {
-         this.isOpen = !this.isOpen;
-         this.list = "";
-         this.load();
-      },
-
-      load: function() {
-         // Only the most recent request counts, because the settings could have changed in the meantime
-         const request = this.request += 1;
-         this.isLoading = this.isOpen && this.isReady();
-         if (!this.isLoading) return;
-         const finish = html => {
-            if (request !== this.request) return;
-            this.isLoading = false;
-            this.list = html;
-         };
-         fetch(this.getUrl() + "&fragment=true").then(response => {
-            // The login page is not a list
-            if (!response.ok || response.redirected) throw Error(response.status);
-            return response.text();
-         }).then(finish).catch(() => finish(this.$refs.error.innerHTML));
       }
    }'>
       <legend><% gettext 'Account Phase-Out' %></legend>
@@ -196,21 +169,12 @@
             <% root.input accountGracePeriod class=uk-width-1-6 type=number min=1 :disabled="mode === 'disabled'" %> <% gettext days %>
          </div>
       </div>
-      <div class='uk-form-row' hidden :hidden='!isReady()'>
-         <a href='<% admin.href phaseout %>' :href='getUrl()' :aria-expanded='isOpen' @click.prevent='toggle()'>
-            <span :hidden='isOpen'><% gettext 'Show inactive accounts' %></span>
-            <span hidden :hidden='!isOpen'><% gettext 'Hide inactive accounts' %></span>
-         </a>
-         <i class='uk-icon-spinner uk-icon-spin' hidden :hidden='!isLoading'></i>
-         <div class='uk-margin-top' style='max-height: 400px; overflow: auto;' aria-live='polite' hidden :hidden='!isOpen || !list' x-html='list'></div>
-         <div x-ref='error' hidden>
-            <% gettext 'The list could not be loaded.' %>
-         </div>
-      </div>
-      <div class='uk-form-row uk-margin-top'>
-         <p class='uk-form-help-block'>
+      <div class='uk-form-row'>
+         <% // A new tab keeps settings which are not saved yet %>
+         <a href='<% admin.href phaseout %>' :href='getUrl()' target='_blank' hidden :hidden='!isReady()'><% gettext 'Show inactive accounts' %></a>
+         <div class='uk-form-help-block uk-margin-bottom'>
             <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
-         </p>
+         </div>
       </div>
    </fieldset>
    <div class='uk-margin-top'>
@@ -509,9 +473,6 @@
 
 <% #phaseOut %>
 <h1><% response.title %></h1>
-<% admin.skin $Admin#inactiveAccounts %>
-
-<% #inactiveAccounts %>
 <p>
    <strong><% response.summary %></strong>
    <% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} are displayed.' <% response.limit %> suffix=<br> %> %>
