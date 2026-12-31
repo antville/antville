@@ -171,9 +171,15 @@ Admin.dequeue = function() {
           job.target.job = null;
         }
       } finally {
-        // Store the result first: if this is interrupted, the job needs to be processed again
-        res.commit();
-        job.remove(true);
+        try {
+          // Store the result first: if this is interrupted, the job needs to be processed again
+          res.commit();
+          job.remove(true);
+        } catch (ex) {
+          // Discard the changes, so they do not block the jobs behind this one
+          app.log('Failed to store the result of job file ' + jobs[i].name + ' due to ' + ex);
+          res.rollback();
+        }
       }
     }
   }

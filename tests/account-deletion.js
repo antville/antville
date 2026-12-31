@@ -12,7 +12,8 @@ var tests = [
   'testRoleOfManagement',
   'testFailedJobIsRepeated',
   'testOrphanedComments',
-  'testCancelledDeletion'
+  'testCancelledDeletion',
+  'testJobWhichCannotBeStored'
 ];
 
 var site, ownSite, users;
@@ -324,4 +325,45 @@ var testCancelledDeletion = function() {
   user.update({email: 'author@example.invalid', status: User.REGULAR});
   assertEqual(user.status, User.REGULAR);
   assertNull(user.deletedBy);
+};
+
+// A result rejected by the database must not block the jobs behind it
+var testJobWhichCannotBeStored = function() {
+  as(users.owner);
+  var getNames = function() {
+    return Admin.getJobs().map(function(file) {
+      return String(file.getName());
+    });
+  };
+  var first = String(Admin.queue(users.author, 'export', users.owner));
+  var second = String(Admin.queue(users.reader, 'export', users.owner));
+  new java.io.File(Admin.queue.dir, first).setLastModified(Date.now() - Date.ONEHOUR);
+  res.commit();
+  var run = Exporter.run;
+  var isRejected = true;
+  var processed = [];
+  Exporter.run = function(target) {
+    processed.push(target._id);
+    target.setMetadata('test', 'processed');
+    if (isRejected && target._id === users.author._id) {
+      target.email = new Array(1000).join('x');
+    }
+  };
+  try {
+    Admin.dequeue();
+    assertEqual(processed.join(), [users.author._id, users.reader._id].join());
+    assertTrue(getNames().indexOf(first) > -1);
+    assertEqual(getNames().indexOf(second), -1);
+    assertEqual(users.reader.getMetadata('test'), 'processed');
+    assertTrue(users.author.email.length < 100);
+    // The job is processed again
+    isRejected = false;
+    Admin.dequeue();
+    assertEqual(getNames().indexOf(first), -1);
+    assertEqual(users.author.getMetadata('test'), 'processed');
+  } finally {
+    Exporter.run = run;
+    new java.io.File(Admin.queue.dir, first)['delete']();
+    new java.io.File(Admin.queue.dir, second)['delete']();
+  }
 };
