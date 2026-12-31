@@ -155,8 +155,35 @@ var addOwnSite = function() {
 };
 
 var testOwnSiteIsRemoved = function() {
+  var count = function(source, id) {
+    var result = 0;
+    var sql = new Sql;
+    sql.retrieve('select id from ' + source, id);
+    sql.traverse(function() {
+      result += 1;
+    });
+    return result;
+  };
+  var addLayoutImage = function() {
+    var image = Image.add({file: getMime('layout.png'), name: 'layout'}, ownSite.layout, users.author);
+    res.commit();
+    return image._id;
+  };
+
+  // The site was already removed earlier, but the image of its layout is still there
+  addOwnSite();
+  var images = [addLayoutImage()];
+  Site.remove.call(ownSite);
+  res.commit();
+  assertEqual(count('image where id = $0', images[0]), 1);
+
   var id = addOwnSite();
+  images.push(addLayoutImage());
   removeAccount();
+  images.forEach(function(imageId) {
+    assertEqual(count('image where id = $0', imageId), 0);
+    assertEqual(count("metadata where parent_type = 'Image' and parent_id = $0", imageId), 0);
+  });
   assertNull(Site.getById(id));
   assertNotNull(Site.getById(site._id));
 };
