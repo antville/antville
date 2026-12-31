@@ -132,6 +132,8 @@ var testManySkippedComments = function() {
   old.comments.get(0).modified = new Date(Date.now() - 3 * Date.ONEDAY);
   var pending = create('pending');
   pending.status = 'pending';
+  // Some databases only store seconds, so without this the comment could be as new as the skipped ones
+  pending.comments.get(0).modified = new Date(Date.now() - 3 * Date.ONEDAY);
   var story = create('long');
   story.modified = new Date(Date.now() - Date.ONEDAY);
   as(users.reader);
