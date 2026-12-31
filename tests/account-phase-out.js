@@ -586,6 +586,28 @@ var testPreview = function() {
   res.handlers.site = root;
   assertEqual(preview({mode: Admin.ABANDONED}).indexOf('phase-test-second'), -1);
   assertTrue(preview({mode: Admin.ALL}).indexOf('phase-test-second') > -1);
+  // The column with the dates is only displayed if there are any
+  var countCells = function(html) {
+    var amounts = {};
+    html.split('</tbody>')[0].split('<tr>').slice(1).forEach(function(row) {
+      amounts[row.split(/<t[hd]>/).length - 1] = true;
+    });
+    return Object.keys(amounts).join();
+  };
+  setWarned(users.empty, 3);
+  res.commit();
+  var scheduled = preview({mode: Admin.ALL});
+  // Every row needs the same amount of cells, with or without a date
+  assertEqual(countCells(scheduled), '4');
+  assertTrue(scheduled.indexOf(gettext('Deletion Date')) > -1);
+  assertTrue(scheduled.indexOf(formatDate(users.empty.deletionDate, 'short')) > -1);
+  NAMES.forEach(function(name) {
+    users[name].cancelPhaseOut();
+  });
+  res.commit();
+  var unscheduled = preview({mode: Admin.ALL});
+  assertEqual(countCells(unscheduled), '3');
+  assertEqual(unscheduled.indexOf(gettext('Deletion Date')), -1);
   // Each mode only explains its own exceptions
   var isExplained = function(mode, text) {
     return preview({mode: mode}).indexOf(gettext(text)) > -1;

@@ -500,7 +500,7 @@
          <th><% gettext Name %></th>
          <th><% gettext Registered %></th>
          <th><% gettext 'Last Used' %></th>
-         <th><% gettext 'Deletion Date' %></th>
+         <% if <% response.isScheduled %> is true then <% gettext 'Deletion Date' prefix=<th> suffix=</th> %> else '' %>
       </tr>
    </thead>
    <tbody>
