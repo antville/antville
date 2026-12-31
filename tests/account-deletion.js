@@ -10,6 +10,7 @@ var tests = [
   'testEverySiteGoesToItsOwnOwner',
   'testAccountData',
   'testExports',
+  'testAllOwnersOfASite',
   'testVotes',
   'testContentWithoutSite',
   'testFailedSiteIsRemovedLater',
@@ -266,6 +267,22 @@ var countRows = function(source) {
 };
 
 // Everything in the export can be downloaded by anybody knowing the URL
+var testAllOwnersOfASite = function() {
+  var id = addOwnSite();
+  Membership.add(users.reader, Membership.OWNER, ownSite);
+  res.commit();
+  assertEqual(ownSite.members.owners.size(), 2);
+  User.remove.call(users.author);
+  res.commit();
+  // The other owner takes over
+  assertEqual(count('site where id = $0', id), 1);
+  assertEqual(count('site where creator_id = $0', users.reader._id), 1);
+  // Now nobody else is left, even if the collection of owners is outdated
+  User.remove.call(users.reader);
+  res.commit();
+  assertEqual(count('site where id = $0', id), 0);
+};
+
 var testExports = function() {
   var getArchive = function(url) {
     return new java.io.File(app.appsProperties['static'] + '/export', String(url).split('/').pop());
