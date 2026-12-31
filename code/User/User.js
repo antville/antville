@@ -112,6 +112,10 @@ User.remove = function() {
       }
     });
     res.commit();
+  };
+
+  // There is no index for modifiers, so this reads the whole table and should only happen once for each
+  const resetModifier = table => {
     sql.execute('update $0 set modifier_id = creator_id where modifier_id = $1', table, id);
   };
 
@@ -153,17 +157,20 @@ User.remove = function() {
     if (!creator) return;
     sql.execute('update site set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update site set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('site');
 
   // Remove and re-assign memberships
   sql.execute("delete from membership where name = '$0'", this.name);
-  sql.execute('update membership set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('membership');
 
   // Remove content on the sites of others
   removeContent(Comment, 'content', "prototype = 'Comment'");
   removeContent(Story, 'content', "prototype = 'Story'");
+  resetModifier('content');
   removeContent(Poll, 'poll');
+  resetModifier('poll');
   removeContent(File, 'file');
+  resetModifier('file');
   removeContent(Image, 'image', "parent_type = 'Site'");
 
   // Re-assign layout images
@@ -177,7 +184,7 @@ User.remove = function() {
     if (!creator) return;
     sql.execute('update image set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update image set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('image');
 
   // Remove and re-assign skins
   sql.retrieve('select id from skin where creator_id = $0', id);
@@ -189,7 +196,7 @@ User.remove = function() {
     if (!creator) return;
     sql.execute('update skin set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update skin set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('skin');
 
   // Remove and re-assign layouts
   sql.retrieve('select id from layout where creator_id = $0', id);
@@ -201,7 +208,7 @@ User.remove = function() {
     if (!creator) return;
     sql.execute('update layout set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update layout set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('layout');
 
   if (failures > 0) {
     throw Error('Could not remove ' + failures + ' items of account #' + id);
