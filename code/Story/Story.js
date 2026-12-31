@@ -788,12 +788,12 @@ Story.prototype.format_filter = function(value, param, mode) {
       case 'markdown':
       value = this.macro_filter(value, param);
       value = this.markdown_filter(value, param);
-      return this.url_filter(value, param);
+      return Image.renderPlaceholders(this.url_filter(value, param));
 
       default:
       value = this.macro_filter(value, param);
       value = this.linebreak_filter(value, param);
-      return this.url_filter(value, param);
+      return Image.renderPlaceholders(this.url_filter(value, param));
     }
   }
 
