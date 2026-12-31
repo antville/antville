@@ -880,8 +880,12 @@ function image_macro(param, id, mode) {
   var isDeleted = image instanceof HopObject && image.isDeleted();
 
   if ((!image || isDeleted) && param.fallback) {
-    image = HopObject.getFromPath(param.fallback, 'images') || image;
-    isDeleted = image instanceof HopObject && image.isDeleted();
+    var fallback = HopObject.getFromPath(param.fallback, 'images');
+    // If both are deleted, the placeholder needs to tell what happened to the original image
+    if (fallback && (!image || !fallback.isDeleted())) {
+      image = fallback;
+      isDeleted = image.isDeleted();
+    }
   }
 
   if (!image) {
@@ -901,7 +905,7 @@ function image_macro(param, id, mode) {
     break;
     case 'thumbnail':
     case 'popup':
-    // Browsers do not open the generated image of a placeholder, but its page tells who has removed it
+    // The page of a deleted image tells who has removed it
     var url = param.link || (isDeleted ? image.href() : image.getUrl());
     html.openTag('a', {href: url});
     // FIXME: Bloody popups belong to compatibility layer

@@ -10,7 +10,8 @@ var tests = [
   'testLinksOfPlaceholder',
   'testFallback',
   'testReplacementFromUrl',
-  'testPlaceholderImage',
+  'testSizeOfPlaceholder',
+  'testUrlInText',
   'testPermissions',
   'testAuthorsCannotRemoveModeratedPlaceholder',
   'testPlaceholderIsNotListed',
@@ -111,7 +112,8 @@ var testFilesAndContentAreGone = function() {
   });
   assertTrue(image.isDeleted());
   assertEqual(image.tags.size(), 0);
-  assertEqual(Object.keys(image.getMetadata()).join(), 'deletedBy');
+  // Only the size is kept
+  assertEqual(Object.keys(image.getMetadata()).sort().join(), 'deletedBy,height,thumbnailHeight,thumbnailWidth,width');
 };
 
 var testRoles = function() {
@@ -134,8 +136,10 @@ var testMacro = function() {
   as(null);
   ['<% image macro %>', '<% image macro thumbnail %>', '<% image macro box %>', '<% image macro popup %>'].forEach(function(source) {
     var html = render(source);
-    assertTrue(html.indexOf('src="data:image/svg+xml;base64,') > -1);
-    assertTrue(html.indexOf('alt="This image was removed by the author."') > -1);
+    assertTrue(html.indexOf('<span class="av-image-placeholder') > -1);
+    assertTrue(html.indexOf('title="This image was removed by the author."') > -1);
+    assertTrue(html.indexOf('>This image was removed by the author.</span>') > -1);
+    assertEqual(html.indexOf('<img'), -1);
     assertEqual(html.indexOf('Secret'), -1);
     assertEqual(html.indexOf('images/create'), -1);
   });
@@ -147,7 +151,7 @@ var testLinksOfPlaceholder = function() {
   ['thumbnail', 'popup', 'box'].forEach(function(mode) {
     var html = render('<% image linked ' + mode + ' %>');
     assertTrue(html.indexOf('href="' + image.href() + '"') > -1);
-    assertEqual(html.indexOf('href="data:'), -1);
+    assertEqual(html.indexOf('pixel.gif'), -1);
     assertEqual(html.indexOf('openPopup'), -1);
   });
 };
@@ -157,7 +161,11 @@ var testFallback = function() {
   remove(create('fallen'), users.author);
   assertTrue(render('<% image fallen fallback=other %>').indexOf(encodeURI(other.getUrl())) > -1);
   // Without a usable fallback the placeholder is displayed
-  assertTrue(render('<% image fallen fallback=missing %>').indexOf('src="data:') > -1);
+  assertTrue(render('<% image fallen fallback=missing %>').indexOf('removed by the author') > -1);
+  // It is about the original image, even if the fallback was deleted as well
+  remove(other, users.owner);
+  assertTrue(render('<% image fallen fallback=other %>').indexOf('removed by the author') > -1);
+  assertTrue(render('<% image missing fallback=other %>').indexOf('removed by a moderator') > -1);
 };
 
 var testReplacementFromUrl = function() {
@@ -187,15 +195,71 @@ var testDefaultImages = function() {
   });
 };
 
-var testPlaceholderImage = function() {
-  var image = create('svg');
+var testSizeOfPlaceholder = function() {
+  var getStyle = function(source) {
+    return (render(source).match(/style="([^"]*)"/) || [])[1];
+  };
+  // The image is 200 pixels wide and 50 pixels high, the thumbnail 100 and 25
+  remove(create('sized'), users.author);
+  assertEqual(getStyle('<% image sized %>'), 'width: 200px; aspect-ratio: 200 / 50;');
+  assertEqual(getStyle('<% image sized box %>'), 'width: 200px; aspect-ratio: 200 / 50;');
+  assertEqual(getStyle('<% image sized width=400 %>'), 'width: 400px; aspect-ratio: 400 / 100;');
+  assertEqual(getStyle('<% image sized height=100 %>'), 'width: 400px; height: 100px;');
+  assertEqual(getStyle('<% image sized width=300 height=90 %>'), 'width: 300px; height: 90px;');
+  assertEqual(getStyle('<% image sized width="1px; color: red" %>'), 'width: 200px; aspect-ratio: 200 / 50;');
+  assertEqual(getStyle('<% image sized thumbnail %>'), 'width: 100px; aspect-ratio: 100 / 25; line-height: 23px;');
+  assertTrue(render('<% image sized thumbnail %>').indexOf('av-image-placeholder-small') > -1);
+  assertEqual(render('<% image sized %>').indexOf('av-image-placeholder-small'), -1);
+  // Without a thumbnail the image itself is displayed
+  as(users.author);
+  var small = Image.add({file: getMime('small.png', 80), name: 'small'}, site, users.author);
+  res.commit();
+  remove(small, users.author);
+  assertEqual(getStyle('<% image small thumbnail %>'), 'width: 80px; aspect-ratio: 80 / 50;');
+  // The size is unknown if the image was deleted earlier
+  small.deleteMetadata('width', 'height');
+  res.commit();
+  assertEqual(getStyle('<% image small %>'), '');
+};
+
+var testUrlInText = function() {
+  var image = create('address');
+  as(users.author);
+  var story = Story.add({title: 'Title', text: 'Text'}, site, users.author);
+  var format = function(text) {
+    return story.format_filter(text, {}, 'markdown').trim();
+  };
+  var source = '<img src="<% image address url %>" alt="Old" class="one &quot;two">';
+  assertTrue(format(source).indexOf(image.fileName) > -1);
   remove(image, users.author);
-  var url = encodeURI(image.getUrl());
-  var svg = new java.lang.String(java.util.Base64.getDecoder().decode(url.split(',')[1]), 'utf-8');
-  assertTrue(String(svg).indexOf('>This image was removed by the author.</text>') > -1);
-  // Throws an error if the image is not well-formed
-  Packages.javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder()
-      .parse(new java.io.ByteArrayInputStream(svg.getBytes('utf-8')));
+  as(null);
+  var info = 'This image was removed by the author.';
+  // The URL needs to be valid wherever there is no way to add more information
+  assertTrue(/\/pixel\.gif#image-\d+$/.test(render('<% image address url %>')));
+
+  var html = format(source);
+  assertTrue(html.indexOf('<span class="av-image-placeholder one &quot;two" style="width: 200px; aspect-ratio: 200 / 50;" title="' + info + '">' + info + '</span>') > -1);
+  assertEqual(html.indexOf('<img'), -1);
+  assertEqual(html.indexOf('Old'), -1);
+  assertTrue(format('<img src="<% image address url %>" width="100" height="60">').indexOf('style="width: 100px; height: 60px;"') > -1);
+
+  html = format('Before <a href="<% image address url %>" target="_blank">Link</a> &amp; after');
+  assertTrue(html.indexOf('Before <span title="' + info + '">Link</span> &amp; after') > -1);
+
+  html = format('<div style="background: url(<% image address url %>)">Background</div>');
+  assertTrue(html.indexOf('title="' + info + '"') > -1);
+  assertTrue(html.indexOf('>Background</div>') > -1);
+
+  // The default format works in the same way
+  assertEqual(story.format_filter('<% image address url %>', {}).indexOf('<span'), -1);
+  assertTrue(story.format_filter('<a href="<% image address url %>">Link</a>', {}).indexOf('<span title="' + info + '">Link</span>') > -1);
+
+  // Anything else stays as it is
+  create('present');
+  ['<a href="https://example.invalid/pixel.gif#image-x">Link</a>', '<p>Unclosed <b>text', '<img src="/static/img/pixel.gif#image-0">',
+      '<img src="/static/img/pixel.gif#image-' + site.images.get('present')._id + '">'].forEach(function(text) {
+    assertEqual(Image.renderPlaceholders(text), text);
+  });
 };
 
 var testPermissions = function() {
@@ -229,7 +293,7 @@ var testPlaceholderIsNotListed = function() {
   remove(image, users.author);
   assertFalse(contains(site.images.available, image));
   assertFalse(contains(membership.images, image));
-  assertEqual(render('<% list images %>').indexOf('data:image'), -1);
+  assertEqual(render('<% list images %>').indexOf('av-image-placeholder'), -1);
   // The macro still finds it
   assertEqual(site.images.get('listed')._id, image._id);
 };
