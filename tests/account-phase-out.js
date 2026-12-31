@@ -427,7 +427,7 @@ var testMail = function() {
   assertTrue(mail.options.immediate);
   assertTrue(mail.subject.indexOf(root.title) > -1);
   assertEqual(mail.subject.indexOf('{0}'), -1);
-  ['phase-test-empty', '30 ', '<' + root.members.href('login') + '>'].forEach(function(text) {
+  ['phase-test-empty', String(root.locale).startsWith('de') ? 'in 30 Tagen' : 'in 30 days', '<' + root.members.href('login') + '>'].forEach(function(text) {
     assertTrue(mail.body.indexOf(text) > -1);
   });
   ['{0}', '{1}', '<%', 'undefined'].forEach(function(text) {
