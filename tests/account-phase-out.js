@@ -579,6 +579,16 @@ var testPreview = function() {
   res.handlers.site = root;
   assertEqual(preview({mode: Admin.ABANDONED}).indexOf('phase-test-second'), -1);
   assertTrue(preview({mode: Admin.ALL}).indexOf('phase-test-second') > -1);
+  // Each mode only explains its own exceptions
+  var isExplained = function(mode, text) {
+    return preview({mode: mode}).indexOf(gettext(text)) > -1;
+  };
+  var abandoned = 'Abandoned accounts have neither content nor a site of their own.';
+  var owners = 'The same applies to owners of trusted sites and to the only owners of sites with content by others.';
+  assertTrue(isExplained(Admin.ABANDONED, abandoned));
+  assertFalse(isExplained(Admin.ABANDONED, owners));
+  assertFalse(isExplained(Admin.ALL, abandoned));
+  assertTrue(isExplained(Admin.ALL, owners));
   assertEqual(root.accountPhaseOutMode, Admin.ABANDONED);
   assertEqual(root.accountNotificationPeriod, 365);
 

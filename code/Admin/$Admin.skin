@@ -172,7 +172,7 @@
       </div>
       <div class='uk-form-row'>
          <label class='uk-form-label' for='accountPhaseOutWarning'>
-            <% gettext Warning %>
+            <% gettext Notification %>
          </label>
          <div class='uk-form-controls'>
             <% root.select accountPhaseOutWarning x-model='warning' :disabled="mode === 'disabled'" %>
@@ -182,8 +182,8 @@
          <% // A new tab keeps settings which are not saved yet %>
          <a href='<% admin.href phaseout %>' :href='getUrl()' target='_blank' hidden :hidden='!isReady()'><% gettext 'Show inactive accounts' %></a>
          <div class='uk-form-help-block uk-margin-bottom'>
-            <span :hidden='warning === "none"'><% gettext 'Accounts without an e-mail address are deleted without a warning.' %></span>
-            <span hidden :hidden='warning !== "none"'><% gettext 'All accounts are deleted without a warning.' %></span>
+            <span :hidden='warning === "none"'><% gettext 'Accounts without an e-mail address are deleted without a notification.' %></span>
+            <span hidden :hidden='warning !== "none"'><% gettext 'All accounts are deleted without a notification.' %></span>
          </div>
       </div>
    </fieldset>
@@ -485,12 +485,14 @@
 <h1><% response.title %></h1>
 <p>
    <strong><% response.summary %></strong>
-   <% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} are displayed.' <% response.limit %> suffix=<br> %> %>
 </p>
 <p>
-   <% gettext 'Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others.' %>
-   <% if <% response.isSilent %> is true then <% gettext 'All accounts are deleted without a warning.' %> else <% gettext 'Accounts without an e-mail address are deleted without a warning.' %> %>
+   <% if <% response.isAll %> is true then '' else <% gettext 'Abandoned accounts have neither content nor a site of their own.' %> %>
+   <% gettext 'Privileged, trusted and blocked accounts are excluded.' %>
+   <% if <% response.isAll %> is true then <% gettext 'The same applies to owners of trusted sites and to the only owners of sites with content by others.' %> else '' %>
+   <% if <% response.isSilent %> is true then <% gettext 'All accounts are deleted without a notification.' %> else <% gettext 'Accounts without an e-mail address are deleted without a notification.' %> %>
 </p>
+<% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} are displayed.' <% response.limit %> prefix=<p> suffix=</p> %> %>
 <table class='uk-table uk-table-striped uk-table-hover uk-table-condensed'>
    <thead>
       <tr>
