@@ -11,6 +11,8 @@ var tests = [
   'testAccessCancelsPhaseOut',
   'testChangesCancelPhaseOut',
   'testExemptAccounts',
+  'testAccountsWithoutEmail',
+  'testChangedEmail',
   'testAccountsWithContent',
   'testSitesOfOwners',
   'testInactiveOwners',
@@ -237,7 +239,7 @@ var testChangesCancelPhaseOut = function() {
 var testExemptAccounts = function() {
   root.accountPhaseOutMode = Admin.ALL;
   assertEqual(run(), 'author,empty,second');
-  var status = {admin: User.PRIVILEGED, trusted: User.TRUSTED, blocked: User.BLOCKED, noemail: User.REGULAR, active: User.REGULAR};
+  var status = {admin: User.PRIVILEGED, trusted: User.TRUSTED, blocked: User.BLOCKED, active: User.REGULAR};
   for (var name in status) {
     setWarned(users[name], 100);
   }
@@ -245,6 +247,45 @@ var testExemptAccounts = function() {
   for (name in status) {
     assertEqual(users[name].status, status[name]);
   }
+};
+
+// They get the same grace period, but there is no way to tell them
+var testAccountsWithoutEmail = function() {
+  assertEqual(run(), 'author,empty,second');
+  assertNotNull(users.noemail.notified);
+  assertTrue(Math.abs(users.noemail.deletionDate - ago(-30)) < Date.ONEHOUR);
+  setWarned(users.noemail, 29);
+  run();
+  assertEqual(users.noemail.status, User.REGULAR);
+  // Using the account is still enough to keep it
+  users.noemail.recordAccess();
+  assertNull(users.noemail.notified);
+  users.noemail.accessed = ago(400);
+  [null, ' '].forEach(function(email) {
+    users.noemail.cancelPhaseOut();
+    users.noemail.email = email;
+    assertEqual(run(), '');
+    assertNotNull(users.noemail.notified);
+  });
+  setWarned(users.noemail, 31);
+  assertEqual(run(), '');
+  assertEqual(users.noemail.status, User.DELETED);
+  assertEqual(users.noemail.deletedBy, HopObject.MANAGEMENT);
+};
+
+var testChangedEmail = function() {
+  run();
+  setWarned(users.noemail, 31);
+  setWarned(users.empty, 31);
+  session.login(users.admin);
+  users.noemail.update({email: 'phase-test-noemail@example.invalid', status: User.REGULAR});
+  users.empty.update({email: users.empty.email, status: User.REGULAR});
+  assertNull(users.noemail.notified);
+  assertNotNull(users.empty.notified);
+  // The new address gets a warning first
+  assertEqual(run(), 'noemail');
+  assertEqual(users.noemail.status, User.REGULAR);
+  assertEqual(users.empty.status, User.DELETED);
 };
 
 var testAccountsWithContent = function() {
@@ -294,6 +335,7 @@ var testInactiveOwners = function() {
 };
 
 var testLimit = function() {
+  users.noemail.accessed = new Date;
   Admin.MAXPHASEOUTMAILS = 2;
   users.second.accessed = ago(500);
   assertEqual(run().split(',').length, 2);
@@ -303,6 +345,7 @@ var testLimit = function() {
 };
 
 var testFailedMail = function() {
+  users.noemail.accessed = new Date;
   // Sending can fail with an error or with a status
   var attempts = [];
   global.sendMail = function(recipient) {
@@ -351,6 +394,7 @@ var testUnavailableServer = function() {
 };
 
 var testFailedAccountsTakeTurns = function() {
+  users.noemail.accessed = new Date;
   Admin.MAXPHASEOUTMAILS = 1;
   // The account with the oldest access failed most recently
   users.empty.accessed = ago(900);
