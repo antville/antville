@@ -189,7 +189,7 @@ msgid "Abandoned accounts which have not been used for {0}: {1}"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Only the first {0} are displayed."
+msgid "Only the first {0} results are displayed."
 msgstr ""
 
 #: Admin/phase-out.js
@@ -201,7 +201,11 @@ msgid "Abandoned accounts have neither content nor a site of their own."
 msgstr ""
 
 #: Admin/$Admin.skin
-msgid "The same applies to owners of trusted sites and to the only owners of sites with content by others."
+msgid "The same applies to owners of trusted sites."
+msgstr ""
+
+#: Admin/$Admin.skin
+msgid "Sites without any other owner are deleted together with the account."
 msgstr ""
 
 #: Admin/phase-out.js
@@ -209,7 +213,7 @@ msgid "[{0}] Warning: Account will be deleted"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content and all sites without any other owner."
 msgstr ""
 
 #: Admin/phase-out.js

@@ -78,20 +78,10 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
     });
     query.push("not exists (select 1 from membership where membership.creator_id = account.id and membership.role = 'owner')");
   } else {
-    var contentOfOthers = ['content', 'file', 'poll'].map(function(table) {
-      return 'exists (select 1 from ' + table + ' where ' + table + '.site_id = site.id and ' + table + '.creator_id <> account.id)';
-    });
-    contentOfOthers.push("exists (select 1 from image where image.parent_type = 'Site' and image.parent_id = site.id and image.creator_id <> account.id)");
-
-    // Deleting the only owner also deletes the site, including everything others have contributed.
-    // Other owners only count if they are going to stay, because all of them could be inactive.
-    var otherOwner = "exists (select 1 from membership as other join account as owner on owner.id = other.creator_id " +
-        "where other.site_id = site.id and other.role = 'owner' and other.creator_id <> account.id and owner.status <> 'deleted' and " +
-        "(owner.status <> 'regular' or coalesce(owner.accessed, owner.modified) >= '" + date + "'))";
+    // Sites are deleted with their only owner, no matter who has contributed to them.
+    // Only trusted ones are never deleted automatically, just like in the phase-out of sites.
     query.push("not exists (select 1 from membership join site on site.id = membership.site_id " +
-        "where membership.creator_id = account.id and membership.role = 'owner' and (site.status = 'trusted' or (" +
-        "not " + otherOwner + " and (" +
-        contentOfOthers.join(' or ') + '))))');
+        "where membership.creator_id = account.id and membership.role = 'owner' and site.status = 'trusted')");
   }
   return query.join(' and ');
 };
