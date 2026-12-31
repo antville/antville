@@ -181,12 +181,16 @@ msgid "Please define a notification period in the settings first."
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Accounts which have not been used for {0}: {1}"
-msgstr ""
+msgid "Accounts which have not been used for {0} day: {1}"
+msgid_plural "Accounts which have not been used for {0} days: {1}"
+msgstr[0] ""
+msgstr[1] ""
 
 #: Admin/phase-out.js
-msgid "Abandoned accounts which have not been used for {0}: {1}"
-msgstr ""
+msgid "Abandoned accounts which have not been used for {0} day: {1}"
+msgid_plural "Abandoned accounts which have not been used for {0} days: {1}"
+msgstr[0] ""
+msgstr[1] ""
 
 #: Admin/phase-out.js
 msgid "Only the first {0} results are displayed."
