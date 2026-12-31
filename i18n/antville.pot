@@ -145,19 +145,19 @@ msgid "Account Phase-Out"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Without Content"
-msgstr ""
-
-#: Admin/phase-out.js
-msgid "Inactivity Period"
-msgstr ""
-
-#: Admin/phase-out.js
 msgid "Inactive Accounts"
 msgstr ""
 
 #: Admin/phase-out.js
 msgid "Show inactive accounts"
+msgstr ""
+
+#: Admin/$Admin.skin
+msgid "The list could not be loaded."
+msgstr ""
+
+#: Admin/$Admin.skin
+msgid "Hide inactive accounts"
 msgstr ""
 
 #: Admin/phase-out.js
@@ -173,7 +173,7 @@ msgid "Accounts without an e-mail address are deleted without a warning."
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Please define an inactivity period in the settings first."
+msgid "Please define a notification period in the settings first."
 msgstr ""
 
 #: Admin/phase-out.js
@@ -181,7 +181,7 @@ msgid "Accounts which have not been used for {0}:"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "{0} without content, {1} altogether."
+msgid "{0} abandoned (without content), {1} altogether."
 msgstr ""
 
 #: Admin/phase-out.js
