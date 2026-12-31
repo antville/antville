@@ -31,6 +31,21 @@
 Admin.getAccountPhaseOutModes = defineConstants(Admin, markgettext('Disabled'), markgettext('Abandoned'), markgettext('All'));
 
 /**
+ * Without any warning, accounts are deleted after the same periods. This is useful for a lot of old accounts,
+ * because their e-mail addresses are probably not valid any more, and the amount of e-mails is limited.
+ * @function
+ * @returns {String[]}
+ * @see defineConstants
+ */
+Admin.getAccountPhaseOutWarnings = defineConstants(Admin, markgettext('E-Mail'), markgettext('None'));
+
+/**
+ * The maximum amount of accounts scheduled for deletion per night if nobody is warned.
+ * @constant
+ */
+Admin.MAXSILENTPHASEOUTS = 10000;
+
+/**
  * The maximum amount of accounts warned per night, because mail providers limit the amount of e-mails.
  * @constant
  */
@@ -184,7 +199,9 @@ Admin.deleteWarnedAccounts = function(warned, mode, days) {
     affected[user._id] = true;
   });
   warned.forEach(function(user) {
-    if (!affected[user._id] || !user.deletionDate) {
+    // Whoever has not got an e-mail needs one if warnings were switched on in the meantime
+    var isUnaware = root.accountPhaseOutWarning !== Admin.NONE && user.hasEmail() && !user.getMetadata('wasMailed');
+    if (!affected[user._id] || !user.deletionDate || isUnaware) {
       // The settings or the account have changed, so there needs to be a new warning next time
       user.cancelPhaseOut();
     } else if (new Date > user.deletionDate) {
@@ -198,7 +215,8 @@ Admin.deleteWarnedAccounts = function(warned, mode, days) {
 };
 
 /**
- * Announces the deletion of inactive accounts. Without an e-mail address, only the grace period starts.
+ * Announces the deletion of inactive accounts. Without an e-mail address, or if warnings are switched off,
+ * only the grace period starts.
  * @param {String} mode
  * @param {Number} days
  * @param {Number} gracePeriod The amount of days until the accounts are deleted
@@ -208,13 +226,15 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
   var MAXFAILURES = 5;
   var failures = 0;
   var start = Date.now();
+  var isSilent = root.accountPhaseOutWarning === Admin.NONE;
+  var limit = isSilent ? Admin.MAXSILENTPHASEOUTS : Admin.MAXPHASEOUTMAILS;
 
   // The skin only depends on root, but there is no request defining this
   res.handlers.site = root;
-  Admin.getInactiveAccounts(mode, days, Admin.MAXPHASEOUTMAILS, false).some(function(user) {
+  Admin.getInactiveAccounts(mode, days, limit, false).some(function(user) {
     try {
-      var hasEmail = Boolean(user.email && user.email.trim());
-      if (hasEmail) {
+      var isMailed = !isSilent && user.hasEmail();
+      if (isMailed) {
         var status = sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
             user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}), {immediate: true});
         if (status > 0) {
@@ -225,7 +245,8 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
       user.notified = new Date;
       user.deletionDate = new Date(Date.now() + gracePeriod * Date.ONEDAY);
       user.deleteMetadata('warningFailed');
-      app.log((hasEmail ? 'Warned inactive account ' : 'Could not warn inactive account without e-mail address ') + user.name);
+      isMailed && user.setMetadata('wasMailed', true);
+      app.log((isMailed ? 'Warned inactive account ' : 'Going to delete inactive account without a warning: ') + user.name);
     } catch (ex) {
       // This account has to wait for the others next time, so it does not use up the limit every night
       user.setMetadata('warningFailed', new Date);
@@ -257,6 +278,7 @@ Admin.prototype.phaseout_action = function() {
     res.data.summary = mode === Admin.ALL ?
         gettext('Accounts which have not been used for {0}: {1}', period, total) :
         gettext('Abandoned accounts (without content) which have not been used for {0}: {1}', period, total);
+    res.data.isSilent = root.accountPhaseOutWarning === Admin.NONE ? true : null;
     res.data.limit = accounts.total > limit ? limit : null;
     res.data.list = renderList(accounts, '$User#inactive');
   }

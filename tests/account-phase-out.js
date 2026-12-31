@@ -18,6 +18,7 @@ var tests = [
   'testInactiveOwners',
   'testLimit',
   'testTimeLimits',
+  'testWithoutWarnings',
   'testFailedMail',
   'testUnavailableServer',
   'testFailedAccountsTakeTurns',
@@ -34,12 +35,20 @@ var ago = function(days) {
   return new Date(Date.now() - days * Date.ONEDAY);
 };
 
+// Memberships are deleted with SQL, but Helma cannot remove an account with cached memberships which do not exist any more
+var removeUser = function(user) {
+  var id = user._id;
+  user.invalidate();
+  user = User.getById(id);
+  user.deleteMetadata();
+  user.remove();
+};
+
 var createUser = function(name) {
   name = 'phase-test-' + name;
   var user = User.getByName(name);
   if (user) {
-    user.deleteMetadata();
-    user.remove();
+    removeUser(user);
     res.commit();
   }
   session.data.token = 'token';
@@ -49,7 +58,8 @@ var createUser = function(name) {
 };
 
 // The grace period is 30 days
-var setWarned = function(user, days) {
+var setWarned = function(user, days, isSilent) {
+  isSilent || user.setMetadata('wasMailed', true);
   user.notified = ago(days);
   user.deletionDate = ago(days - 30);
 };
@@ -88,7 +98,7 @@ var setup = function() {
   };
   original.replace();
   settings = {};
-  ['accountPhaseOutMode', 'accountNotificationPeriod', 'accountGracePeriod', 'loginScope'].forEach(function(name) {
+  ['accountPhaseOutMode', 'accountPhaseOutWarning', 'accountNotificationPeriod', 'accountGracePeriod', 'loginScope'].forEach(function(name) {
     settings[name] = root[name];
   });
   users = {};
@@ -101,6 +111,7 @@ var setup = function() {
   users.noemail.email = '';
   users.active.accessed = ago(364);
   root.accountPhaseOutMode = Admin.ABANDONED;
+  root.accountPhaseOutWarning = null;
   root.accountNotificationPeriod = 365;
   root.accountGracePeriod = 30;
   root.loginScope = Admin.REGULAR;
@@ -124,8 +135,7 @@ var cleanup = function() {
   });
   res.commit();
   NAMES.forEach(function(name) {
-    users[name].deleteMetadata();
-    users[name].remove();
+    removeUser(users[name]);
   });
   res.commit();
 };
@@ -346,6 +356,42 @@ var testLimit = function() {
   assertNotNull(users.second.notified);
   assertEqual(run().split(',').length, 1);
   assertEqual(run(), '');
+};
+
+var testWithoutWarnings = function() {
+  root.accountPhaseOutWarning = Admin.NONE;
+  // The limit only applies to e-mails
+  Admin.MAXPHASEOUTMAILS = 1;
+  assertEqual(run(), '');
+  ['empty', 'second', 'noemail'].forEach(function(name) {
+    assertNotNull(users[name].notified);
+    assertNotNull(users[name].deletionDate);
+    assertEqual(users[name].status, User.REGULAR);
+  });
+  assertNull(users.active.notified);
+
+  // Nobody is deleted before the grace period is over
+  assertEqual(run(), '');
+  assertEqual(users.empty.status, User.REGULAR);
+  setWarned(users.empty, 31, true);
+  setWarned(users.noemail, 31, true);
+  res.commit();
+  assertEqual(run(), '');
+  assertEqual(users.empty.status, User.DELETED);
+  assertEqual(users.noemail.status, User.DELETED);
+
+  // If warnings are switched on, nobody is deleted without one, except it is not possible
+  setWarned(users.second, 31, true);
+  root.accountPhaseOutWarning = 'e-mail';
+  Admin.MAXPHASEOUTMAILS = original.limit;
+  assertEqual(run(), 'author,second');
+  assertEqual(users.second.status, User.REGULAR);
+  assertTrue(users.second.deletionDate > new Date);
+  // Now it counts
+  setWarned(users.second, 31, true);
+  res.commit();
+  assertEqual(run(), '');
+  assertEqual(users.second.status, User.DELETED);
 };
 
 var testTimeLimits = function() {
