@@ -53,7 +53,7 @@ Importer.run = function(site, user) {
           mode: Story.FEATURED
         }, site, user);
       }
-      File.remove.call(xml);
+      xml.removeCompletely();
     }
   } catch (ex) {
     app.log(ex);

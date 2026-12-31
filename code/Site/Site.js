@@ -195,6 +195,7 @@ Site.remove = function() {
   deleteMetadata('Story', 'content');
   deleteMetadata('File', 'file');
   deleteMetadata('Layout', 'layout');
+  deleteMetadata('Poll', 'poll');
   sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where parent_type = 'Site' and parent_id = $0)", id);
 
   sql.execute('delete from content where site_id = $0', id);
@@ -606,7 +607,7 @@ Site.prototype.rss_xml_action = function() {
   res.contentType = 'application/rss+xml';
   res.dependsOn(this.modified);
   res.digest();
-  this.renderXml(this.stories.union);
+  this.renderXml(this.stories.getFeedItems(25));
   return;
 }
 
@@ -622,7 +623,9 @@ Site.prototype.comments_xml_action = function() {
   res.contentType = 'application/rss+xml';
   res.dependsOn(this.modified);
   res.digest();
-  this.renderXml(this.stories.comments);
+  this.renderXml(listMatching(this.stories.comments, 25, function(comment) {
+    return comment.isListed();
+  }));
   return;
 }
 
@@ -862,7 +865,7 @@ Site.prototype.import_action = function() {
               job.method));
         }
       }
-      file && File.remove.call(file);
+      file && file.removeCompletely();
       data.file_origin = data.file.name;
       file = new File;
       file.site = this;
@@ -878,7 +881,7 @@ Site.prototype.import_action = function() {
       app.log(res.message);
     }
   } else if (data.submit === 'stop') {
-    file && File.remove.call(file);
+    file && file.removeCompletely();
     job && job.remove();
     this.job = null;
     this.import_id = null;

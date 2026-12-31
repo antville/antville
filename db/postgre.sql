@@ -33,7 +33,8 @@ create table account (
   email varchar(255),
   status varchar(20),
   created timestamp,
-  modified timestamp
+  modified timestamp,
+  accessed timestamp
 );
 
 create index account_name_idx on account (name);
@@ -92,6 +93,7 @@ create table file (
   site_id int4,
   parent_id int4,
   parent_type varchar(20),
+  status varchar(20),
   requests int4,
   created timestamp,
   creator_id int4,
@@ -112,6 +114,7 @@ create table image (
   prototype varchar(20),
   parent_id int4,
   parent_type varchar(20),
+  status varchar(20),
   created timestamp,
   creator_id int4,
   modified timestamp,

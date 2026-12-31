@@ -24,6 +24,7 @@ markgettext('account');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');
+this.handleMetadata('deletedBy');
 this.handleMetadata('export', function() {
   return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
 });
@@ -38,6 +39,12 @@ this.handleMetadata('job', function() {
 this.handleMetadata('notes', function() {
   return User.require(User.PRIVILEGED);
 });
+// The dates of the warning because of inactivity and of the deletion it announced
+['notified', 'deletionDate'].forEach(function(name) {
+  this.handleMetadata(name, function() {
+    return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+  });
+}, this);
 this.handleMetadata('salt');
 this.handleMetadata('url');
 
@@ -61,6 +68,7 @@ User.add = function(data) {
   user.map({
     created: now,
     modified: now,
+    accessed: now,
     email: data.email,
     hash: data.hash,
     name: data.name,
@@ -72,26 +80,68 @@ User.add = function(data) {
   return user;
 }
 
+/**
+ * Removes the data and the content of an account; the account itself stays to prevent others from using its name.
+ * Sites without any other owner are removed completely. On other sites, content others depend on
+ * is emptied and stays as a placeholder.
+ * @throws {Error} If some of the content could not be removed; the account needs to be processed again then
+ * @see HopObject#leavePlaceholder
+ */
 User.remove = function() {
   if (this.constructor !== User) return;
 
-  const deleteMetadata = (type, table, id) => {
-    app.log('Removing ' + table + ' metadata for User #' + id);
-    sql.execute("delete from metadata where parent_type = '$0' and parent_id in (select id from $1 where creator_id = $2)", type, table, id);
+  // Without a role the account was not deleted by its owner
+  const role = this.deletedBy || HopObject.MANAGEMENT;
+  let failures = 0;
+
+  const removeContent = (Prototype, table, filter) => {
+    const ids = [];
+    // Start with the most recent content, so replies are removed before the comments they belong to
+    sql.retrieve('select id from $0 where creator_id = $1' + (filter ? ' and ' + filter : '') + ' order by id desc', table, id);
+    sql.traverse(function() {
+      ids.push(this.id);
+    });
+    app.log('Removing ' + ids.length + ' items of type ' + Prototype.name + ' from account #' + id);
+    ids.forEach((itemId, index) => {
+      const item = Prototype.getById(itemId);
+      // Removing a placeholder would also remove the content of others
+      if (item && !item.isDeleted()) {
+        try {
+          Prototype.remove.call(item, null, role);
+        } catch (ex) {
+          // A single broken item must not keep all the others from being removed
+          failures += 1;
+          app.logger.error('Failed to remove ' + Prototype.name + ' #' + itemId + ' due to ' + ex);
+        }
+      }
+      if (index % 100 === 99) {
+        res.commit();
+      }
+    });
+    res.commit();
+    sql.execute('update $0 set modifier_id = creator_id where modifier_id = $1', table, id);
   };
 
   const getNewCreator = site => {
     if (!site) return null;
     const owners = site.members.owners;
-    if (owners.size() < 1) return null;
-    return owners.list().filter(owner => owner.name !== this.name)[0].creator;
+    const owner = owners.list().filter(owner => owner.name !== this.name)[0];
+    return owner ? owner.creator : null;
   };
 
   const sql = new Sql();
   const id = this._id;
 
   app.log('Removing data from account #' + id);
-  sql.execute("delete from metadata where parent_type = 'User' and parent_id = $0", id);
+
+  // Personal data goes first; the role and the job are still needed if something fails
+  this.email = String.EMPTY;
+  this.metadata.list().forEach(item => {
+    if (item.name !== 'deletedBy' && item.name !== 'job') {
+      this.deleteMetadata(item.name);
+    }
+  });
+  res.commit();
 
   // Remove sites
   this.ownerships.forEach(function() {
@@ -107,7 +157,8 @@ User.remove = function() {
   sql.traverse(function() {
     const site = Site.getById(this.id);
     const creator = getNewCreator(site);
-    sql.execute('update site set creator_id = $0 where creator_id = $1', creator._id, id);
+    if (!creator) return;
+    sql.execute('update site set creator_id = $0 where id = $1', creator._id, this.id);
   });
   sql.execute('update site set modifier_id = creator_id where modifier_id = $0', id);
 
@@ -115,51 +166,24 @@ User.remove = function() {
   sql.execute("delete from membership where name = '$0'", this.name);
   sql.execute('update membership set modifier_id = creator_id where modifier_id = $0', id);
 
-  // Remove tags
-  sql.execute("delete from tag_hub where tagged_type = 'Story' and tagged_id in (select id from content where creator_id = $0)", id);
-  sql.execute("delete from tag_hub where tagged_type = 'Image' and tagged_id in (select id from image where creator_id = $0)", id);
-  sql.execute('delete from tag where id not in (select tag_id from tag_hub)');
+  // Remove content on the sites of others
+  removeContent(Comment, 'content', "prototype = 'Comment'");
+  removeContent(Story, 'content', "prototype = 'Story'");
+  removeContent(Poll, 'poll');
+  removeContent(File, 'file');
+  removeContent(Image, 'image', "parent_type = 'Site'");
 
-  // Remove and re-assign polls, choices and votes
-  let subQuery = 'select id from poll where creator_id';
-  sql.execute('delete from vote where choice_id in (select id from choice where poll_id in ($0 = $1))', subQuery, id);
-  sql.execute('delete from choice where poll_id in ($0 = $1)', subQuery, id);
-  sql.execute('delete from poll where creator_id = $0', id);
-  sql.execute('update poll set modifier_id = creator_id where modifier_id = $0', id);
-
-  // Remove and re-assign stories and comments (the metadata of comments has the parent type 'Story', too)
-  deleteMetadata('Story', 'content', id);
-  sql.execute('delete from content where creator_id = $0', id);
-  sql.execute('update content set modifier_id = creator_id where modifier_id = $0', id);
-
-  // Remove and re-assign files
-  sql.retrieve('select id from file where creator_id = $0', id);
-  sql.traverse(function() {
-    app.log('Removing file #' + this.id + ' from file system');
-    const file = File.getById(this.id);
-    file.getFile().remove();
-  });
-  deleteMetadata('File', 'file', id);
-  sql.execute('delete from file where creator_id = $0', id);
-  sql.execute('update file set modifier_id = creator_id where modifier_id = $0', id);
-
-  // Remove and re-assign images
-  sql.retrieve('select id from image where creator_id = $0', id);
+  // Re-assign layout images
+  sql.retrieve("select id from image where creator_id = $0 and parent_type = 'Layout'", id);
   sql.traverse(function() {
     const image = Image.getById(this.id);
-    if (image.parent_type === 'Layout') {
-      if (!image.parent) return;
-      // Instead of deleting, assign layout images to another site owner
-      app.log('Assigning new creator: layout image #' + this.id);
-      const creator = getNewCreator(image.parent.site);
-      sql.execute('update image set creator_id = $0 where creator_id = $1', creator._id, id);
-    } else {
-      app.log('Removing image #' + this.id + ' from file system')
-      image.getFile().remove();
-    }
+    if (!image || !image.parent) return;
+    // Instead of deleting, assign layout images to another site owner
+    app.log('Assigning new creator: layout image #' + this.id);
+    const creator = getNewCreator(image.parent.site);
+    if (!creator) return;
+    sql.execute('update image set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  deleteMetadata('Image', 'image', id);
-  sql.execute('delete from image where creator_id = $0', id);
   sql.execute('update image set modifier_id = creator_id where modifier_id = $0', id);
 
   // Remove and re-assign skins
@@ -168,8 +192,9 @@ User.remove = function() {
     // Instead of deleting, assign skins to another site owner
     app.log('Assigning new creator: skin #' + this.id);
     const skin = Skin.getById(this.id);
-    const creator = getNewCreator(skin.layout.site);
-    sql.execute('update skin set creator_id = $0 where creator_id = $1', creator._id, id);
+    const creator = getNewCreator(skin && skin.layout && skin.layout.site);
+    if (!creator) return;
+    sql.execute('update skin set creator_id = $0 where id = $1', creator._id, this.id);
   });
   sql.execute('update skin set modifier_id = creator_id where modifier_id = $0', id);
 
@@ -179,13 +204,18 @@ User.remove = function() {
     // Instead of deleting, assign layouts to another site owner
     app.log('Assigning new creator: layout #' + this.id);
     const layout = Layout.getById(this.id);
-    const creator = getNewCreator(layout.site);
-    sql.execute('update layout set creator_id = $0 where creator_id = $1', creator._id, id);
+    const creator = getNewCreator(layout && layout.site);
+    if (!creator) return;
+    sql.execute('update layout set creator_id = $0 where id = $1', creator._id, this.id);
   });
   sql.execute('update layout set modifier_id = creator_id where modifier_id = $0', id);
 
+  if (failures > 0) {
+    throw Error('Could not remove ' + failures + ' items of account #' + id);
+  }
+
+  this.deleteMetadata();
   this.deleted = new Date();
-  this.email = String.EMPTY;
   return User.require(User.PRIVILEGED) ? this.href('edit') : root.href();
 };
 
@@ -699,13 +729,23 @@ User.prototype.timeline_action = function() {
   res.handlers.site.renderSkin('Site#page');
 };
 
+/**
+ * Makes an account unusable and lets Admin.purgeAccounts() queue it for removal.
+ * @param {String} role The role in which the account is deleted
+ */
+User.prototype.markAsDeleted = function(role) {
+  this.hash = String.EMPTY;
+  this.status = User.DELETED;
+  this.deleted = null;
+  this.deletedBy = role;
+  return;
+};
+
 User.prototype.delete_action = function() {
   if (!res.handlers.context) res.handlers.context = this;
   res.data.action = res.handlers.context.href(req.action);
   if (req.postParams.proceed) {
-    this.hash = String.EMPTY;
-    this.status = User.DELETED;
-    this.deleted = null;
+    this.markAsDeleted(this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT);
     if (this.countContributions() < 1) {
       // If an account contains no content, delete it immediately
       HopObject.prototype.delete_action.call(this);
@@ -763,6 +803,11 @@ User.prototype.update = function(data) {
       throw Error(gettext('You cannot delete a privileged account.'));
     }
 
+    // If the account is deleted once more, somebody else could be doing it
+    if (this.status === User.DELETED && this.status !== data.status) {
+      this.deletedBy = null;
+    }
+
     // Remove the corresponding job if site deletion is cancelled
     if (this.job && this.status === User.DELETED && this.status !== data.status) {
       let job = new Admin.Job(this.job);
@@ -782,6 +827,11 @@ User.prototype.update = function(data) {
 
     // A pending password reset link must not outlive a password change
     this.deleteMetadata('resetToken', 'resetTokenExpiry');
+  }
+
+  // A warning only counts for the address it was sent to
+  if (this.notified && String(this.email || '') !== String(data.email)) {
+    this.cancelPhaseOut();
   }
 
   this.email = data.email;
@@ -819,6 +869,45 @@ User.prototype.getFormOptions = function(name) {
     return User.getStatus();
   }
 }
+
+/**
+ * Remembers when the account was used the last time, but not more than once a day.
+ * This includes every way of using it: logging in, visiting a site while being logged in,
+ * using the API and resetting the password.
+ */
+User.prototype.recordAccess = function() {
+  var now = new Date;
+  if (!this.accessed || now - this.accessed >= Date.ONEDAY) {
+    this.accessed = now;
+  }
+  // The account is not inactive any more
+  if (this.notified) {
+    this.cancelPhaseOut();
+  }
+  return;
+};
+
+/**
+ * Forgets the warning of an inactive account. If it is inactive again later, there is a new warning.
+ */
+User.prototype.cancelPhaseOut = function() {
+  this.notified = null;
+  this.deletionDate = null;
+  return;
+};
+
+/**
+ * Renders the date of the last access. It is only available for the account itself and for privileged users,
+ * because it tells something about the habits of a person.
+ * @param {Object} param
+ * @param {String} format
+ */
+User.prototype.accessed_macro = function(param, format) {
+  if (this.accessed && (this === session.user || User.require(User.PRIVILEGED))) {
+    res.write(formatDate(this.accessed, param.format || format));
+  }
+  return;
+};
 
 /**
  * Enable <% user.email %> macro for privileged users only

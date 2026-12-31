@@ -651,6 +651,8 @@ function nightly() {
   app.log('***** Running nightly scripts *****');
   Admin.purgeReferrers();
   Admin.dequeue();
+  // This comes last, so accounts are not removed before the next night
+  Admin.phaseOutAccounts();
   global.nightly.lastRun = now;
   return;
 }
@@ -842,7 +844,10 @@ function file_macro(param, id, mode) {
   }
 
   if (mode === 'url') {
-    res.write(file.getUrl());
+    // The page of a deleted file tells who has removed it
+    res.write(file.isDeleted() ? file.href() : file.getUrl());
+  } else if (file.isDeleted()) {
+    file.renderSkin('$File#deleted');
   } else {
     if (mode === 'player') {
       param.skin = file.contentType.split('/')[0];
@@ -873,8 +878,12 @@ function image_macro(param, id, mode) {
     image = HopObject.getFromPath(id, 'images');
   }
 
-  if (!image && param.fallback) {
-    image = HopObject.getFromPath(param.fallback, 'images');
+  // Default images are no HopObjects
+  var isDeleted = image instanceof HopObject && image.isDeleted();
+
+  if ((!image || isDeleted) && param.fallback) {
+    image = HopObject.getFromPath(param.fallback, 'images') || image;
+    isDeleted = image instanceof HopObject && image.isDeleted();
   }
 
   if (!image) {
@@ -894,10 +903,11 @@ function image_macro(param, id, mode) {
     break;
     case 'thumbnail':
     case 'popup':
-    var url = param.link || image.getUrl();
+    // Browsers do not open the generated image of a placeholder, but its page tells who has removed it
+    var url = param.link || (isDeleted ? image.href() : image.getUrl());
     html.openTag('a', {href: url});
     // FIXME: Bloody popups belong to compatibility layer
-    if (mode === 'popup') {
+    if (mode === 'popup' && !isDeleted) {
       param.onclick = 'javascript: openPopup(\'' + url + '\', ' + image.width + ', ' + image.height + '); return false;';
     }
     image.thumbnail_macro(param);
@@ -906,7 +916,7 @@ function image_macro(param, id, mode) {
     case 'box':
     // Default Images do not provide the renderSkin() method
     if (image.renderSkin) {
-      if (!param.link) param.link = image.getUrl();
+      if (!param.link) param.link = isDeleted ? image.href() : image.getUrl();
       image.renderSkin(param.skin || '$Image#embed', param);
     }
     break;
@@ -939,10 +949,10 @@ function poll_macro(param, id, mode) {
     case 'link':
     html.link({
       href: poll.href(poll.status === Poll.CLOSED ? 'result' : '')
-    }, poll.question);
+    }, poll.isDeleted() ? poll.getPlaceholderText() : poll.question);
     break;
     default:
-    poll.renderSkin('$Poll#embed');
+    poll.renderSkin(poll.isDeleted() ? '$Poll#deleted' : '$Poll#embed');
   }
   return;
 }
@@ -972,24 +982,13 @@ function list_macro(param, id, limit) {
   var collection = [];
   var max = Math.min(limit || 25, 100);
 
-  var commentFilter = function(item) {
-    if (item.story.status !== Story.CLOSED &&
-        item.site.commentMode !== Site.DISABLED &&
-        item.story.commentMode !== Story.CLOSED) {
-      return true;
-    }
-    return false;
-  }
-
   if (id === 'sites') {
     collection = root.sites.list(0, max);
     skin = 'Site#preview';
   } else if (id === 'updates') {
     collection = root.updates.list(0, max).map(function (site) {
       // The newest entry can be a comment of a closed story
-      return listMatching(site.stories.union, 1, function(item) {
-        return item.constructor !== Comment || commentFilter(item);
-      })[0];
+      return site.stories.getFeedItems(1)[0];
     });
     skin = 'Story#preview';
   } else {
@@ -1020,7 +1019,7 @@ function list_macro(param, id, limit) {
       case 'comments':
       if (site.commentMode !== Site.DISABLED) {
         collection = listMatching(site.stories.comments, max, function(item) {
-          return item.getPermission('main');
+          return item.isListed() && item.getPermission('main');
         });
         skin = 'Story#preview';
       }
@@ -1034,7 +1033,7 @@ function list_macro(param, id, limit) {
       break;
 
       case 'images':
-      collection = site.images.list(0, max);
+      collection = site.images.available.list(0, max);
       skin = 'Image#preview';
       break;
 
@@ -1043,9 +1042,8 @@ function list_macro(param, id, limit) {
       return;
 
       case 'postings':
-      collection = listMatching(site.stories.union, max, function(item) {
-        return item.getPermission('main') &&
-            (item.constructor !== Comment || commentFilter(item));
+      collection = site.stories.getFeedItems(max).filter(function(item) {
+        return item.getPermission('main');
       });
       skin = 'Story#preview';
       break;
@@ -1195,7 +1193,7 @@ function random_macro(param, type, mode) {
     case 'image':
     case 'images':
     var images = param.gallery ? site.images.galleries.get(param.gallery) :
-        site.images;
+        site.images.available;
     var image = images && images.get(getRandom(images.size()));
     if (image) {
       param.gallery && (image = image.tagged);
@@ -1603,7 +1601,12 @@ function sendMail(recipient, subject, body, options) {
   if (options.footer !== false) { // It is the exception to have no footer
     mail.addText(renderSkinAsString('$Global#mailFooter'));
   }
-  mail.queue();
+  if (options.immediate) {
+    // The status only tells whether sending has failed if the mail is not queued
+    mail.send();
+  } else {
+    mail.queue();
+  }
   return mail.status;
 }
 

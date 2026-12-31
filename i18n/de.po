@@ -152,6 +152,66 @@ msgstr "Alle Skins"
 msgid "All of this will be deleted irreversibly."
 msgstr "All das wird unwiderruflich gelöscht werden."
 
+#: Admin/phase-out.js
+msgid "Account Phase-Out"
+msgstr "Automatisches Löschen von Konten"
+
+#: Admin/phase-out.js
+msgid "Without Content"
+msgstr "Ohne Inhalte"
+
+#: Admin/phase-out.js
+msgid "Inactivity Period"
+msgstr "Inaktivitätsfrist"
+
+#: Admin/phase-out.js
+msgid "Inactive Accounts"
+msgstr "Inaktive Konten"
+
+#: Admin/phase-out.js
+msgid "Show inactive accounts"
+msgstr "Inaktive Konten anzeigen"
+
+#: Admin/phase-out.js
+msgid "Last Used"
+msgstr "Zuletzt verwendet"
+
+#: Admin/phase-out.js
+msgid "Deletion Date"
+msgstr "Löschdatum"
+
+#: Admin/phase-out.js
+msgid "Accounts without an e-mail address are deleted without a warning."
+msgstr "Konten ohne E-Mail-Adresse werden ohne Warnung gelöscht."
+
+#: Admin/phase-out.js
+msgid "Please define an inactivity period in the settings first."
+msgstr "Bitte zuerst in den Einstellungen eine Inaktivitätsfrist festlegen."
+
+#: Admin/phase-out.js
+msgid "Accounts which have not been used for {0}:"
+msgstr "Konten, die seit {0} nicht verwendet wurden:"
+
+#: Admin/phase-out.js
+msgid "{0} without content, {1} altogether."
+msgstr "{0} ohne Inhalte, {1} insgesamt."
+
+#: Admin/phase-out.js
+msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
+msgstr "Privilegierte, vertrauenswürdige und gesperrte Konten sind nicht betroffen, ebenso wenig alleinige Eigentümerinnen von Websites mit Inhalten anderer."
+
+#: Admin/phase-out.js
+msgid "[{0}] Warning: Account will be deleted"
+msgstr "[{0}] Warnung: Konto wird gelöscht"
+
+#: Admin/phase-out.js
+msgid "Your account at {0} has not been used for a long time. It will be deleted in {1}, including all of its content."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird in {1} gelöscht, einschließlich aller Inhalte."
+
+#: Admin/phase-out.js
+msgid "If you want to keep your account, just log in before then:"
+msgstr "Wenn Sie das Konto behalten möchten, melden Sie sich einfach vorher an:"
+
 #: Root/$Root.skin:62
 msgid "An error occurred while processing your request."
 msgstr "Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten."
@@ -838,6 +898,11 @@ msgstr "Zuletzt geändert von {0} am {1}"
 #, java-format
 msgid "Last modified on {0}"
 msgstr "Zuletzt geändert am {0}"
+
+#: User/$User.skin:188
+#, java-format
+msgid "Last used on {0}"
+msgstr "Zuletzt verwendet am {0}"
 
 #: Site/$Site.skin:389
 #, java-format
@@ -1917,9 +1982,87 @@ msgstr ""
 msgid "This comment was removed by the author."
 msgstr "Dieser Kommentar wurde von der Autorin gelöscht."
 
+#: Comment/Comment.js
+msgid "This comment was removed by a moderator."
+msgstr "Dieser Kommentar wurde von der Moderation gelöscht."
+
+#: Comment/Comment.js
+msgid "This comment was removed by the management."
+msgstr "Dieser Kommentar wurde von der Direktion gelöscht."
+
 #: Comment/Comment.js:294
 msgid "This comment was removed."
 msgstr "Dieser Kommentar wurde gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed by the author."
+msgstr "Dieser Beitrag wurde von der Autorin gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed by a moderator."
+msgstr "Dieser Beitrag wurde von der Moderation gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed by the management."
+msgstr "Dieser Beitrag wurde von der Direktion gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed."
+msgstr "Dieser Beitrag wurde gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed by the author."
+msgstr "Dieses Bild wurde von der Autorin gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed by a moderator."
+msgstr "Dieses Bild wurde von der Moderation gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed by the management."
+msgstr "Dieses Bild wurde von der Direktion gelöscht."
+
+#: Image/Image.js
+msgid "This image was removed."
+msgstr "Dieses Bild wurde gelöscht."
+
+#: File/File.js
+msgid "This file was removed by the author."
+msgstr "Diese Datei wurde von der Autorin gelöscht."
+
+#: File/File.js
+msgid "This file was removed by a moderator."
+msgstr "Diese Datei wurde von der Moderation gelöscht."
+
+#: File/File.js
+msgid "This file was removed by the management."
+msgstr "Diese Datei wurde von der Direktion gelöscht."
+
+#: File/File.js
+msgid "This file was removed."
+msgstr "Diese Datei wurde gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed by the author."
+msgstr "Diese Umfrage wurde von der Autorin gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed by a moderator."
+msgstr "Diese Umfrage wurde von der Moderation gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed by the management."
+msgstr "Diese Umfrage wurde von der Direktion gelöscht."
+
+#: Poll/Poll.js
+msgid "This poll was removed."
+msgstr "Diese Umfrage wurde gelöscht."
+
+#: Story/Story.js
+msgid "You are about to delete a removed story and its comment."
+msgid_plural "You are about to delete a removed story and its {0} comments."
+msgstr[0] "Sie sind dabei, einen gelöschten Beitrag und seinen Kommentar zu löschen."
+msgstr[1] "Sie sind dabei, einen gelöschten Beitrag und seine {0} Kommentare zu löschen."
 
 #: Image/Image.js:296
 msgid "This does not seem to be a valid JPG, PNG or GIF image."

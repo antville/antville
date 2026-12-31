@@ -132,6 +132,39 @@
          </div>
       </div>
    </fieldset>
+   <fieldset class='uk-margin-top' x-data='{ accountPhaseOutMode: "<% root.accountPhaseOutMode default=disabled %>" }'>
+      <legend><% gettext 'Account Phase-Out' %></legend>
+      <div class='uk-form-row'>
+         <label class='uk-form-label' for='accountPhaseOutMode'>
+            <% gettext Mode %>
+         </label>
+         <div class='uk-form-controls'>
+            <% root.select accountPhaseOutMode x-model='accountPhaseOutMode' %>
+         </div>
+      </div>
+      <div class='uk-form-row'>
+         <label class='uk-form-label' for='accountInactivityPeriod'>
+            <% gettext 'Inactivity Period' %>
+         </label>
+         <div class='uk-form-controls'>
+            <% root.input accountInactivityPeriod class=uk-width-1-6 type=number min=1 %> <% gettext days %>
+         </div>
+      </div>
+      <div class='uk-form-row'>
+         <label class='uk-form-label' for='accountGracePeriod'>
+            <% gettext 'Grace Period' %>
+         </label>
+         <div class='uk-form-controls'>
+            <% root.input accountGracePeriod class=uk-width-1-6 type=number min=1 %> <% gettext days %>
+         </div>
+      </div>
+      <div class='uk-form-row'>
+         <p class='uk-form-help-block'>
+            <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
+         </p>
+         <% admin.link phaseout <% gettext 'Show inactive accounts' %> %>
+      </div>
+   </fieldset>
    <div class='uk-margin-top'>
       <button class='uk-button uk-button-primary' type="submit" id="submit" name="save" value="1">
          <% gettext Save %>
@@ -422,3 +455,28 @@
 <% #privilegedUser %>
 <div class='uk-badge'><% gettext Privileged %></div>
 
+<% #phaseOutMissing %>
+<h1><% response.title %></h1>
+<p><% gettext 'Please define an inactivity period in the settings first.' %></p>
+
+<% #phaseOut %>
+<h1><% response.title %></h1>
+<p>
+   <% gettext 'Accounts which have not been used for {0}:' <% ngettext '{0} day' '{0} days' <% response.days %> %> %>
+   <% gettext '{0} without content, {1} altogether.' <% response.withoutContent %> <% response.all %> %>
+   <% gettext 'Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others.' %>
+   <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
+</p>
+<table class='uk-table uk-table-striped uk-table-hover uk-table-condensed'>
+   <thead>
+      <tr>
+         <th><% gettext Name %></th>
+         <th><% gettext Registered %></th>
+         <th><% gettext 'Last Used' %></th>
+         <th><% gettext 'Deletion Date' %></th>
+      </tr>
+   </thead>
+   <tbody>
+      <% response.list %>
+   </tbody>
+</table>

@@ -12,7 +12,9 @@
 <article class='uk-article'>
    <% story.link main <% story.title prefix="<h1 class='uk-article-title'>" suffix="</h1>" default=' ' %> %>
    <div class='uk-article-meta uk-margin-bottom'>
-      <% gettext 'Posted by {0} at {1}' <% story.creator %> <% story.created time %> %>
+      <% if <% story.creator %> is null then <% story.created time %> else
+         <% gettext 'Posted by {0} at {1}' <% story.creator %> <% story.created time %> %>
+      %>
       <% story.tags link prefix=<% gettext 'in' suffix=' ' %> %>
    </div>
    <% story.text | story.format markdown %>

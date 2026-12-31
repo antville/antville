@@ -37,6 +37,12 @@ this.handleMetadata('fileName');
 File.add = function(data, site, user) {
   site || (site = res.handlers.site);
   user || (user = session.user);
+  var placeholder = HopObject.getPlaceholder(data, site.files, user);
+  if (placeholder) {
+    placeholder.replacePlaceholder(data, user);
+    placeholder.requests = 0;
+    return placeholder;
+  }
   var file = new File;
   file.site = site;
   file.requests = 0;
@@ -48,16 +54,43 @@ File.add = function(data, site, user) {
 }
 
 /**
- *
+ * Removes a file and its data. It stays as a placeholder because it could be embedded anywhere;
+ * deleting the placeholder removes it completely.
+ * @param {Object} [options] The submitted form data
+ * @param {String} [role] The role of the user deleting the file
+ * @returns {String}
+ * @see HopObject#leavePlaceholder
  */
-File.remove = function() {
-  if (this.constructor === File) {
-    this.getFile().remove();
-    this.deleteMetadata();
-    this.remove();
+File.remove = function(options, role) {
+  if (this.constructor !== File) {
+    return;
   }
+  if (String(this.site.import_id) === String(this._id)) {
+    // This file is waiting for being imported, so nobody is embedding it
+    this.removeCompletely();
+    return;
+  }
+  if (!this.isDeleted()) {
+    this.getFile().remove();
+    this.leavePlaceholder(role);
+    return this.site.files.href();
+  }
+  this.deleteMetadata();
+  this.remove();
   return;
 }
+
+/**
+ * Removes a file without leaving a placeholder, e.g. if it was only uploaded for an import.
+ */
+File.prototype.removeCompletely = function() {
+  if (!this.isDeleted()) {
+    this.getFile().remove();
+  }
+  this.deleteMetadata();
+  this.remove();
+  return;
+};
 
 /**
  *
@@ -171,6 +204,17 @@ File.prototype.constructor = function() {
  * @return {Boolean}
  */
 File.prototype.getPermission = function(action) {
+  if (this.isDeleted()) {
+    switch (action) {
+      case '.':
+      case 'main':
+      return true;
+
+      case 'delete':
+      return this.mayRemovePlaceholder();
+    }
+    return false;
+  }
   switch (action) {
     case '.':
     case 'main':
@@ -186,6 +230,14 @@ File.prototype.getPermission = function(action) {
 }
 
 File.prototype.main_action = function() {
+  if (this.isDeleted()) {
+    res.status = 410; // Gone
+    this.site.renderPage({
+      title: this.getPlaceholderText(),
+      body: this.renderSkinAsString('$File#deletedPage')
+    });
+    return;
+  }
   if (Membership.require(Membership.SUBSCRIBER) &&
       User.require(User.REGULAR)) {
     this.requests += 1;
@@ -266,7 +318,9 @@ File.prototype.update = function(data) {
       if (!mime) {
         throw Error(gettext('Could not fetch the file from the given URL.'));
       }
-    } else if (this.isTransient()) {
+    }
+    // A placeholder needs a new file, too
+    if (mime.contentLength < 1 && (this.isTransient() || this.isDeleted())) {
       throw Error(gettext('There was nothing to upload. Please be sure to choose a file.'));
     }
   }
@@ -307,6 +361,48 @@ File.prototype.update = function(data) {
   this.touch();
   return;
 }
+
+/**
+ * @returns {String} The text displayed instead of a deleted file
+ */
+File.prototype.getPlaceholderText = function() {
+  switch (this.getDeletedBy()) {
+    case HopObject.AUTHOR:
+      return gettext('This file was removed by the author.');
+    case HopObject.MODERATOR:
+      return gettext('This file was removed by a moderator.');
+    case HopObject.MANAGEMENT:
+      return gettext('This file was removed by the management.');
+    default:
+      return gettext('This file was removed.');
+  }
+};
+
+/**
+ * Writes the text displayed instead of a deleted file.
+ */
+File.prototype.placeholder_macro = function() {
+  if (this.isDeleted()) {
+    res.write(this.getPlaceholderText());
+  }
+  return;
+};
+
+/**
+ *
+ */
+File.prototype.creator_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.creator_macro.apply(this, arguments);
+};
+
+/**
+ *
+ */
+File.prototype.modifier_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.modifier_macro.apply(this, arguments);
+};
 
 /**
  *

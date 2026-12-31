@@ -140,6 +140,66 @@ msgstr ""
 msgid "All of this will be deleted irreversibly."
 msgstr ""
 
+#: Admin/phase-out.js
+msgid "Account Phase-Out"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Without Content"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Inactivity Period"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Inactive Accounts"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Show inactive accounts"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Last Used"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Deletion Date"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Accounts without an e-mail address are deleted without a warning."
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Please define an inactivity period in the settings first."
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Accounts which have not been used for {0}:"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "{0} without content, {1} altogether."
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others."
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "[{0}] Warning: Account will be deleted"
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "Your account at {0} has not been used for a long time. It will be deleted in {1}, including all of its content."
+msgstr ""
+
+#: Admin/phase-out.js
+msgid "If you want to keep your account, just log in before then:"
+msgstr ""
+
 #: Root/$Root.skin:62
 msgid "An error occurred while processing your request."
 msgstr ""
@@ -782,6 +842,11 @@ msgstr ""
 #: User/$User.skin:185
 #, java-format
 msgid "Last modified on {0}"
+msgstr ""
+
+#: User/$User.skin:188
+#, java-format
+msgid "Last used on {0}"
 msgstr ""
 
 #: Site/$Site.skin:389
@@ -1797,9 +1862,87 @@ msgstr ""
 msgid "This comment was removed by the author."
 msgstr ""
 
+#: Comment/Comment.js
+msgid "This comment was removed by a moderator."
+msgstr ""
+
+#: Comment/Comment.js
+msgid "This comment was removed by the management."
+msgstr ""
+
 #: Comment/Comment.js:293
 msgid "This comment was removed."
 msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed by the author."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed by a moderator."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed by the management."
+msgstr ""
+
+#: Story/Story.js
+msgid "This story was removed."
+msgstr ""
+
+#: Image/Image.js
+msgid "This image was removed by the author."
+msgstr ""
+
+#: Image/Image.js
+msgid "This image was removed by a moderator."
+msgstr ""
+
+#: Image/Image.js
+msgid "This image was removed by the management."
+msgstr ""
+
+#: Image/Image.js
+msgid "This image was removed."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed by the author."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed by a moderator."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed by the management."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed."
+msgstr ""
+
+#: Poll/Poll.js
+msgid "This poll was removed by the author."
+msgstr ""
+
+#: Poll/Poll.js
+msgid "This poll was removed by a moderator."
+msgstr ""
+
+#: Poll/Poll.js
+msgid "This poll was removed by the management."
+msgstr ""
+
+#: Poll/Poll.js
+msgid "This poll was removed."
+msgstr ""
+
+#: Story/Story.js
+msgid "You are about to delete a removed story and its comment."
+msgid_plural "You are about to delete a removed story and its {0} comments."
+msgstr[0] ""
+msgstr[1] ""
 
 #: Image/Image.js:295
 msgid "This does not seem to be a valid JPG, PNG or GIF image."

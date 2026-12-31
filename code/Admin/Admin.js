@@ -166,8 +166,20 @@ Admin.dequeue = function() {
       } catch (ex) {
         app.log('Failed to process job ' + job + ' due to ' + ex);
         app.debug(ex.rhinoException);
+        if (job.method === 'remove' && job.target.constructor === User) {
+          // Let Admin.purgeAccounts() queue the account again
+          job.target.job = null;
+        }
       } finally {
-        job.remove(true);
+        try {
+          // Store the result first: if this is interrupted, the job needs to be processed again
+          res.commit();
+          job.remove(true);
+        } catch (ex) {
+          // Discard the changes, so they do not block the jobs behind this one
+          app.log('Failed to store the result of job file ' + jobs[i].name + ' due to ' + ex);
+          res.rollback();
+        }
       }
     }
   }
@@ -632,6 +644,9 @@ Admin.prototype.users_action = function() {
  */
 Admin.prototype.update = function(data) {
   root.map({
+    accountGracePeriod: data.accountGracePeriod,
+    accountInactivityPeriod: data.accountInactivityPeriod,
+    accountPhaseOutMode: data.accountPhaseOutMode,
     creationScope: data.creationScope,
     creationDelay: data.creationDelay,
     loginScope: data.loginScope,
@@ -791,7 +806,7 @@ Admin.prototype.renderActivity = function (item, skin) {
       item.thumbnail_macro({'class': 'uk-thumbnail'}, 'thumbnail');
       return res.pop();
       case Poll:
-      return item.question;
+      return item.isDeleted() ? item.getPlaceholderText() : item.question;
     }
   }
 
