@@ -19,7 +19,8 @@
  * @fileOverview Automatic deletion of accounts nobody has used for a long time.
  *
  * Every night, the owners of inactive accounts are warned by e-mail. If they do not use their account
- * within the grace period, it is deleted. An account is never deleted without a warning.
+ * within the grace period, it is deleted. Accounts without an e-mail address cannot be warned, but they are
+ * deleted after the same periods.
  */
 
 /**
@@ -30,7 +31,7 @@
 Admin.getAccountPhaseOutModes = defineConstants(Admin, markgettext('Disabled'), markgettext('Without Content'), markgettext('All'));
 
 /**
- * The maximum amount of warnings sent per night, because mail providers limit the amount of e-mails.
+ * The maximum amount of accounts warned per night, because mail providers limit the amount of e-mails.
  * @constant
  */
 Admin.MAXPHASEOUTMAILS = parseInt(getProperty('phaseOutMailLimit', 50), 10);
@@ -39,7 +40,7 @@ Admin.MAXPHASEOUTMAILS = parseInt(getProperty('phaseOutMailLimit', 50), 10);
  * Defines which accounts are affected. All of the conditions are part of the query, so accounts which are
  * not affected do not need to be loaded.
  *
- * Only regular accounts with an e-mail address are affected, but not privileged, trusted or blocked ones.
+ * Only regular accounts are affected, but not privileged, trusted or blocked ones.
  * @param {String} mode
  * @param {Number} days The amount of days an account needs to be inactive
  * @returns {String} The part of the query following `from`
@@ -47,7 +48,6 @@ Admin.MAXPHASEOUTMAILS = parseInt(getProperty('phaseOutMailLimit', 50), 10);
 Admin.getInactiveAccountsQuery = function(mode, days) {
   var date = new Date(Date.now() - days * Date.ONEDAY).format('yyyy-MM-dd HH:mm:ss');
   var query = ["account where account.status = 'regular'",
-      "account.email is not null and account.email <> ''",
       "coalesce(account.accessed, account.modified) < '" + date + "'"];
 
   if (mode === Admin.WITHOUTCONTENT) {
@@ -197,6 +197,7 @@ Admin.deleteWarnedAccounts = function(warned, mode, days) {
 };
 
 /**
+ * Announces the deletion of inactive accounts. Without an e-mail address, only the grace period starts.
  * @param {String} mode
  * @param {Number} days
  * @param {Number} gracePeriod The amount of days until the accounts are deleted
@@ -210,16 +211,19 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
   res.handlers.site = root;
   Admin.getInactiveAccounts(mode, days, Admin.MAXPHASEOUTMAILS, false).some(function(user) {
     try {
-      var status = sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
-          user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}), {immediate: true});
-      if (status > 0) {
-        throw Error('mail status ' + status);
+      var hasEmail = Boolean(user.email && user.email.trim());
+      if (hasEmail) {
+        var status = sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
+            user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}), {immediate: true});
+        if (status > 0) {
+          throw Error('mail status ' + status);
+        }
+        failures = 0;
       }
       user.notified = new Date;
       user.deletionDate = new Date(Date.now() + gracePeriod * Date.ONEDAY);
       user.deleteMetadata('warningFailed');
-      failures = 0;
-      app.log('Warned inactive account ' + user.name);
+      app.log((hasEmail ? 'Warned inactive account ' : 'Could not warn inactive account without e-mail address ') + user.name);
     } catch (ex) {
       // This account has to wait for the others next time, so it does not use up the limit every night
       user.setMetadata('warningFailed', new Date);

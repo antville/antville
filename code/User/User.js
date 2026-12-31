@@ -829,6 +829,11 @@ User.prototype.update = function(data) {
     this.deleteMetadata('resetToken', 'resetTokenExpiry');
   }
 
+  // A warning only counts for the address it was sent to
+  if (this.notified && String(this.email || '') !== String(data.email)) {
+    this.cancelPhaseOut();
+  }
+
   this.email = data.email;
   this.url = data.url;
   if (this === session.user) this.touch();

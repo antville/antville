@@ -197,8 +197,12 @@ msgid "Last Used"
 msgstr "Zuletzt verwendet"
 
 #: Admin/phase-out.js
-msgid "Warned"
-msgstr "Gewarnt"
+msgid "Deletion Date"
+msgstr "Löschdatum"
+
+#: Admin/phase-out.js
+msgid "Accounts without an e-mail address are deleted without a warning."
+msgstr "Konten ohne E-Mail-Adresse werden ohne Warnung gelöscht."
 
 #: Admin/phase-out.js
 msgid "Please define an inactivity period in the settings first."

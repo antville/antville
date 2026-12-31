@@ -159,6 +159,9 @@
          </div>
       </div>
       <div class='uk-form-row'>
+         <p class='uk-form-help-block'>
+            <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
+         </p>
          <% admin.link phaseout <% gettext 'Show inactive accounts' %> %>
       </div>
    </fieldset>
@@ -462,6 +465,7 @@
    <% gettext 'Accounts which have not been used for {0}:' <% ngettext '{0} day' '{0} days' <% response.days %> %> %>
    <% gettext '{0} without content, {1} altogether.' <% response.withoutContent %> <% response.all %> %>
    <% gettext 'Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others.' %>
+   <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
 </p>
 <table class='uk-table uk-table-striped uk-table-hover uk-table-condensed'>
    <thead>
@@ -469,7 +473,7 @@
          <th><% gettext Name %></th>
          <th><% gettext Registered %></th>
          <th><% gettext 'Last Used' %></th>
-         <th><% gettext Warned %></th>
+         <th><% gettext 'Deletion Date' %></th>
       </tr>
    </thead>
    <tbody>
