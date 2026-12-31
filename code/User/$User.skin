@@ -216,6 +216,13 @@ else
    <td><% user.link edit <% user.name %> %></td>
    <td><% user.created short %></td>
    <td><% user.accessed short default='–' %></td>
+</tr>
+
+<% #scheduled %>
+<tr>
+   <td><% user.link edit <% user.name %> %></td>
+   <td><% user.created short %></td>
+   <td><% user.accessed short default='–' %></td>
    <td><% user.deletionDate | format short default='–' %></td>
 </tr>
 

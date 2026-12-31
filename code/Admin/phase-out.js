@@ -271,7 +271,11 @@ Admin.prototype.phaseout_action = function() {
     res.data.isAll = mode === Admin.ALL ? true : null;
     res.data.isSilent = root.accountPhaseOutWarning === Admin.NONE ? true : null;
     res.data.limit = accounts.total > limit ? limit : null;
-    res.data.list = renderList(accounts, '$User#inactive');
+    // Without any scheduled deletion the column would be empty
+    res.data.isScheduled = accounts.some(function(user) {
+      return user.deletionDate;
+    }) ? true : null;
+    res.data.list = renderList(accounts, res.data.isScheduled ? '$User#scheduled' : '$User#inactive');
   }
   res.data.body = this.renderSkinAsString(days > 0 ? '$Admin#phaseOut' : '$Admin#phaseOutMissing');
   root.renderSkin('Site#page');
