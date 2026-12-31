@@ -9,6 +9,11 @@ var tests = [
   'testSharedSiteStays',
   'testEverySiteGoesToItsOwnOwner',
   'testAccountData',
+  'testExports',
+  'testVotes',
+  'testContentWithoutSite',
+  'testFailedSiteIsRemovedLater',
+  'testStrictSql',
   'testRoleOfManagement',
   'testFailedJobIsRepeated',
   'testOrphanedComments',
@@ -170,11 +175,16 @@ var testOwnSiteIsRemoved = function() {
     return image._id;
   };
 
-  // The site was already removed earlier, but the image of its layout is still there
+  // Sites removed earlier have left the images of their layouts behind
   addOwnSite();
   var images = [addLayoutImage()];
+  new Sql({strict: true}).execute('update image set parent_id = 2000000000 where id = $0', images[0]);
+  Image.getById(images[0]).invalidate();
+  addLayoutImage();
   Site.remove.call(ownSite);
   res.commit();
+  // Now this only applies to the first one
+  assertEqual(count("image where parent_type = 'Layout' and creator_id = $0", users.author._id), 1);
   assertEqual(count('image where id = $0', images[0]), 1);
 
   var id = addOwnSite();
@@ -243,6 +253,153 @@ var testEverySiteGoesToItsOwnOwner = function() {
   });
   res.commit();
   assertEqual(results.join(' '), 'true,true,true,true true,true,true,true');
+};
+
+var countRows = function(source) {
+  var result = 0;
+  var sql = new Sql({strict: true});
+  sql.retrieve('select count(*) as total from ' + source);
+  sql.traverse(function() {
+    result = Number(this.total);
+  });
+  return result;
+};
+
+// Everything in the export can be downloaded by anybody knowing the URL
+var testExports = function() {
+  var getArchive = function(url) {
+    return new java.io.File(app.appsProperties['static'] + '/export', String(url).split('/').pop());
+  };
+  var countTempDirs = function() {
+    return new java.io.File(java.lang.System.getProperty('java.io.tmpdir')).list().filter(function(name) {
+      return name.startsWith('account-test-');
+    }).length;
+  };
+  var amount = countTempDirs();
+  addOwnSite();
+  Exporter.run(users.author, users.author);
+  Exporter.run(ownSite, users.author);
+  res.commit();
+  assertEqual(countTempDirs(), amount);
+  var archives = [getArchive(users.author['export']), getArchive(ownSite['export'])];
+  archives.forEach(function(archive) {
+    assertTrue(archive.isFile());
+  });
+  removeAccount();
+  archives.forEach(function(archive) {
+    assertFalse(archive.exists());
+  });
+};
+
+var testVotes = function() {
+  as(users.owner);
+  var poll = Poll.add({question: 'Question', title_array: ['Yes', 'No'], save: Poll.OPEN}, site);
+  res.commit();
+  [users.author, users.reader].forEach(function(user) {
+    as(user);
+    poll.vote({choice: poll.get(0)._id});
+  });
+  res.commit();
+  assertEqual(poll.votes.size(), 2);
+  removeAccount();
+  assertEqual(countRows('vote where creator_id = ' + users.author._id), 0);
+  assertEqual(countRows('vote where poll_id = ' + poll._id), 1);
+  assertEqual(poll.votes.size(), 1);
+};
+
+// There is content of sites which were removed incompletely a long time ago
+var testContentWithoutSite = function() {
+  var MISSING = 2000000000;
+  addOwnSite();
+  as(users.author);
+  var poll = Poll.add({question: 'Question', title_array: ['Yes', 'No'], save: Poll.OPEN}, site);
+  var story = Story.add({title: 'Title', text: 'Text'}, site, users.author);
+  var file = File.add({file: getMime('orphan.png'), name: 'orphan'}, site, users.author);
+  var image = Image.add({file: getMime('orphan.png'), name: 'orphan', tags: 'orphan'}, site, users.author);
+  res.commit();
+  as(users.reader);
+  poll.vote({choice: poll.get(0)._id});
+  res.commit();
+  // Removed objects do not have an ID any more
+  var layout = ownSite.layout._id, pollId = poll._id, imageId = image._id;
+  var sql = new Sql({strict: true});
+  sql.execute('update content set site_id = $0 where id = $1', MISSING, story._id);
+  sql.execute('update poll set site_id = $0 where id = $1', MISSING, poll._id);
+  sql.execute('update file set site_id = $0 where id = $1', MISSING, file._id);
+  sql.execute('update image set parent_id = $0 where id = $1', MISSING, image._id);
+  sql.execute('update layout set site_id = $0 where id = $1', MISSING, layout);
+  res.commit();
+  var items = [['content', 'Story', story._id], ['poll', 'Poll', poll._id], ['file', 'File', file._id], ['image', 'Image', image._id], ['layout', 'Layout', layout]];
+  [poll, story, file, image, ownSite.layout].forEach(function(item) {
+    item.invalidate();
+  });
+  removeAccount();
+  items.forEach(function(item) {
+    assertEqual(countRows(item[0] + ' where id = ' + item[2]), 0);
+    assertEqual(countRows("metadata where parent_type = '" + item[1] + "' and parent_id = " + item[2]), 0);
+  });
+  assertEqual(countRows('vote where poll_id = ' + pollId), 0);
+  assertEqual(countRows('choice where poll_id = ' + pollId), 0);
+  assertEqual(countRows("tag_hub where tagged_type = 'Image' and tagged_id = " + imageId), 0);
+  assertTrue(Boolean(users.author.deleted));
+};
+
+var testFailedSiteIsRemovedLater = function() {
+  var id = addOwnSite();
+  as(users.author);
+  Story.add({title: 'Title', text: 'Text'}, ownSite, users.author);
+  Story.add({title: 'Title', text: 'Text'}, site, users.author);
+  res.commit();
+  var removeArchive = Exporter.removeArchive;
+  var error;
+  // This is one of the last steps of removing a site
+  Exporter.removeArchive = function(url) {
+    if (url === 'made-up') {
+      throw Error('Made-up error');
+    }
+  };
+  ownSite['export'] = 'made-up';
+  res.commit();
+  try {
+    removeAccount();
+  } catch (ex) {
+    error = ex;
+  } finally {
+    Exporter.removeArchive = removeArchive;
+  }
+  res.commit();
+  assertEqual(String(error), 'Error: Could not remove 1 items of account #' + users.author._id);
+  assertFalse(Boolean(users.author.deleted));
+  // The site can be found again, and everything else is gone
+  assertEqual(countRows('site where id = ' + id), 1);
+  assertEqual(countRows("membership where role = 'owner' and site_id = " + id), 1);
+  assertEqual(countRows('content where site_id = ' + site._id + ' and creator_id = ' + users.author._id), 0);
+  // The next attempt removes the rest
+  removeAccount();
+  assertEqual(countRows('site where id = ' + id), 0);
+  assertEqual(countRows('content where site_id = ' + id), 0);
+  assertTrue(Boolean(users.author.deleted));
+};
+
+var testStrictSql = function() {
+  var getError = function(options, method) {
+    try {
+      var sql = new Sql(options);
+      if (method === 'execute') {
+        sql.execute('delete from missing_table');
+      } else {
+        sql.retrieve('select id from missing_table');
+        sql.traverse(function() {});
+      }
+    } catch (ex) {
+      return String(ex);
+    }
+    return null;
+  };
+  ['execute', 'retrieve'].forEach(function(method) {
+    assertNull(getError({}, method));
+    assertNotNull(getError({strict: true}, method));
+  });
 };
 
 var testAccountData = function() {

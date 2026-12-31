@@ -87,6 +87,17 @@ User.remove = function() {
   const role = this.deletedBy || HopObject.MANAGEMENT;
   let failures = 0;
 
+  // The site was removed, but not all of its content, so there is nobody left who could depend on it
+  const removeOrphan = item => {
+    if (item.constructor === Poll) {
+      sql.execute('delete from vote where poll_id = $0', item._id);
+      sql.execute('delete from choice where poll_id = $0', item._id);
+    }
+    sql.execute("delete from tag_hub where tagged_type = '$0' and tagged_id = $1", item.constructor.name, item._id);
+    item.deleteMetadata();
+    item.remove();
+  };
+
   const removeContent = (Prototype, table, filter) => {
     const ids = [];
     // Start with the most recent content, so replies are removed before the comments they belong to
@@ -98,9 +109,14 @@ User.remove = function() {
     ids.forEach((itemId, index) => {
       const item = Prototype.getById(itemId);
       // Removing a placeholder would also remove the content of others
-      if (item && !item.isDeleted()) {
+      const isOrphan = item && !(Prototype === Image ? item.parent : item.site);
+      if (item && (isOrphan || !item.isDeleted())) {
         try {
-          Prototype.remove.call(item, null, role);
+          if (!isOrphan) {
+            Prototype.remove.call(item, null, role);
+          } else {
+            removeOrphan(item);
+          }
         } catch (ex) {
           // A single broken item must not keep all the others from being removed
           failures += 1;
@@ -126,10 +142,13 @@ User.remove = function() {
     return owner ? owner.creator : null;
   };
 
-  const sql = new Sql();
+  // Nothing may fail silently, because the account counts as completely deleted at the end
+  const sql = new Sql({strict: true});
   const id = this._id;
 
   app.log('Removing data from account #' + id);
+
+  Exporter.removeArchive(this.export);
 
   // Personal data goes first; the role and the job are still needed if something fails
   this.email = String.EMPTY;
@@ -141,11 +160,20 @@ User.remove = function() {
   res.commit();
 
   // Remove sites
-  this.ownerships.forEach(function() {
-    const owners = this.site.members.owners;
-    if (owners.size() < 2) {
+  const remainingSites = [0];
+  this.ownerships.list().forEach(ownership => {
+    const site = ownership.site;
+    const siteId = site._id;
+    if (site.members.owners.size() < 2) {
       // Delegate deletion of Sites which user is the only owner of
-      Site.remove.call(this.site);
+      try {
+        Site.remove.call(site);
+        res.commit();
+      } catch (ex) {
+        remainingSites.push(siteId);
+        failures += 1;
+        app.logger.error('Failed to remove site #' + siteId + ' due to ' + ex);
+      }
     }
   });
 
@@ -159,9 +187,13 @@ User.remove = function() {
   });
   resetModifier('site');
 
-  // Remove and re-assign memberships
-  sql.execute("delete from membership where name = '$0'", this.name);
+  // Remove and re-assign memberships, except the ones needed for removing the remaining sites next time
+  sql.execute("delete from membership where name = '$0' and site_id not in ($1)", this.name, remainingSites.join());
   resetModifier('membership');
+
+  // Votes contain the name of the account
+  this.votes.list().forEach(vote => vote.remove());
+  res.commit();
 
   // Remove content on the sites of others
   removeContent(Comment, 'content', "prototype = 'Comment'");
@@ -173,7 +205,11 @@ User.remove = function() {
   resetModifier('file');
   removeContent(Image, 'image', "parent_type = 'Site'");
 
-  // The layouts of removed sites are gone, so nobody can take over their images
+  // The same applies to layouts, skins and images of sites or layouts which do not exist any more
+  const orphanedLayouts = 'creator_id = $0 and site_id not in (select id from site)';
+  sql.execute("delete from metadata where parent_type = 'Layout' and parent_id in (select id from layout where " + orphanedLayouts + ')', id);
+  sql.execute('delete from layout where ' + orphanedLayouts, id);
+  sql.execute('delete from skin where creator_id = $0 and layout_id not in (select id from layout)', id);
   const orphans = "creator_id = $0 and parent_type = 'Layout' and parent_id not in (select id from layout)";
   sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where " + orphans + ')', id);
   sql.execute('delete from image where ' + orphans, id);

@@ -166,8 +166,8 @@ Admin.dequeue = function() {
       } catch (ex) {
         app.log('Failed to process job ' + job + ' due to ' + ex);
         app.debug(ex.rhinoException);
-        if (job.method === 'remove' && job.target.constructor === User) {
-          // Let Admin.purgeAccounts() queue the account again
+        if (job.method === 'remove') {
+          // Let the scheduler queue the account or site again
           job.target.job = null;
         }
       } finally {
