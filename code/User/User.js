@@ -121,7 +121,7 @@ User.remove = function() {
     res.commit();
   };
 
-  // There is no index for modifiers, so this reads the whole table and should only happen once for each
+  // Only the largest tables have an index for modifiers, so this should only happen once for each
   const resetModifier = table => {
     sql.execute('update $0 set modifier_id = creator_id where modifier_id = $1', table, id);
   };

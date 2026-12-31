@@ -81,6 +81,7 @@ create index content_mode_idx on content (mode);
 create index content_requests_idx on content (requests);
 create index content_created_idx on content (created);
 create index content_creator_idx on content (creator_id);
+create index content_modifier_idx on content (modifier_id);
 create index content_type_idx on content (site_id, prototype, status, created, modified, id);
 create index content_modified_idx on content (site_id, modified, status, prototype, id);
 create index content_prototype_site_idx on content (prototype, site_id, id);
@@ -125,6 +126,7 @@ create unique index image_parent_name_idx on image (parent_id, parent_type, name
 create index image_prototype_idx on image (prototype);
 create index image_created_idx on image (created);
 create index image_creator_idx on image (creator_id);
+create index image_modifier_idx on image (modifier_id);
 create index image_images_idx on image (parent_id, parent_type, created);
 
 create table layout (
