@@ -21,6 +21,8 @@
 
 /**
  * @constructor
+ * @param {Object} [options]
+ * @param {Boolean} [options.strict] Throw an exception if a command or a query fails, instead of only logging it
  */
 var Sql = function(options) {
   options || (options = {});
@@ -78,6 +80,16 @@ var Sql = function(options) {
     return quote(String(obj));
   }
 
+  var handleError = function() {
+    var error = db.getLastError();
+    if (error) {
+      app.log(error);
+      if (options.strict) {
+        throw Error(error);
+      }
+    }
+  }
+
   var resolve = function(args) {
     var sql = args[0];
     if (args.length > 1) {
@@ -129,11 +141,8 @@ var Sql = function(options) {
     if (options.test) {
       return app.log(sql);
     }
-    var error;
     var result = db.executeCommand(sql);
-    if (error = db.getLastError()) {
-      app.log(error);
-    }
+    handleError();
     return result;
   }
 
@@ -162,6 +171,9 @@ var Sql = function(options) {
     } else {
       rows = db.executeRetrieval(query);
     }
+
+    // Otherwise, a failed query looks like one without any result
+    rows || handleError();
 
     if (rows && rows.next()) {
       do {
