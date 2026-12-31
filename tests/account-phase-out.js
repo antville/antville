@@ -17,6 +17,7 @@ var tests = [
   'testSitesOfOwners',
   'testInactiveOwners',
   'testLimit',
+  'testTimeLimits',
   'testFailedMail',
   'testUnavailableServer',
   'testFailedAccountsTakeTurns',
@@ -78,7 +79,7 @@ var createStory = function(site, user) {
 var setup = function() {
   sites = [];
   mails = [];
-  original = {sendMail: global.sendMail, limit: Admin.MAXPHASEOUTMAILS};
+  original = {sendMail: global.sendMail, limit: Admin.MAXPHASEOUTMAILS, mailTime: Admin.MAXPHASEOUTTIME, batchTime: Admin.MAXBATCHTIME};
   original.replace = function() {
     global.sendMail = function(recipient, subject, body, options) {
       mails.push({recipient: String(recipient), subject: String(subject), body: String(body), options: options});
@@ -112,6 +113,8 @@ var cleanup = function() {
   res.commit();
   global.sendMail = original.sendMail;
   Admin.MAXPHASEOUTMAILS = original.limit;
+  Admin.MAXPHASEOUTTIME = original.mailTime;
+  Admin.MAXBATCHTIME = original.batchTime;
   for (var key in settings) {
     root[key] = settings[key];
   }
@@ -345,6 +348,34 @@ var testLimit = function() {
   assertEqual(run(), '');
 };
 
+var testTimeLimits = function() {
+  users.noemail.accessed = new Date;
+  users.second.accessed = ago(500);
+  Admin.MAXPHASEOUTTIME = -1;
+  assertEqual(run(), 'second');
+
+  // The remaining jobs are not lost
+  users.empty.markAsDeleted(HopObject.MANAGEMENT);
+  res.commit();
+  Admin.purgeAccounts();
+  res.commit();
+  var job = users.empty.job;
+  assertTrue(Boolean(job));
+  Admin.MAXBATCHTIME = -1;
+  Admin.dequeue();
+  assertFalse(Boolean(users.empty.deleted));
+  // It is not queued twice
+  Admin.purgeAccounts();
+  assertEqual(users.empty.job, job);
+  Admin.MAXBATCHTIME = original.batchTime;
+  Admin.dequeue();
+  assertTrue(Boolean(users.empty.deleted));
+  res.commit();
+  var amount = Admin.getJobs().length;
+  Admin.purgeAccounts();
+  assertEqual(Admin.getJobs().length, amount);
+};
+
 var testFailedMail = function() {
   users.noemail.accessed = new Date;
   // Sending can fail with an error or with a status
@@ -445,73 +476,18 @@ var testSettingsForm = function() {
   (new Admin).main_action();
   var page = res.pop();
   var source = page.match(/x-data='(\{\s+mode:[^']+)'/)[1];
-  var requests = [];
-  var fetch = function(url) {
-    var callbacks = [];
-    var promise = {
-      then: function(callback) {
-        callbacks.push(callback);
-        return promise;
-      },
-      'catch': function(callback) {
-        promise.fail = callback;
-      },
-      respond: function(response) {
-        try {
-          callbacks.reduce(function(value, callback) {
-            return callback(value);
-          }, response);
-        } catch (ex) {
-          promise.fail(ex);
-        }
-      },
-      url: url
-    };
-    requests.push(promise);
-    return promise;
-  };
-  var respond = function(index, text, isRedirected) {
-    requests[index].respond({ok: true, redirected: Boolean(isRedirected), text: function() {
-      return text;
-    }});
-  };
-  var form = (new Function('fetch', 'return ' + source))(fetch);
-  form.$refs = {error: {innerHTML: 'Error'}};
-
+  var form = (new Function('return ' + source))();
   assertEqual(form.mode, Admin.ABANDONED);
   assertEqual(form.period, '365');
   assertTrue(form.isReady());
-  // Nothing is loaded until the list is opened
-  form.load();
-  assertEqual(requests.length, 0);
-  form.toggle();
-  assertEqual(requests[0].url, root.admin.href('phaseout') + '?mode=abandoned&days=365&fragment=true');
-  assertTrue(form.isLoading);
-
-  // A late response does not replace the list of the current settings
   form.mode = Admin.ALL;
   form.period = '30';
-  form.load();
-  assertTrue(requests[1].url.endsWith('?mode=all&days=30&fragment=true'));
-  respond(1, 'New');
-  respond(0, 'Old');
-  assertEqual(form.list, 'New');
-  assertFalse(form.isLoading);
-
-  // Being logged out leads to another page
-  form.load();
-  respond(2, 'Login', true);
-  assertEqual(form.list, 'Error');
-
+  assertEqual(form.getUrl(), root.admin.href('phaseout') + '?mode=all&days=30');
   form.period = '';
   assertFalse(form.isReady());
-  form.load();
   form.period = '30';
   form.mode = Admin.DISABLED;
   assertFalse(form.isReady());
-  form.load();
-  assertEqual(requests.length, 3);
-  assertFalse(form.isLoading);
 };
 
 var testPreview = function() {
@@ -530,34 +506,33 @@ var testPreview = function() {
   ['phase-test-trusted', 'phase-test-active', 'undefined', '{0}', 'Unhandled'].forEach(function(text) {
     assertEqual(page.indexOf(text), -1);
   });
-  // The form sends settings which are not saved yet, and only needs the list
+  // The form links to the page with settings which are not saved yet
   var preview = function(data) {
-    ['mode', 'days', 'fragment'].forEach(function(name) {
+    ['mode', 'days'].forEach(function(name) {
       req.data[name] = data[name];
     });
     res.push();
     try {
       (new Admin).phaseout_action();
     } finally {
-      var result = res.pop();
-      req.data.mode = req.data.days = req.data.fragment = null;
+      // The navigation next to it contains the name of the current user
+      var result = res.pop().split('<h1>')[1].split('</table>')[0];
+      req.data.mode = req.data.days = null;
     }
     return result;
   };
-  var list = preview({days: '363', mode: Admin.ABANDONED, fragment: 'true'});
+  var list = preview({days: '363', mode: Admin.ABANDONED});
   assertTrue(list.indexOf('phase-test-active') > -1);
   // Other inactive accounts of the test installation count, too
   assertTrue(/<strong>[^<]*363[^<]*: \d+<\/strong>/.test(list));
-  assertEqual(list.indexOf('<html'), -1);
-  assertEqual(list.indexOf('<h1'), -1);
-  assertEqual(preview({days: '364000000000', fragment: 'true'}).indexOf('phase-test-'), -1);
-  assertEqual(preview({days: "1' or 1=1", fragment: 'true'}).indexOf('phase-test-trusted'), -1);
-  assertEqual(preview({days: '-1', fragment: 'true'}).indexOf('<table'), -1);
+  assertEqual(preview({days: '364000000000'}).indexOf('phase-test-'), -1);
+  assertEqual(preview({days: "1' or 1=1"}).indexOf('phase-test-trusted'), -1);
+  assertEqual(preview({days: '-1'}).indexOf('<table'), -1);
   createStory(createSite('preview', users.active), users.second);
   session.login(users.admin);
   res.handlers.site = root;
-  assertEqual(preview({mode: Admin.ABANDONED, fragment: 'true'}).indexOf('phase-test-second'), -1);
-  assertTrue(preview({mode: Admin.ALL, fragment: 'true'}).indexOf('phase-test-second') > -1);
+  assertEqual(preview({mode: Admin.ABANDONED}).indexOf('phase-test-second'), -1);
+  assertTrue(preview({mode: Admin.ALL}).indexOf('phase-test-second') > -1);
   assertEqual(root.accountPhaseOutMode, Admin.ABANDONED);
   assertEqual(root.accountNotificationPeriod, 365);
 

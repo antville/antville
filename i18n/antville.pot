@@ -152,14 +152,6 @@ msgstr ""
 msgid "Show inactive accounts"
 msgstr ""
 
-#: Admin/$Admin.skin
-msgid "The list could not be loaded."
-msgstr ""
-
-#: Admin/$Admin.skin
-msgid "Hide inactive accounts"
-msgstr ""
-
 #: Admin/phase-out.js
 msgid "Last Used"
 msgstr ""
