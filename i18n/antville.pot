@@ -196,24 +196,12 @@ msgstr ""
 msgid "Privileged, trusted and blocked accounts are excluded."
 msgstr ""
 
-#: Admin/$Admin.skin
-msgid "Abandoned accounts have neither content nor a site of their own."
-msgstr ""
-
-#: Admin/$Admin.skin
-msgid "The same applies to owners of trusted sites."
-msgstr ""
-
-#: Admin/$Admin.skin
-msgid "Sites without any other owner are deleted together with the account."
-msgstr ""
-
 #: Admin/phase-out.js
 msgid "[{0}] Warning: Account will be deleted"
 msgstr ""
 
 #: Admin/phase-out.js
-msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content and all sites without any other owner."
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
 msgstr ""
 
 #: Admin/phase-out.js

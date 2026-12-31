@@ -208,25 +208,13 @@ msgstr "Es werden nur die ersten {0} Ergebnisse angezeigt."
 msgid "Privileged, trusted and blocked accounts are excluded."
 msgstr "Ausgenommen sind privilegierte, vertrauenswürdige und gesperrte Konten."
 
-#: Admin/$Admin.skin
-msgid "Abandoned accounts have neither content nor a site of their own."
-msgstr "Verwaiste Konten haben weder eigene Inhalte noch eine eigene Website."
-
-#: Admin/$Admin.skin
-msgid "The same applies to owners of trusted sites."
-msgstr "Das gilt auch für Eigentümerinnen vertrauenswürdiger Websites."
-
-#: Admin/$Admin.skin
-msgid "Sites without any other owner are deleted together with the account."
-msgstr "Websites ohne andere Eigentümerin werden zusammen mit dem Konto gelöscht."
-
 #: Admin/phase-out.js
 msgid "[{0}] Warning: Account will be deleted"
 msgstr "[{0}] Warnung: Konto wird gelöscht"
 
 #: Admin/phase-out.js
-msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content and all sites without any other owner."
-msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte. Das betrifft auch alle Websites ohne andere Eigentümerin."
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte."
 
 #: Admin/phase-out.js
 msgid "If you want to keep your account, just log in before then:"

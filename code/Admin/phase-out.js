@@ -77,11 +77,6 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
       query.push('not exists (select 1 from ' + table + ' where ' + table + '.creator_id = account.id)');
     });
     query.push("not exists (select 1 from membership where membership.creator_id = account.id and membership.role = 'owner')");
-  } else {
-    // Sites are deleted with their only owner, no matter who has contributed to them.
-    // Only trusted ones are never deleted automatically, just like in the phase-out of sites.
-    query.push("not exists (select 1 from membership join site on site.id = membership.site_id " +
-        "where membership.creator_id = account.id and membership.role = 'owner' and site.status = 'trusted')");
   }
   return query.join(' and ');
 };
@@ -254,7 +249,7 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
  * Displays the affected accounts without changing anything. The settings are only used by default,
  * so the effect of other ones can be displayed before they are saved.
  */
-Admin.prototype.phaseout_action = function() {
+Admin.prototype['phase-out_action'] = function() {
   // Anything longer than a century makes no sense and could exceed the range of dates
   var days = Math.min(parseInt(req.data.days || root.accountNotificationPeriod, 10), 36500);
   var limit = 100;
@@ -268,7 +263,6 @@ Admin.prototype.phaseout_action = function() {
     res.data.summary = mode === Admin.ALL ?
         gettext('Accounts which have not been used for {0}: {1}', period, total) :
         gettext('Abandoned accounts which have not been used for {0}: {1}', period, total);
-    res.data.isAll = mode === Admin.ALL ? true : null;
     res.data.isSilent = root.accountPhaseOutWarning === Admin.NONE ? true : null;
     res.data.limit = accounts.total > limit ? limit : null;
     // Without any scheduled deletion the column would be empty
