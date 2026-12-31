@@ -89,13 +89,16 @@ User.remove = function() {
 
   // The site was removed, but not all of its content, so there is nobody left who could depend on it
   const removeOrphan = item => {
-    if (item.constructor === Poll) {
-      sql.execute('delete from vote where poll_id = $0', item._id);
-      sql.execute('delete from choice where poll_id = $0', item._id);
-    }
-    sql.execute("delete from tag_hub where tagged_type = '$0' and tagged_id = $1", item.constructor.name, item._id);
+    const itemId = item._id;
+    const type = item.constructor.name;
     item.deleteMetadata();
+    // Helma cannot remove an object if its cached children do not exist any more, so they come last
     item.remove();
+    if (type === 'Poll') {
+      sql.execute('delete from vote where poll_id = $0', itemId);
+      sql.execute('delete from choice where poll_id = $0', itemId);
+    }
+    sql.execute("delete from tag_hub where tagged_type = '$0' and tagged_id = $1", type, itemId);
   };
 
   const removeContent = (Prototype, table, filter) => {
