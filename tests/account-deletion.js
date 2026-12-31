@@ -59,6 +59,8 @@ var setup = function() {
 };
 
 var cleanup = function() {
+  // Store everything first, otherwise pending changes are written after their site was removed
+  res.commit();
   as(users.admin);
   site && Site.remove.call(site);
   ownSite && Site.getById(ownSite._id) && Site.remove.call(ownSite);
@@ -303,6 +305,7 @@ var testOrphanedComments = function() {
   var ids = [withoutStory._id, withoutParent._id];
   var sql = new Sql;
   sql.execute('delete from content where id in ($0, $1)', stories[0]._id, parent._id);
+  sql.execute("delete from metadata where parent_type = 'Story' and parent_id in ($0, $1)", stories[0]._id, parent._id);
   app.clearCache();
   users.author = User.getByName('account-test-author');
   ids.forEach(function(id) {
