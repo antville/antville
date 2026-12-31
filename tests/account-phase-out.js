@@ -546,6 +546,8 @@ var testPreview = function() {
   };
   var list = preview({days: '363', mode: Admin.ABANDONED, fragment: 'true'});
   assertTrue(list.indexOf('phase-test-active') > -1);
+  // Other inactive accounts of the test installation count, too
+  assertTrue(/<strong>[^<]*363[^<]*: \d+<\/strong>/.test(list));
   assertEqual(list.indexOf('<html'), -1);
   assertEqual(list.indexOf('<h1'), -1);
   assertEqual(preview({days: '364000000000', fragment: 'true'}).indexOf('phase-test-'), -1);

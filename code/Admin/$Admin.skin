@@ -513,8 +513,10 @@
 
 <% #inactiveAccounts %>
 <p>
-   <% gettext 'Accounts which have not been used for {0}:' <% ngettext '{0} day' '{0} days' <% response.days %> %> %>
-   <% gettext '{0} abandoned (without content), {1} altogether.' <% response.withoutContent %> <% response.all %> %>
+   <strong><% response.summary %></strong>
+   <% if <% response.limit %> is null then '' else <% gettext 'Only the first {0} are displayed.' <% response.limit %> suffix=<br> %> %>
+</p>
+<p>
    <% gettext 'Privileged, trusted and blocked accounts are not affected, and neither are the only owners of sites with content by others.' %>
    <% gettext 'Accounts without an e-mail address are deleted without a warning.' %>
 </p>
