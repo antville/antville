@@ -145,16 +145,21 @@ User.remove = function() {
     sql.execute('update $0 set modifier_id = creator_id where modifier_id = $1', table, id);
   };
 
-  const getNewCreator = site => {
-    if (!site) return null;
-    const owners = site.members.owners;
-    const owner = owners.list().filter(owner => owner.name !== this.name)[0];
-    return owner ? owner.creator : null;
-  };
-
   // Nothing may fail silently, because the account counts as completely deleted at the end
   const sql = new Sql({strict: true});
   const id = this._id;
+
+  // The collection of owners could still contain accounts which were removed right before this one
+  const getNewCreator = site => {
+    if (!site) return null;
+    let ownerId = null;
+    const query = new Sql({strict: true});
+    query.retrieve("select account.id from membership join account on account.id = membership.creator_id where membership.role = 'owner' and membership.site_id = $0 and account.id <> $1 order by account.name limit 1", site._id, id);
+    query.traverse(function() {
+      ownerId = this.id;
+    });
+    return ownerId ? User.getById(ownerId) : null;
+  };
 
   app.log('Removing data from account #' + id);
 
@@ -171,10 +176,14 @@ User.remove = function() {
 
   // Remove sites
   const remainingSites = [0];
-  this.ownerships.list().forEach(ownership => {
-    const site = ownership.site;
-    const siteId = site._id;
-    if (site.members.owners.size() < 2) {
+  const ownedSites = [];
+  sql.retrieve("select site_id from membership where role = 'owner' and creator_id = $0", id);
+  sql.traverse(function() {
+    ownedSites.push(this.site_id);
+  });
+  ownedSites.forEach(siteId => {
+    const site = Site.getById(siteId);
+    if (site && !getNewCreator(site)) {
       // Delegate deletion of Sites which user is the only owner of
       try {
         Site.remove.call(site);
