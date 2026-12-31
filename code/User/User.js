@@ -188,7 +188,7 @@ User.remove = function() {
   resetModifier('site');
 
   // Remove and re-assign memberships, except the ones needed for removing the remaining sites next time
-  sql.execute("delete from membership where name = '$0' and site_id not in ($1)", this.name, remainingSites.join());
+  sql.execute('delete from membership where creator_id = $0 and site_id not in ($1)', id, remainingSites.join());
   resetModifier('membership');
 
   // Votes contain the name of the account

@@ -272,7 +272,7 @@ Sql.COMMENT_SEARCH = (function() {
  * SQL query for searching accounts which are not already members of the desired site.
  * @constant
  */
-Sql.MEMBERSEARCH = "select id, name, created, status from account where status not in ('blocked', 'deleted') and name $0 '$1' order by name asc limit $2";
+Sql.MEMBERSEARCH = "select id, name, created, status from account where status not in ('blocked', 'deleted') and name like ? order by name asc limit ?";
 
 /**
  * SQL query for retrieving all story IDs in a site’s archive.
