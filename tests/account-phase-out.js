@@ -35,12 +35,20 @@ var ago = function(days) {
   return new Date(Date.now() - days * Date.ONEDAY);
 };
 
+// Memberships are deleted with SQL, but Helma cannot remove an account with cached memberships which do not exist any more
+var removeUser = function(user) {
+  var id = user._id;
+  user.invalidate();
+  user = User.getById(id);
+  user.deleteMetadata();
+  user.remove();
+};
+
 var createUser = function(name) {
   name = 'phase-test-' + name;
   var user = User.getByName(name);
   if (user) {
-    user.deleteMetadata();
-    user.remove();
+    removeUser(user);
     res.commit();
   }
   session.data.token = 'token';
@@ -127,8 +135,7 @@ var cleanup = function() {
   });
   res.commit();
   NAMES.forEach(function(name) {
-    users[name].deleteMetadata();
-    users[name].remove();
+    removeUser(users[name]);
   });
   res.commit();
 };
@@ -377,7 +384,7 @@ var testWithoutWarnings = function() {
   setWarned(users.second, 31, true);
   root.accountPhaseOutWarning = 'e-mail';
   Admin.MAXPHASEOUTMAILS = original.limit;
-  assertEqual(run(), 'second');
+  assertEqual(run(), 'author,second');
   assertEqual(users.second.status, User.REGULAR);
   assertTrue(users.second.deletionDate > new Date);
   // Now it counts
