@@ -104,9 +104,27 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
   }
   var ids = [];
   var sql = new Sql;
-  sql.retrieve(query + ' order by coalesce(account.accessed, account.modified), account.id limit ' + Number(limit));
+  // Accounts which could not be warned come last
+  query += " order by (select count(*) from metadata where metadata.parent_type = 'User' and metadata.parent_id = account.id " +
+      "and metadata.name = 'warningFailed'), coalesce(account.accessed, account.modified), account.id";
+  sql.retrieve(query + ' limit ' + Number(limit));
   sql.traverse(function() {
     ids.push(this.id);
+  });
+  return ids.map(function(id) {
+    return User.getById(id);
+  }).filter(Boolean);
+};
+
+/**
+ * @returns {User[]} All accounts which were warned, but not deleted yet
+ */
+Admin.getWarnedAccounts = function() {
+  var ids = [];
+  var sql = new Sql;
+  sql.retrieve("select parent_id from metadata where parent_type = 'User' and name = 'notified'");
+  sql.traverse(function() {
+    ids.push(this.parent_id);
   });
   return ids.map(function(id) {
     return User.getById(id);
@@ -119,60 +137,92 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
  */
 Admin.phaseOutAccounts = function() {
   var mode = root.accountPhaseOutMode;
-  if (mode !== Admin.WITHOUTCONTENT && mode !== Admin.ALL) {
-    return;
-  }
-
   var days = parseInt(root.accountInactivityPeriod, 10);
   var gracePeriod = parseInt(root.accountGracePeriod, 10);
-  if (!(days > 0) || !(gracePeriod > 0)) {
+  var isEnabled = mode === Admin.WITHOUTCONTENT || mode === Admin.ALL;
+  var warned = Admin.getWarnedAccounts();
+
+  if (isEnabled && (!(days > 0) || !(gracePeriod > 0))) {
     app.logger.warn('Account phase-out needs an inactivity period and a grace period');
+    isEnabled = false;
+  }
+
+  if (!isEnabled) {
+    // Otherwise, old warnings would still be valid if the phase-out is enabled again
+    warned.forEach(function(user) {
+      user.cancelPhaseOut();
+    });
+    res.commit();
     return;
   }
 
-  var warned = [];
-  var sql = new Sql;
-  sql.retrieve("select parent_id from metadata where parent_type = 'User' and name = 'notified'");
-  sql.traverse(function() {
-    warned.push(this.parent_id);
-  });
+  Admin.deleteWarnedAccounts(warned, mode, days);
+  res.commit();
+  Admin.warnInactiveAccounts(mode, days, gracePeriod);
+  return;
+};
 
-  if (warned.length > 0) {
-    var affected = {};
-    Admin.getInactiveAccounts(mode, days, warned.length, true).forEach(function(user) {
-      affected[user._id] = true;
-    });
-    warned.forEach(function(id) {
-      var user = User.getById(id);
-      if (!user) {
-        return;
-      }
-      if (!affected[user._id]) {
-        // The settings or the account have changed, so there needs to be a new warning next time
-        user.notified = null;
-      } else if (Date.now() - user.notified > gracePeriod * Date.ONEDAY) {
-        app.log('Deleting inactive account ' + user.name);
-        user.markAsDeleted(HopObject.MANAGEMENT);
-        user.notified = null;
-        user.log(root, 'Deleted inactive account ' + user.name);
-      }
-    });
-    res.commit();
+/**
+ * Deletes accounts on the date they were told, unless they are not affected any more.
+ * @param {User[]} warned
+ * @param {String} mode
+ * @param {Number} days
+ */
+Admin.deleteWarnedAccounts = function(warned, mode, days) {
+  if (warned.length < 1) {
+    return;
   }
+  var affected = {};
+  Admin.getInactiveAccounts(mode, days, warned.length, true).forEach(function(user) {
+    affected[user._id] = true;
+  });
+  warned.forEach(function(user) {
+    if (!affected[user._id] || !user.deletionDate) {
+      // The settings or the account have changed, so there needs to be a new warning next time
+      user.cancelPhaseOut();
+    } else if (new Date > user.deletionDate) {
+      user.markAsDeleted(HopObject.MANAGEMENT);
+      user.cancelPhaseOut();
+      root.admin.log(root, 'Deleted inactive account ' + user.name);
+      app.log('Deleted inactive account ' + user.name);
+    }
+  });
+  return;
+};
 
-  // These only depend on root, but there is no request defining them
+/**
+ * @param {String} mode
+ * @param {Number} days
+ * @param {Number} gracePeriod The amount of days until the accounts are deleted
+ */
+Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
+  // Give up after some failures in a row, because the mail server is probably not available
+  var MAXFAILURES = 5;
+  var failures = 0;
+
+  // The skin only depends on root, but there is no request defining this
   res.handlers.site = root;
-  Admin.getInactiveAccounts(mode, days, Admin.MAXPHASEOUTMAILS, false).forEach(function(user) {
+  Admin.getInactiveAccounts(mode, days, Admin.MAXPHASEOUTMAILS, false).some(function(user) {
     try {
-      sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
-          user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}));
+      var status = sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
+          user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}), {immediate: true});
+      if (status > 0) {
+        throw Error('mail status ' + status);
+      }
       user.notified = new Date;
+      user.deletionDate = new Date(Date.now() + gracePeriod * Date.ONEDAY);
+      user.deleteMetadata('warningFailed');
+      failures = 0;
       app.log('Warned inactive account ' + user.name);
     } catch (ex) {
+      // This account has to wait for the others next time, so it does not use up the limit every night
+      user.setMetadata('warningFailed', new Date);
+      failures += 1;
       app.logger.error('Failed to warn inactive account ' + user.name + ' due to ' + ex);
     }
     // Do not send the same warning again if this is interrupted
     res.commit();
+    return failures >= MAXFAILURES;
   });
   return;
 };

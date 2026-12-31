@@ -1613,7 +1613,12 @@ function sendMail(recipient, subject, body, options) {
   if (options.footer !== false) { // It is the exception to have no footer
     mail.addText(renderSkinAsString('$Global#mailFooter'));
   }
-  mail.queue();
+  if (options.immediate) {
+    // The status only tells whether sending has failed if the mail is not queued
+    mail.send();
+  } else {
+    mail.queue();
+  }
   return mail.status;
 }
 

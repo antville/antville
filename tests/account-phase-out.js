@@ -15,6 +15,8 @@ var tests = [
   'testInactiveOwners',
   'testLimit',
   'testFailedMail',
+  'testUnavailableServer',
+  'testShorterGracePeriod',
   'testMail',
   'testPreview'
 ];
@@ -38,6 +40,12 @@ var createUser = function(name) {
   user = User.add({name: name, hash: 'none', email: name + '@example.invalid'});
   user.accessed = ago(400);
   return user;
+};
+
+// The grace period is 30 days
+var setWarned = function(user, days) {
+  user.notified = ago(days);
+  user.deletionDate = ago(days - 30);
 };
 
 var createSite = function(name, owner) {
@@ -66,9 +74,13 @@ var setup = function() {
   sites = [];
   mails = [];
   original = {sendMail: global.sendMail, limit: Admin.MAXPHASEOUTMAILS};
-  global.sendMail = function(recipient, subject, body) {
-    mails.push({recipient: String(recipient), subject: String(subject), body: String(body)});
+  original.replace = function() {
+    global.sendMail = function(recipient, subject, body, options) {
+      mails.push({recipient: String(recipient), subject: String(subject), body: String(body), options: options});
+      return 0;
+    };
   };
+  original.replace();
   settings = {};
   ['accountPhaseOutMode', 'accountInactivityPeriod', 'accountGracePeriod'].forEach(function(name) {
     settings[name] = root[name];
@@ -90,6 +102,8 @@ var setup = function() {
 };
 
 var cleanup = function() {
+  // Store everything first, otherwise pending changes are written after their site was removed
+  res.commit();
   global.sendMail = original.sendMail;
   Admin.MAXPHASEOUTMAILS = original.limit;
   for (var key in settings) {
@@ -124,14 +138,19 @@ var run = function() {
 var testDisabled = function() {
   [Admin.DISABLED, null, 'unknown'].forEach(function(mode) {
     root.accountPhaseOutMode = mode;
-    users.author.notified = ago(100);
+    setWarned(users.author, 100);
     assertEqual(run(), '');
     assertEqual(users.author.status, User.REGULAR);
+    assertNull(users.author.notified);
   });
+  // Old warnings are not valid any more after enabling it again
+  root.accountPhaseOutMode = Admin.WITHOUTCONTENT;
+  assertEqual(run(), 'author,empty,second');
+  assertEqual(users.author.status, User.REGULAR);
 };
 
 var testMissingPeriods = function() {
-  users.author.notified = ago(100);
+  setWarned(users.author, 100);
   [['', 30], [365, ''], [0, 30], [365, 0], [-1, 30], ['x', 30]].forEach(function(values) {
     root.accountInactivityPeriod = values[0];
     root.accountGracePeriod = values[1];
@@ -146,15 +165,18 @@ var testWarningAndDeletion = function() {
   assertEqual(users.empty.status, User.REGULAR);
   // Nobody is warned twice
   assertEqual(run(), '');
-  users.empty.notified = ago(29);
+  setWarned(users.empty, 29);
   run();
   assertEqual(users.empty.status, User.REGULAR);
-  users.empty.notified = ago(31);
+  setWarned(users.empty, 31);
   assertEqual(run(), '');
   assertEqual(users.empty.status, User.DELETED);
   assertEqual(users.empty.deletedBy, HopObject.MANAGEMENT);
   assertNull(users.empty.notified);
   assertEqual(users.second.status, User.REGULAR);
+  // Administrators can see what happened
+  root.admin.entries.invalidate();
+  assertEqual(root.admin.entries.get(0).action, 'Deleted inactive account phase-test-empty');
   // The queue does the rest
   Admin.purgeAccounts();
   res.commit();
@@ -167,7 +189,7 @@ var testWarningAndDeletion = function() {
 
 var testAccessCancelsPhaseOut = function() {
   run();
-  users.empty.notified = ago(31);
+  setWarned(users.empty, 31);
   users.empty.recordAccess();
   assertNull(users.empty.notified);
   run();
@@ -180,7 +202,7 @@ var testAccessCancelsPhaseOut = function() {
 
 var testChangesCancelPhaseOut = function() {
   run();
-  users.empty.notified = users.second.notified = ago(31);
+  users.empty.notified = setWarned(users.second, 31);
   users.empty.status = User.TRUSTED;
   root.accountInactivityPeriod = 500;
   run();
@@ -195,7 +217,7 @@ var testExemptAccounts = function() {
   assertEqual(run(), 'author,empty,second');
   var status = {admin: User.PRIVILEGED, trusted: User.TRUSTED, blocked: User.BLOCKED, noemail: User.REGULAR, active: User.REGULAR};
   for (var name in status) {
-    users[name].notified = ago(100);
+    setWarned(users[name], 100);
   }
   run();
   for (name in status) {
@@ -218,14 +240,14 @@ var testSitesOfOwners = function() {
   root.accountPhaseOutMode = Admin.ALL;
   createStory(site, users.author);
   assertEqual(run(), 'author');
-  users.author.notified = null;
+  users.author.cancelPhaseOut();
   // The site contains content by somebody else now
   createStory(site, users.active);
   assertEqual(run(), '');
   // Another owner can take over
   Membership.add(users.active, Membership.OWNER, site);
   assertEqual(run(), 'author');
-  users.author.notified = null;
+  users.author.cancelPhaseOut();
   site.status = Site.TRUSTED;
   assertEqual(run(), '');
 };
@@ -234,7 +256,7 @@ var testInactiveOwners = function() {
   var site = createSite('inactive', users.author);
   Membership.add(users.second, Membership.OWNER, site);
   root.accountPhaseOutMode = Admin.ALL;
-  users.empty.notified = new Date;
+  setWarned(users.empty, 0);
   createStory(site, users.author);
   createStory(site, users.second);
   // Both have contributed to the site of the other one
@@ -259,11 +281,63 @@ var testLimit = function() {
 };
 
 var testFailedMail = function() {
-  global.sendMail = function() {
-    throw Error('Made-up error');
+  // Sending can fail with an error or with a status
+  var attempts = [];
+  global.sendMail = function(recipient) {
+    attempts.push(String(recipient));
+    if (attempts.length % 2) {
+      throw Error('Made-up error');
+    }
+    return 10;
   };
   run();
-  assertNull(users.empty.notified);
+  assertTrue(attempts.length > 2);
+  ['empty', 'author', 'second'].forEach(function(name) {
+    assertNull(users[name].notified);
+    assertNull(users[name].deletionDate);
+  });
+  // The others come first next time
+  users.author.deleteMetadata('warningFailed');
+  users.author.accessed = ago(366);
+  Admin.MAXPHASEOUTMAILS = 1;
+  original.replace();
+  assertEqual(run(), 'author');
+  assertEqual(run().split(',').length, 1);
+  assertEqual(run().split(',').length, 1);
+  assertNotNull(users.empty.notified);
+  assertNull(users.empty.getMetadata('warningFailed'));
+};
+
+var testUnavailableServer = function() {
+  var getAccounts = Admin.getInactiveAccounts;
+  var attempts = 0;
+  Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
+    return isWarned ? [] : new Array(20).join().split(',').map(function() {
+      return users.empty;
+    });
+  };
+  global.sendMail = function() {
+    attempts += 1;
+    return 10;
+  };
+  try {
+    run();
+  } finally {
+    Admin.getInactiveAccounts = getAccounts;
+  }
+  assertEqual(attempts, 5);
+};
+
+// The date in the e-mail is a promise
+var testShorterGracePeriod = function() {
+  run();
+  assertTrue(Math.abs(users.empty.deletionDate - ago(-30)) < Date.ONEHOUR);
+  users.empty.notified = ago(20);
+  users.empty.deletionDate = ago(-10);
+  root.accountGracePeriod = 5;
+  run();
+  assertEqual(users.empty.status, User.REGULAR);
+  assertNotNull(users.empty.notified);
 };
 
 var testMail = function() {
@@ -271,6 +345,7 @@ var testMail = function() {
   var mail = mails.filter(function(mail) {
     return mail.recipient === 'phase-test-empty@example.invalid';
   })[0];
+  assertTrue(mail.options.immediate);
   assertTrue(mail.subject.indexOf(root.title) > -1);
   assertEqual(mail.subject.indexOf('{0}'), -1);
   ['phase-test-empty', '30 ', '<' + root.members.href('login') + '>'].forEach(function(text) {
@@ -286,7 +361,7 @@ var testPreview = function() {
   res.handlers.site = root;
   res.handlers.layout = root.layout;
   res.handlers.membership = User.getMembership();
-  users.second.notified = ago(3);
+  setWarned(users.second, 3);
   res.commit();
   res.push();
   (new Admin).phaseout_action();

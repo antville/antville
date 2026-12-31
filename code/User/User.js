@@ -39,10 +39,12 @@ this.handleMetadata('job', function() {
 this.handleMetadata('notes', function() {
   return User.require(User.PRIVILEGED);
 });
-// The date of the warning before the account is deleted because of inactivity
-this.handleMetadata('notified', function() {
-  return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
-});
+// The dates of the warning because of inactivity and of the deletion it announced
+['notified', 'deletionDate'].forEach(function(name) {
+  this.handleMetadata(name, function() {
+    return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+  });
+}, this);
 this.handleMetadata('salt');
 this.handleMetadata('url');
 
@@ -875,8 +877,17 @@ User.prototype.recordAccess = function() {
   }
   // The account is not inactive any more
   if (this.notified) {
-    this.notified = null;
+    this.cancelPhaseOut();
   }
+  return;
+};
+
+/**
+ * Forgets the warning of an inactive account. If it is inactive again later, there is a new warning.
+ */
+User.prototype.cancelPhaseOut = function() {
+  this.notified = null;
+  this.deletionDate = null;
   return;
 };
 
