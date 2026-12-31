@@ -173,6 +173,11 @@ User.remove = function() {
   resetModifier('file');
   removeContent(Image, 'image', "parent_type = 'Site'");
 
+  // The layouts of removed sites are gone, so nobody can take over their images
+  const orphans = "creator_id = $0 and parent_type = 'Layout' and parent_id not in (select id from layout)";
+  sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where " + orphans + ')', id);
+  sql.execute('delete from image where ' + orphans, id);
+
   // Re-assign layout images
   sql.retrieve("select id from image where creator_id = $0 and parent_type = 'Layout'", id);
   sql.traverse(function() {
