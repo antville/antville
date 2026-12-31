@@ -555,6 +555,20 @@ Image.renderPlaceholders = function(str) {
         width: String(element.attr('width')),
         height: String(element.attr('height'))
       }, image.width, image.height));
+
+      // Macros do not support any of these, but authors can use them in HTML code. The last style wins
+      var box = element.previousElementSibling();
+      var style = [String(box.attr('style'))];
+      var width = String(element.attr('width')).trim();
+      var align = String(element.attr('align')).toLowerCase();
+      if (/^\d+(\.\d+)?%$/.test(width)) {
+        style.push('width: ' + width + ';');
+      }
+      if (align === 'left' || align === 'right') {
+        style.push('float: ' + align + ';');
+      }
+      style.push(String(element.attr('style')));
+      box.attr('style', style.join(String.SPACE).trim());
       element.remove();
     }
   });
