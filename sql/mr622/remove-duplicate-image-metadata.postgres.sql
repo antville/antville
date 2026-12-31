@@ -1,6 +1,7 @@
 -- Removes the duplicate `contentLength` and `description` rows of images
--- (MySQL/MariaDB). Run it manually, in batches, after the pull request
--- "Set the metadata of images only once" has been deployed.
+-- (PostgreSQL; see the other files in this directory for the other databases).
+-- Run it manually, in batches, after the pull request "Set the metadata of
+-- images only once" has been deployed.
 --
 -- Until then every uploaded image got a second row for these two values.
 -- The app reads and writes the newer row (the one with the higher id), so the
@@ -10,15 +11,17 @@
 --
 -- Usage:
 -- 1. Make a backup of the `metadata` table.
--- 2. Select the database, set the id range of the images (`parent_id`) below
---    and run the first two statements (the dry run). Both only read.
+-- 2. Set the id range of the images (`parent_id`) below and run the two dry-run
+--    statements. They only read.
 -- 3. If the numbers are plausible, run the delete statement for the same range.
 -- 4. Continue with the next range until the highest image id is reached.
 --    The `parent` index covers the range, so keep the batches moderate
 --    (e.g. 50,000 ids), especially on a production database.
+--
+-- Run it with psql, which provides the variables used below.
 
-set @from = 0;
-set @to = 50000;
+\set from 0
+\set to 50000
 
 -- Dry run 1: how many rows would be deleted, by name
 select m.name, count(*) as rows_to_delete
@@ -28,7 +31,7 @@ join (
   from metadata
   where parent_type = 'Image'
     and name in ('contentLength', 'description')
-    and parent_id between @from and @to
+    and parent_id between :from and :to
   group by parent_id, name
   having count(*) > 1
 ) d on d.parent_id = m.parent_id and d.name = m.name
@@ -37,26 +40,27 @@ where m.parent_type = 'Image'
 group by m.name;
 
 -- Dry run 2: a sample of the pairs (the row with the lower id is deleted)
-select m.parent_id, m.name, group_concat(m.id order by m.id) as ids, group_concat(left(m.value, 20) order by m.id separator ' | ') as `values`
+select m.parent_id, m.name, string_agg(m.id::text, ',' order by m.id) as ids, string_agg(left(m.value, 20), ' | ' order by m.id) as values
 from metadata m
 where m.parent_type = 'Image'
   and m.name in ('contentLength', 'description')
-  and m.parent_id between @from and @to
+  and m.parent_id between :from and :to
 group by m.parent_id, m.name
 having count(*) > 1
 limit 20;
 
 -- Delete: keeps the row with the highest id of each pair
-delete m
-from metadata m
-join (
+delete from metadata m
+using (
   select parent_id, name, max(id) as keep_id
   from metadata
   where parent_type = 'Image'
     and name in ('contentLength', 'description')
-    and parent_id between @from and @to
+    and parent_id between :from and :to
   group by parent_id, name
   having count(*) > 1
-) d on d.parent_id = m.parent_id and d.name = m.name
-where m.parent_type = 'Image'
+) d
+where d.parent_id = m.parent_id and d.name = m.name
+  and m.parent_type = 'Image'
   and m.id < d.keep_id;
+
