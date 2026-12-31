@@ -161,15 +161,6 @@ var addOwnSite = function() {
 };
 
 var testOwnSiteIsRemoved = function() {
-  var count = function(source, id) {
-    var result = 0;
-    var sql = new Sql;
-    sql.retrieve('select id from ' + source, id);
-    sql.traverse(function() {
-      result += 1;
-    });
-    return result;
-  };
   var addLayoutImage = function() {
     var image = Image.add({file: getMime('layout.png'), name: 'layout'}, ownSite.layout, users.author);
     res.commit();
@@ -267,6 +258,16 @@ var countRows = function(source) {
 };
 
 // Everything in the export can be downloaded by anybody knowing the URL
+var count = function(source, id) {
+  var result = 0;
+  var sql = new Sql;
+  sql.retrieve('select id from ' + source, id);
+  sql.traverse(function() {
+    result += 1;
+  });
+  return result;
+};
+
 var testAllOwnersOfASite = function() {
   var id = addOwnSite();
   Membership.add(users.reader, Membership.OWNER, ownSite);
