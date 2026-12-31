@@ -77,27 +77,15 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
 /**
  * @param {String} mode
  * @param {Number} days The amount of days an account needs to be inactive
- * @returns {Number} The amount of affected accounts
- */
-Admin.countInactiveAccounts = function(mode, days) {
-  var count = 0;
-  var sql = new Sql;
-  sql.retrieve('select count(*) as total from ' + Admin.getInactiveAccountsQuery(mode, days));
-  sql.traverse(function() {
-    count = Number(this.total);
-  });
-  return count;
-};
-
-/**
- * @param {String} mode
- * @param {Number} days The amount of days an account needs to be inactive
  * @param {Number} limit The maximum amount of accounts
  * @param {Boolean} [isWarned] Only return accounts which were already warned (`true`) or not (`false`)
- * @returns {User[]} The affected accounts, starting with the one which was inactive for the longest time
+ * @returns {User[]} The affected accounts, starting with the one which was inactive for the longest time.
+ * Without `isWarned`, the property `total` contains the amount of all affected accounts.
  */
 Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
-  var query = 'select account.id from ' + Admin.getInactiveAccountsQuery(mode, days);
+  // Counting separately would take the same time again
+  var total = isWarned === undefined ? ', count(*) over () as total' : '';
+  var query = 'select account.id' + total + ' from ' + Admin.getInactiveAccountsQuery(mode, days);
   if (isWarned !== undefined) {
     query += ' and ' + (isWarned ? '' : 'not ') + "exists (select 1 from metadata where metadata.parent_type = 'User' " +
         "and metadata.parent_id = account.id and metadata.name = 'notified')";
@@ -108,12 +96,18 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
   query += " order by coalesce((select max(metadata.value) from metadata where metadata.parent_type = 'User' " +
       "and metadata.parent_id = account.id and metadata.name = 'warningFailed'), '0'), coalesce(account.accessed, account.modified), account.id";
   sql.retrieve(query + ' limit ' + Number(limit));
+  var count = 0;
   sql.traverse(function() {
     ids.push(this.id);
+    count = Number(this.total);
   });
-  return ids.map(function(id) {
+  var users = ids.map(function(id) {
     return User.getById(id);
   }).filter(Boolean);
+  if (total) {
+    users.total = count;
+  }
+  return users;
 };
 
 /**
@@ -249,10 +243,14 @@ Admin.prototype.phaseout_action = function() {
   if (days > 0) {
     // Without any mode this is a preview of the most careful one
     var mode = (req.data.mode || root.accountPhaseOutMode) === Admin.ALL ? Admin.ALL : Admin.ABANDONED;
-    res.data.days = days;
-    res.data.withoutContent = Admin.countInactiveAccounts(Admin.ABANDONED, days);
-    res.data.all = Admin.countInactiveAccounts(Admin.ALL, days);
-    res.data.list = renderList(Admin.getInactiveAccounts(mode, days, limit), '$User#inactive');
+    var accounts = Admin.getInactiveAccounts(mode, days, limit);
+    var period = ngettext('{0} day', '{0} days', days);
+    var total = accounts.total.format('#,##0');
+    res.data.summary = mode === Admin.ALL ?
+        gettext('Accounts which have not been used for {0}: {1}', period, total) :
+        gettext('Abandoned accounts (without content) which have not been used for {0}: {1}', period, total);
+    res.data.limit = accounts.total > limit ? limit : null;
+    res.data.list = renderList(accounts, '$User#inactive');
   }
   if (req.data.fragment) {
     this.renderSkin(days > 0 ? '$Admin#inactiveAccounts' : '$Admin#phaseOutMissing');
