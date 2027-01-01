@@ -32,6 +32,7 @@ create table account (
   status varchar(50),
   created datetime,
   modified datetime,
+  accessed datetime,
   primary key (id),
   key name (name(191)),
   key email (email(191)),
