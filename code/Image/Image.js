@@ -385,7 +385,7 @@ Image.prototype.update = function(data) {
     }
 
     // The files which are replaced by the new ones
-    var staleFiles = isNew ? [] : this.getRemovableFiles();
+    var staleFiles = isNew ? [] : this.getStoredFiles();
 
     // A new image is made persistent only now, after its files are written. Its metadata is set afterwards and
     // only once: metadata set on the transient image would be stored a second time, and could not be read back
@@ -846,11 +846,11 @@ Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) 
 }
 
 /**
- * Lists the files which may be removed from disk together with the image. Names leading out of the
+ * Lists the image file and its thumbnail, e.g. for removing or exporting them. Names leading out of the
  * directory of the images are skipped: old images could be stored with a name from the request.
  * @returns {helma.File[]}
  */
-Image.prototype.getRemovableFiles = function() {
+Image.prototype.getStoredFiles = function() {
   var self = this;
   return [this.fileName, this.thumbnailName].filter(function(name) {
     if (!name) {
@@ -871,7 +871,7 @@ Image.prototype.getRemovableFiles = function() {
  */
 Image.prototype.removeFiles = function() {
   try {
-    this.getRemovableFiles().forEach(function(file) {
+    this.getStoredFiles().forEach(function(file) {
       file.remove();
     });
   } catch (ex) {
