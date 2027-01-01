@@ -12,6 +12,7 @@ var tests = [
   'testChangesCancelPhaseOut',
   'testExemptAccounts',
   'testAccountsWithoutEmail',
+  'testMalformedEmail',
   'testChangedEmail',
   'testAccountsWithContent',
   'testSitesOfOwners',
@@ -289,6 +290,31 @@ var testAccountsWithoutEmail = function() {
   assertEqual(run(), '');
   assertEqual(users.noemail.status, User.DELETED);
   assertEqual(users.noemail.deletedBy, HopObject.MANAGEMENT);
+};
+
+var testMalformedEmail = function() {
+  // None of them may count as a failed e-mail, because sending stops after some failures in a row
+  ['none', 'name@', '@example.invalid', 'name@localhost', 'name @example.invalid', 'a@example.invalid, b@example.invalid'].forEach(function(email) {
+    users.noemail.cancelPhaseOut();
+    users.noemail.email = email;
+    assertFalse(users.noemail.hasEmail());
+    assertEqual(run().indexOf('noemail'), -1);
+    assertNotNull(users.noemail.notified);
+    assertNull(users.noemail.getMetadata('warningFailed'));
+  });
+  // Unusual addresses still get a warning
+  [' phase-test-noemail@example.invalid ', 'phase-test-noemail@exämple.invalid', 'phase-test-noemail+tag@sub.example.invalid'].forEach(function(email) {
+    users.noemail.cancelPhaseOut();
+    users.noemail.email = email;
+    assertTrue(users.noemail.hasEmail());
+    mails = [];
+    run();
+    assertEqual(mails.map(function(mail) {
+      return mail.recipient;
+    }).filter(function(recipient) {
+      return recipient === email.trim();
+    }).length, 1);
+  });
 };
 
 var testChangedEmail = function() {

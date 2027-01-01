@@ -225,7 +225,7 @@ Admin.warnInactiveAccounts = function(mode, days, gracePeriod) {
     try {
       var isMailed = !isSilent && user.hasEmail();
       if (isMailed) {
-        var status = sendMail(user.email, gettext('[{0}] Warning: Account will be deleted', root.title),
+        var status = sendMail(user.email.trim(), gettext('[{0}] Warning: Account will be deleted', root.title),
             user.renderSkinAsString('$User#notify_phaseOut', {href: root.members.href('login')}), {immediate: true});
         if (status > 0) {
           throw Error('mail status ' + status);

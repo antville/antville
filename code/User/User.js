@@ -966,7 +966,7 @@ User.prototype.recordAccess = function() {
  * @returns {Boolean}
  */
 User.prototype.hasEmail = function() {
-  return Boolean(this.email && this.email.trim());
+  return Boolean(this.email && validateEmail(this.email.trim()));
 };
 
 /**
