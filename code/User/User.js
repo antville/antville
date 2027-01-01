@@ -61,6 +61,7 @@ User.add = function(data) {
   user.map({
     created: now,
     modified: now,
+    accessed: now,
     email: data.email,
     hash: data.hash,
     name: data.name,
@@ -821,6 +822,32 @@ User.prototype.getFormOptions = function(name) {
     return User.getStatus();
   }
 }
+
+/**
+ * Remembers when the account was used the last time, but not more than once a day.
+ * This includes every way of using it: logging in, visiting a site while being logged in,
+ * using the API and resetting the password.
+ */
+User.prototype.recordAccess = function() {
+  var now = new Date;
+  if (!this.accessed || now - this.accessed >= Date.ONEDAY) {
+    this.accessed = now;
+  }
+  return;
+};
+
+/**
+ * Renders the date of the last access. It is only available for the account itself and for privileged users,
+ * because it tells something about the habits of a person.
+ * @param {Object} param
+ * @param {String} format
+ */
+User.prototype.accessed_macro = function(param, format) {
+  if (this.accessed && (this === session.user || User.require(User.PRIVILEGED))) {
+    res.write(formatDate(this.accessed, param.format || format));
+  }
+  return;
+};
 
 /**
  * Enable <% user.email %> macro for privileged users only
