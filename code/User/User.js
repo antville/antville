@@ -62,6 +62,7 @@ User.add = function(data) {
   user.map({
     created: now,
     modified: now,
+    accessed: now,
     email: data.email,
     hash: data.hash,
     name: data.name,
@@ -498,7 +499,8 @@ User.getAutoLoginHash = function(salt) {
  * @returns {Boolean}
  */
 User.isLoginAllowed = function(user) {
-  return User.require(root.loginScope || Admin.PRIVILEGED, user);
+  // Deleted accounts rank above regular ones, so the scope alone does not exclude them
+  return user.status !== User.DELETED && User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
@@ -796,7 +798,8 @@ User.prototype.delete_action = function() {
   if (!res.handlers.context) res.handlers.context = this;
   res.data.action = res.handlers.context.href(req.action);
   if (req.postParams.proceed) {
-    this.hash = String.EMPTY;
+    // An empty hash could be guessed
+    this.hash = String(java.util.UUID.randomUUID());
     this.status = User.DELETED;
     this.deleted = null;
     this.deletedBy = this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT;
@@ -918,6 +921,32 @@ User.prototype.getFormOptions = function(name) {
     return User.getStatus();
   }
 }
+
+/**
+ * Remembers when the account was used the last time, but not more than once a day.
+ * This includes every way of using it: logging in, visiting a site while being logged in,
+ * using the API and resetting the password.
+ */
+User.prototype.recordAccess = function() {
+  var now = new Date;
+  if (!this.accessed || now - this.accessed >= Date.ONEDAY) {
+    this.accessed = now;
+  }
+  return;
+};
+
+/**
+ * Renders the date of the last access. It is only available for the account itself and for privileged users,
+ * because it tells something about the habits of a person.
+ * @param {Object} param
+ * @param {String} format
+ */
+User.prototype.accessed_macro = function(param, format) {
+  if (this.accessed && (this === session.user || User.require(User.PRIVILEGED))) {
+    res.write(formatDate(this.accessed, param.format || format));
+  }
+  return;
+};
 
 /**
  * Enable <% user.email %> macro for privileged users only

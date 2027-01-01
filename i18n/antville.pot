@@ -784,6 +784,11 @@ msgstr ""
 msgid "Last modified on {0}"
 msgstr ""
 
+#: User/$User.skin:188
+#, java-format
+msgid "Last used on {0}"
+msgstr ""
+
 #: Site/$Site.skin:389
 #, java-format
 msgid "Last modified {0}"
