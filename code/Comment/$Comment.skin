@@ -14,6 +14,12 @@
    </td>
 </tr>
 
+<% #deletedPage %>
+<p><% comment.text %></p>
+<div class='uk-margin-top'>
+   <% comment.link delete <% gettext Delete %> class='uk-button' %>
+</div>
+
 <% #delete %>
 <div class='uk-alert uk-alert-warning av-alert-confirm' x-data='{ confirm: false, confirmed: false }' hidden :hidden='false'>
   <input type="checkbox" id="mode" name="mode" value="user" @click='confirm = document.querySelector("button").disabled = !confirm'/>

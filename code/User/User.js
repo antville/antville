@@ -505,7 +505,8 @@ User.getAutoLoginHash = function(salt) {
  * @returns {Boolean}
  */
 User.isLoginAllowed = function(user) {
-  return User.require(root.loginScope || Admin.PRIVILEGED, user);
+  // Deleted accounts rank above regular ones, so the scope alone does not exclude them
+  return user.status !== User.DELETED && User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
@@ -804,7 +805,8 @@ User.prototype.timeline_action = function() {
  * @param {String} role The role in which the account is deleted
  */
 User.prototype.markAsDeleted = function(role) {
-  this.hash = String.EMPTY;
+  // An empty hash could be guessed
+  this.hash = String(java.util.UUID.randomUUID());
   this.status = User.DELETED;
   this.deleted = null;
   this.deletedBy = role;

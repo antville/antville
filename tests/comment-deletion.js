@@ -14,6 +14,7 @@ var tests = [
   'testContentIsGone',
   'testOldPlaceholders',
   'testPlaceholderPermissions',
+  'testPage',
   'testDeletingPlaceholderRemovesThread',
   'testLastReplyRemovesPlaceholders',
   'testOtherRepliesKeepPlaceholder',
@@ -190,6 +191,34 @@ var testPlaceholderPermissions = function() {
   assertTrue(comment.getPermission('delete'));
   as(users.admin);
   assertTrue(comment.getPermission('delete'));
+};
+
+var testPage = function() {
+  var comment = thread().comment;
+  Comment.remove.call(comment, null, HopObject.MODERATOR);
+  res.commit();
+  as(null);
+  res.handlers.membership = User.getMembership();
+  res.handlers.layout = site.layout;
+  // Lists and links still leave it out
+  assertFalse(comment.getPermission('main'));
+  assertTrue(comment.isRequestAllowed('main'));
+  assertFalse(comment.isRequestAllowed('edit'));
+  res.push();
+  comment.main_action();
+  var page = res.pop();
+  assertEqual(res.status, 410);
+  res.status = 200;
+  assertTrue(page.indexOf('<em>This comment was removed by a moderator.</em>') > -1);
+  ['Secret', 'test-author', 'undefined', 'Unhandled'].forEach(function(text) {
+    assertEqual(page.indexOf(text), -1);
+  });
+  // The placeholder is as private as the story and the comments of the site
+  story.status = Story.CLOSED;
+  assertFalse(comment.isRequestAllowed('main'));
+  story.status = Story.PUBLIC;
+  site.commentMode = Site.DISABLED;
+  assertFalse(comment.isRequestAllowed('main'));
 };
 
 var testDeletingPlaceholderRemovesThread = function() {

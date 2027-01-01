@@ -211,6 +211,8 @@ var testWarningAndDeletion = function() {
   assertEqual(run(), '');
   assertEqual(users.empty.status, User.DELETED);
   assertEqual(users.empty.deletedBy, HopObject.MANAGEMENT);
+  // Neither the former password nor an empty one
+  assertTrue(Boolean(users.empty.hash) && users.empty.hash !== 'none');
   assertNull(users.empty.notified);
   assertEqual(users.second.status, User.REGULAR);
   // Administrators can see what happened

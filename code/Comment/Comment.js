@@ -138,6 +138,16 @@ Comment.prototype.removeThread = function() {
 };
 
 /**
+ * Lists and feeds only contain comments which are displayed below their story, too.
+ * @returns {Boolean}
+ */
+Comment.prototype.isListed = function() {
+  return Boolean(this.story) && !this.story.isClosed() &&
+      this.story.commentMode !== Story.CLOSED &&
+      this.site.commentMode !== Site.DISABLED;
+};
+
+/**
  *
  * @param {Object} action
  * @returns {Boolean}
@@ -190,6 +200,30 @@ Comment.prototype.href = function(action) {
   }
   return buffer.join(String.EMPTY);
 }
+
+/**
+ * Lists and links use the permission to leave out deleted comments, but their address still displays the placeholder.
+ * @param {String} action
+ * @returns {Boolean}
+ */
+Comment.prototype.isRequestAllowed = function(action) {
+  if (action === 'main' && this.isDeleted()) {
+    return this.site.commentMode === Site.ENABLED && this.story.getPermission(action);
+  }
+  return HopObject.prototype.isRequestAllowed.call(this, action);
+};
+
+Comment.prototype.main_action = function() {
+  if (this.isDeleted()) {
+    res.status = 410; // Gone
+    this.site.renderPage({
+      title: this.getPlaceholderText(),
+      body: this.renderSkinAsString('$Comment#deletedPage')
+    });
+    return;
+  }
+  return Story.prototype.main_action.call(this);
+};
 
 Comment.prototype.edit_action = function() {
   if (req.postParams.save) {
