@@ -652,7 +652,11 @@ function nightly() {
   Admin.purgeReferrers();
   Admin.dequeue();
   // This comes last, so accounts are not removed before the next night
-  Admin.phaseOutAccounts();
+  try {
+    Admin.phaseOutAccounts();
+  } catch (ex) {
+    app.logger.error('Failed to phase out accounts due to ' + ex);
+  }
   global.nightly.lastRun = now;
   return;
 }

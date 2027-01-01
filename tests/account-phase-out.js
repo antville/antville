@@ -16,6 +16,7 @@ var tests = [
   'testAccountsWithContent',
   'testSitesOfOwners',
   'testOwnerOfRoot',
+  'testFailedQuery',
   'testInactiveOwners',
   'testLimit',
   'testTimeLimits',
@@ -328,6 +329,37 @@ var testOwnerOfRoot = function() {
     membership.remove();
     res.commit();
   }
+};
+
+var testFailedQuery = function() {
+  var getQuery = Admin.getInactiveAccountsQuery;
+  var purgeReferrers = Admin.purgeReferrers;
+  var dequeue = Admin.dequeue;
+  var lastRun = global.nightly.lastRun;
+  setWarned(users.empty, 10);
+  res.commit();
+  var date = Number(users.empty.deletionDate);
+  try {
+    Admin.getInactiveAccountsQuery = function() {
+      return 'missing_table where 1 = 1';
+    };
+    assertThrows(function() {
+      Admin.phaseOutAccounts();
+    });
+    // The other jobs are not part of this test, but the nightly job must not start again right away
+    Admin.purgeReferrers = Admin.dequeue = function() {};
+    global.nightly.lastRun = null;
+    nightly();
+    assertNotNull(global.nightly.lastRun);
+  } finally {
+    Admin.getInactiveAccountsQuery = getQuery;
+    Admin.purgeReferrers = purgeReferrers;
+    Admin.dequeue = dequeue;
+    global.nightly.lastRun = lastRun;
+  }
+  // The grace period continues
+  assertNotNull(users.empty.notified);
+  assertEqual(Number(users.empty.deletionDate), date);
 };
 
 var testSitesOfOwners = function() {

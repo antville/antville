@@ -102,7 +102,8 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
         "and metadata.parent_id = account.id and metadata.name = 'notified')";
   }
   var ids = [];
-  var sql = new Sql;
+  // A failed query must not look like there were no accounts
+  var sql = new Sql({strict: true});
   // Accounts which could not be warned come last and take turns. The date is stored as text in milliseconds
   query += " order by coalesce((select max(metadata.value) from metadata where metadata.parent_type = 'User' " +
       "and metadata.parent_id = account.id and metadata.name = 'warningFailed'), '0'), coalesce(account.accessed, account.modified), account.id";
@@ -126,7 +127,7 @@ Admin.getInactiveAccounts = function(mode, days, limit, isWarned) {
  */
 Admin.getWarnedAccounts = function() {
   var ids = [];
-  var sql = new Sql;
+  var sql = new Sql({strict: true});
   sql.retrieve("select parent_id from metadata where parent_type = 'User' and name = 'notified'");
   sql.traverse(function() {
     ids.push(this.parent_id);
@@ -152,7 +153,7 @@ Admin.phaseOutAccounts = function() {
     isEnabled = false;
   }
 
-  if (isEnabled && !User.isLoginAllowed({status: User.REGULAR})) {
+  if (isEnabled && !User.require(root.loginScope || Admin.PRIVILEGED, {status: User.REGULAR})) {
     // The warning asks to log in, and accounts look inactive just because nobody is able to use them
     app.logger.warn('Account phase-out is paused because regular accounts are not allowed to log in');
     isEnabled = false;
