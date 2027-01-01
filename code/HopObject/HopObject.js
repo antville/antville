@@ -122,6 +122,10 @@ HopObject.prototype.onRequest = function() {
     res.stop();
   }
 
+  if (session.user) {
+    session.user.recordAccess();
+  }
+
   if (!User.require(User.PRIVILEGED)) {
     // Simulate 404 for sites which are due for deletion by cronjob
     if (res.handlers.site.status === Site.DELETED) {

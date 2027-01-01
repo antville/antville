@@ -184,6 +184,9 @@
 <% if <% user.created %> is <% user.modified %> then '' else
   <% gettext 'Last modified on {0}' <% this.modified short %> prefix=<br> %>
 %>
+<% if <% user.accessed %> is null then '' else
+  <% gettext 'Last used on {0}' <% user.accessed short %> prefix=<br> %>
+%>
 
 <% #deleted %>
 <% if <% user.deleted %> is null then
