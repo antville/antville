@@ -66,6 +66,9 @@ Comment.remove = function(options, role) {
   if (this.constructor !== Comment) {
     return;
   }
+  if (this.isConfirmationOutdated(options)) {
+    return this.href();
+  }
   // Remove all comments of this comment’s creator if corresponding option is set
   if (options && options.mode === 'user' && options.confirm === '1') {
     var site = this.site;
@@ -303,6 +306,9 @@ Comment.prototype.getConfirmText = function() {
 };
 
 Comment.prototype.getConfirmExtra = function () {
+  if (this.isDeleted()) {
+    return Story.prototype.getConfirmExtra.call(this);
+  }
   if (this.getMacroHandler('related').size() > 0) {
     return this.renderSkinAsString('$Comment#delete');
   }

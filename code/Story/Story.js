@@ -73,6 +73,9 @@ Story.remove = function(options, role) {
   if (this.constructor !== Story) {
     return;
   }
+  if (this.isConfirmationOutdated(options)) {
+    return this.href();
+  }
   if (this.comments.size() > 0 && !this.isDeleted()) {
     // The placeholder of a closed story is hidden, because it must not reveal the comments
     var mode = this.isClosed() ? Story.HIDDEN : Story.FEATURED;
@@ -148,6 +151,25 @@ Story.prototype.constructor = function() {
  */
 Story.prototype.isClosed = function() {
   return this.status === Story.CLOSED || (this.isDeleted() && this.mode === Story.HIDDEN);
+};
+
+/**
+ * Lets the confirmation form tell that it is about a placeholder.
+ * @returns {String}
+ * @see Story#isConfirmationOutdated
+ */
+Story.prototype.getConfirmExtra = function() {
+  return this.isDeleted() ? '<input type="hidden" name="placeholder" value="1">' : null;
+};
+
+/**
+ * Deleting a placeholder also removes the comments of others. This must not happen if the form was displayed
+ * before there was a placeholder, e.g. because it was submitted twice.
+ * @param {Object} [options] The submitted form data
+ * @returns {Boolean}
+ */
+Story.prototype.isConfirmationOutdated = function(options) {
+  return this.isDeleted() && Boolean(options && options.proceed) && !options.placeholder;
 };
 
 /**
