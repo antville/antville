@@ -976,6 +976,11 @@ msgstr "Zuletzt geändert von {0} am {1}"
 msgid "Last modified on {0}"
 msgstr "Zuletzt geändert am {0}"
 
+#: User/$User.skin:188
+#, java-format
+msgid "Last used on {0}"
+msgstr "Zuletzt verwendet am {0}"
+
 #: /Users/tobi/Projects/antville/current/code/Site/$Site.skin:328
 #, java-format
 msgid "Last modified {0}"

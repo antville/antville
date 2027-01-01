@@ -171,6 +171,8 @@ Members.prototype.reset_action = function() {
             res.message = gettext('Please enter a new password.');
           } else {
             user.hash = (password + user.salt).md5();
+            // Logging in could be disabled
+            user.recordAccess();
             user.deleteMetadata('resetToken', 'resetTokenExpiry');
             res.message = gettext('Your password was changed.');
             if (User.isLoginAllowed(user)) {
@@ -359,19 +361,32 @@ Members.prototype.add_action = function() {
       app.log(ex);
     }
   } else if (req.queryParams.name) {
-    var membership = this.get(req.queryParams.name);
+    var name = req.queryParams.name;
+    var membership = this.get(name);
     if (membership) {
       return res.redirect(membership.href('edit'));
     }
-    try {
-      var membership = this.addMembership(req.queryParams);
-      membership.notify(req.action, membership.creator.email, gettext('[{0}] Notification of membership change', root.title));
-      res.message = gettext('Successfully added {0} to the list of members.', req.queryParams.name);
-      res.redirect(membership.href('edit'));
-    } catch (ex) {
-      res.message = ex;
-      app.log(ex);
+    var user = User.getByName(name);
+    if (user) {
+      if (req.postParams.save) {
+        try {
+          membership = this.addMembership({name: name, role: req.postParams.role});
+          membership.notify(req.action, user.email, gettext('[{0}] Notification of membership change', root.title));
+          res.message = gettext('Successfully added {0} to the list of members.', user.name);
+          res.redirect(this.href());
+        } catch (ex) {
+          res.message = ex;
+          app.log(ex);
+        }
+      }
+      // The account is not added before the role is known, so there only needs to be one notification
+      res.data.action = this.href(req.action) + '?name=' + encodeURIComponent(user.name);
+      res.data.title = gettext('Member {0}', user.name);
+      res.data.body = (new Membership(user, Membership.SUBSCRIBER)).renderSkinAsString('$Membership#edit');
+      res.handlers.site.renderSkin('Site#page');
+      return;
     }
+    res.message = gettext('Sorry, your input did not match any registered account.');
     res.redirect(this.href(req.action));
   }
   res.data.action = this.href(req.action);
@@ -416,13 +431,10 @@ Members.prototype.accept_action = function() {
 Members.prototype.search = function(searchString, limit) {
   limit || (limit = 50);
   var self = this;
-  var mode = '=';
-  if (searchString.contains('*')) {
-    searchString = searchString.replace(/\*/g, '%');
-    mode = 'like';
-  }
-  var sql = new Sql;
-  sql.retrieve(Sql.MEMBERSEARCH, mode, searchString, limit + 1, this._parent._id);
+  // Only the asterisk is a wildcard, anything else needs to match literally
+  var pattern = String(searchString).replace(/[\\%_]/g, '\\$&').replace(/\*/g, '%');
+  var sql = new Sql({prepared: true});
+  sql.retrieve(Sql.MEMBERSEARCH, pattern, limit + 1);
   var counter = 0, name;
   res.push();
   sql.traverse(function() {
@@ -453,6 +465,11 @@ Members.prototype.addMembership = function(data) {
   /*} else if (this.get(data.name)) {
     throw Error(gettext('This user is already a member of this site.'));*/
   }
-  var membership = Membership.add(user, Membership.SUBSCRIBER, this._parent);
-  return membership;
+  var isRole = Membership.getRoles().some(function(item) {
+    return item.value === data.role;
+  });
+  if (!isRole) {
+    throw Error(gettext('Please choose a role for this member.'));
+  }
+  return Membership.add(user, data.role, this._parent);
 }
