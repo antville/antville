@@ -525,6 +525,9 @@ global.Exporter = (function() {
     add('<generator version="7.00" uri="http://www.blogger.com">Blogger</generator>');
 
     site.stories.forEach(function() {
+      if (this.isDeleted()) {
+        return;
+      }
       add('<entry>');
       add('<id>tag:blogger.com,1999:blog-' + site._id + '.post-' + this._id + '</id>');
       add('<published>' + this.created.format(Date.ISOFORMAT) + '</published>');

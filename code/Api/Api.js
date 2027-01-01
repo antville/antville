@@ -83,7 +83,8 @@ Api.getSite = function(name) {
  */
 Api.getStory = function(id) {
   var story = Story.getById(id);
-  if (!story) {
+  // Placeholders must not be readable, and deleting them would remove the comments of others
+  if (!story || story.isDeleted()) {
     throw Error('Story #' + id + ' does not exist on this server');
   }
   return story;

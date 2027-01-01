@@ -66,6 +66,9 @@ Comment.remove = function(options, role) {
   if (this.constructor !== Comment) {
     return;
   }
+  if (this.isConfirmationOutdated(options)) {
+    return this.href();
+  }
   // Remove all comments of this comment’s creator if corresponding option is set
   if (options && options.mode === 'user' && options.confirm === '1') {
     var site = this.site;
@@ -92,6 +95,11 @@ Comment.remove = function(options, role) {
     var placeholder = parent;
     parent = placeholder.parent;
     placeholder.removeThread();
+  }
+  if (parent.constructor === Story && parent.isDeleted() && parent.comments.size() < 1) {
+    var url = parent.site.href();
+    Story.remove.call(parent);
+    return url;
   }
   return parent.href();
 }
@@ -130,7 +138,7 @@ Comment.prototype.removeThread = function() {
  * @returns {Boolean}
  */
 Comment.prototype.isListed = function() {
-  return Boolean(this.story) && this.story.status !== Story.CLOSED &&
+  return Boolean(this.story) && !this.story.isClosed() &&
       this.story.commentMode !== Story.CLOSED &&
       this.site.commentMode !== Site.DISABLED;
 };
@@ -153,10 +161,6 @@ Comment.prototype.getPermission = function(action) {
         this.story.getPermission(action) &&
         this.status !== Comment.PENDING;
     case 'delete':
-    // Deleting a placeholder also removes the replies of others, so authors are not allowed to do this
-    if (this.isDeleted() && !User.require(User.PRIVILEGED) && !Membership.require(Membership.MANAGER)) {
-      return false;
-    }
     return this.story.getPermission.call(this, 'delete');
     case 'edit':
     return !this.isDeleted() &&
@@ -273,7 +277,7 @@ Comment.prototype.update = function(data) {
   } else if (delta > 50) {
     this.modified = new Date;
 
-    if (this.story.status !== Story.CLOSED) {
+    if (!this.story.isClosed()) {
       this.site.modified = this.modified;
     }
 
@@ -302,6 +306,9 @@ Comment.prototype.getConfirmText = function() {
 };
 
 Comment.prototype.getConfirmExtra = function () {
+  if (this.isDeleted()) {
+    return Story.prototype.getConfirmExtra.call(this);
+  }
   if (this.getMacroHandler('related').size() > 0) {
     return this.renderSkinAsString('$Comment#delete');
   }
@@ -374,22 +381,6 @@ Comment.prototype.text_macro = function() {
     res.write(this.text);
   }
   return;
-}
-
-/**
- *
- */
-Comment.prototype.creator_macro = function() {
-  return this.status === Comment.DELETED ? null :
-      HopObject.prototype.creator_macro.apply(this, arguments);
-}
-
-/**
- *
- */
-Comment.prototype.modifier_macro = function() {
-  return this.status === Comment.DELETED ? null :
-      HopObject.prototype.modifier_macro.apply(this, arguments);
 }
 
 Comment.prototype.meta_macro = function (param) {

@@ -61,15 +61,34 @@ Story.add = function(data, site, user) {
 }
 
 /**
+ * Removes a story. It stays as a placeholder if there are comments on it; deleting the placeholder
+ * removes the comments, too. The placeholder of a closed story is hidden.
  * @function
+ * @param {Object} [options] The submitted form data
+ * @param {String} [role] The role of the user deleting the story
+ * @returns {String}
+ * @see HopObject#leavePlaceholder
  */
-Story.remove = function() {
-  if (this.constructor === Story) {
-    HopObject.remove.call(this.comments);
-    this.setTags(null);
-    this.deleteMetadata();
-    this.remove();
+Story.remove = function(options, role) {
+  if (this.constructor !== Story) {
+    return;
   }
+  if (this.isConfirmationOutdated(options)) {
+    return this.href();
+  }
+  if (this.comments.size() > 0 && !this.isDeleted()) {
+    // The placeholder of a closed story is hidden, because it must not reveal the comments
+    var mode = this.isClosed() ? Story.HIDDEN : Story.FEATURED;
+    this.leavePlaceholder(role);
+    this.mode = mode;
+    return this.href();
+  }
+  while (this.comments.size() > 0) {
+    this.comments.get(0).removeThread();
+  }
+  this.setTags(null);
+  this.deleteMetadata();
+  this.remove();
   return;
 }
 
@@ -126,12 +145,56 @@ Story.prototype.constructor = function() {
 }
 
 /**
+ * Closed stories and their comments are only visible for the author, moderators and the management.
+ * This still applies after a closed story was deleted: its placeholder is hidden.
+ * @returns {Boolean}
+ */
+Story.prototype.isClosed = function() {
+  return this.status === Story.CLOSED || (this.isDeleted() && this.mode === Story.HIDDEN);
+};
+
+/**
+ * Lets the confirmation form tell that it is about a placeholder.
+ * @returns {String}
+ * @see Story#isConfirmationOutdated
+ */
+Story.prototype.getConfirmExtra = function() {
+  return this.isDeleted() ? '<input type="hidden" name="placeholder" value="1">' : null;
+};
+
+/**
+ * Deleting a placeholder also removes the comments of others. This must not happen if the form was displayed
+ * before there was a placeholder, e.g. because it was submitted twice.
+ * @param {Object} [options] The submitted form data
+ * @returns {Boolean}
+ */
+Story.prototype.isConfirmationOutdated = function(options) {
+  return this.isDeleted() && Boolean(options && options.proceed) && !options.placeholder;
+};
+
+/**
  *
  * @param {String} action
  * @returns {Boolean}
  */
 Story.prototype.getPermission = function(action) {
   if (!this.site.getPermission('main')) {
+    return false;
+  }
+  if (this.isDeleted()) {
+    switch (action) {
+      case '.':
+      case 'main':
+      case 'amp.html':
+      return !this.isClosed() ||
+          this.creator === session.user ||
+          Membership.require(Membership.MANAGER, this.site) ||
+          User.require(User.PRIVILEGED);
+
+      case 'delete':
+      // Deleting a placeholder also removes the comments of others, so authors are not allowed to do this
+      return Membership.require(Membership.MANAGER) || User.require(User.PRIVILEGED);
+    }
     return false;
   }
   switch (action) {
@@ -168,6 +231,9 @@ Story.prototype.getPermission = function(action) {
 
 Story.prototype.main_action = function() {
   var title = this.title ? stripTags(this.format_filter(this.title, {}, 'quotes')).clip(10, String.ELLIPSIS, '\\s') : null;
+  if (this.isDeleted()) {
+    title = this.getPlaceholderText();
+  }
   var description = this.getDescription(20);
   if (!title && description) {
     title = description;
@@ -195,6 +261,9 @@ Story.prototype.main_action = function() {
  * @returns {String}
  */
 Story.prototype.getTitle = function(limit) {
+  if (this.isDeleted()) {
+    return this.getPlaceholderText();
+  }
   var key = this + ':title:' + limit;
   if (!res.meta[key]) {
     if (this.title) {
@@ -273,7 +342,8 @@ Story.prototype.update = function(data) {
     }
   }
 
-  this.status = data.status || Story.PUBLIC;
+  // Only deleting a story turns it into a placeholder
+  this.status = data.status && data.status !== HopObject.DELETED ? data.status : Story.PUBLIC;
   this.mode = data.mode || Story.FEATURED;
   this.commentMode = data.commentMode || Story.OPEN;
   this.setCustomContent(data);
@@ -409,6 +479,7 @@ Story.prototype.isCustomContent = function(key) {
     'antvilleuser',
     'cancel',
     'commentmode',
+    'deletedby',
     'discussions',
     'editableby',
     'hopsession',
@@ -505,6 +576,10 @@ Story.prototype.getMacroHandler = function(name) {
 Story.prototype.getAbstract = function (param) {
   param || (param = {});
 
+  if (this.isDeleted()) {
+    return '<i>' + this.getPlaceholderText() + '</i>';
+  }
+
   var limit = param.limit || 10;
   var ratio = 0.5; // Use title and text equivalently
   var raw = [this.title, this.text];
@@ -556,6 +631,51 @@ Story.prototype.getAbstract = function (param) {
   }
 
   return result.join(String.SPACE);
+};
+
+/**
+ * @returns {String} The text displayed instead of a deleted story
+ */
+Story.prototype.getPlaceholderText = function() {
+  switch (this.getDeletedBy()) {
+    case HopObject.AUTHOR:
+      return gettext('This story was removed by the author.');
+    case HopObject.MODERATOR:
+      return gettext('This story was removed by a moderator.');
+    case HopObject.MANAGEMENT:
+      return gettext('This story was removed by the management.');
+    default:
+      return gettext('This story was removed.');
+  }
+};
+
+/**
+ *
+ */
+Story.prototype.text_macro = function() {
+  if (this.isDeleted()) {
+    res.write('<em>');
+    res.write(this.getPlaceholderText());
+    res.write('</em>');
+    return;
+  }
+  return this.text || null;
+};
+
+/**
+ *
+ */
+Story.prototype.creator_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.creator_macro.apply(this, arguments);
+};
+
+/**
+ *
+ */
+Story.prototype.modifier_macro = function() {
+  return this.isDeleted() ? null :
+      HopObject.prototype.modifier_macro.apply(this, arguments);
 };
 
 /**
@@ -769,6 +889,11 @@ Story.prototype.markdown_filter = function (value, param) {
  * @returns {String}
  */
 Story.prototype.getConfirmText = function() {
+  if (this.isDeleted()) {
+    var size = this.comments.size();
+    return ngettext('You are about to delete a removed story and its comment.',
+        'You are about to delete a removed story and its {0} comments.', size);
+  }
    return gettext("You are about to delete a story by {0}.",
          this.creator ? this.creator.name : 'null');
 }

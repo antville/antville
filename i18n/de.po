@@ -1934,6 +1934,28 @@ msgstr "Dieser Kommentar wurde von der Direktion gelöscht."
 msgid "This comment was removed."
 msgstr "Dieser Kommentar wurde gelöscht."
 
+#: Story/Story.js
+msgid "This story was removed by the author."
+msgstr "Dieser Beitrag wurde von der Autorin gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed by a moderator."
+msgstr "Dieser Beitrag wurde von der Moderation gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed by the management."
+msgstr "Dieser Beitrag wurde von der Direktion gelöscht."
+
+#: Story/Story.js
+msgid "This story was removed."
+msgstr "Dieser Beitrag wurde gelöscht."
+
+#: Story/Story.js
+msgid "You are about to delete a removed story and its comment."
+msgid_plural "You are about to delete a removed story and its {0} comments."
+msgstr[0] "Sie sind dabei, einen gelöschten Beitrag und seinen Kommentar zu löschen."
+msgstr[1] "Sie sind dabei, einen gelöschten Beitrag und seine {0} Kommentare zu löschen."
+
 #: Image/Image.js:296
 msgid "This does not seem to be a valid JPG, PNG or GIF image."
 msgstr "Das scheint kein Bild im JPG-, PNG- oder GIF-Format zu sein."
