@@ -1922,6 +1922,14 @@ msgstr ""
 msgid "This comment was removed by the author."
 msgstr "Dieser Kommentar wurde von der Autorin gelöscht."
 
+#: Comment/Comment.js
+msgid "This comment was removed by a moderator."
+msgstr "Dieser Kommentar wurde von der Moderation gelöscht."
+
+#: Comment/Comment.js
+msgid "This comment was removed by the management."
+msgstr "Dieser Kommentar wurde von der Direktion gelöscht."
+
 #: Comment/Comment.js:294
 msgid "This comment was removed."
 msgstr "Dieser Kommentar wurde gelöscht."
