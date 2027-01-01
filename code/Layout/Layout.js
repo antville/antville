@@ -460,6 +460,10 @@ Layout.prototype.getArchive = function(skinPath) {
     });
     var image = new HopObject;
     for (let key of Image.KEYS) {
+      // The import rejects archives with such a name and creates a new thumbnail anyway
+      if (key === 'thumbnailName' && this[key] && !Image.isValidFileName(this[key])) {
+        continue;
+      }
       image[key] = this[key];
       data.images.add(image);
     }

@@ -411,6 +411,18 @@ var testNameOfExistingImageIsNotReplaced = function() {
   assertFalse(image.name === other.name);
 };
 
+var getArchiveData = function(layout) {
+  var bytes = layout.getArchive(layout.getSkinPath()).getData();
+  var stream = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(bytes));
+  var entry;
+  while ((entry = stream.getNextEntry()) !== null) {
+    if (String(entry.getName()) === 'data.xml') {
+      return String(new java.lang.String(stream.readAllBytes(), 'UTF-8'));
+    }
+  }
+  return null;
+};
+
 var getArchiveNames = function(layout) {
   var bytes = layout.getArchive(layout.getSkinPath()).getData();
   var stream = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(bytes));
@@ -433,6 +445,7 @@ var testFilesOutsideOfLayoutAreNotExported = function() {
   assertTrue(names.indexOf('data.xml') > -1);
   assertTrue(names.indexOf(String(image.fileName)) > -1);
   assertTrue(names.indexOf(String(image.thumbnailName)) > -1);
+  assertTrue(getArchiveData(site.layout).indexOf(image.thumbnailName) > -1);
 
   image.thumbnailName = '../outside-export.png';
   res.commit();
@@ -440,6 +453,10 @@ var testFilesOutsideOfLayoutAreNotExported = function() {
   names = getArchiveNames(site.layout);
   assertTrue(names.indexOf(String(image.fileName)) > -1);
   assertEqual(names.indexOf('outside-export.png'), -1);
+  // The import would reject the name
+  var data = getArchiveData(site.layout);
+  assertTrue(data.indexOf(image.fileName) > -1);
+  assertEqual(data.indexOf('outside-export.png'), -1);
 };
 
 var testFilesOutsideOfLayoutAreKept = function() {

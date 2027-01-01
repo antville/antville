@@ -846,6 +846,15 @@ Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) 
 }
 
 /**
+ * Checks that a stored file name does not lead out of the directory of the images.
+ * @param {String} name
+ * @returns {Boolean}
+ */
+Image.isValidFileName = function(name) {
+  return !!name && String(name).split(/[\/\\]/).indexOf('..') < 0;
+}
+
+/**
  * Lists the image file and its thumbnail, e.g. for removing or exporting them. Names leading out of the
  * directory of the images are skipped: old images could be stored with a name from the request.
  * @returns {helma.File[]}
@@ -853,14 +862,11 @@ Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) 
 Image.prototype.getStoredFiles = function() {
   var self = this;
   return [this.fileName, this.thumbnailName].filter(function(name) {
-    if (!name) {
-      return false;
-    }
-    if (String(name).split(/[\/\\]/).indexOf('..') > -1) {
+    var isValid = Image.isValidFileName(name);
+    if (name && !isValid) {
       app.log('Skipped invalid file name of image #' + self._id + ': ' + name);
-      return false;
     }
-    return true;
+    return isValid;
   }).map(function(name) {
     return self.getFile(name);
   });
