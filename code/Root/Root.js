@@ -48,6 +48,10 @@ this.handleMetadata('creationDelay');
 this.handleMetadata('creationScope');
 this.handleMetadata('loginScope');
 this.handleMetadata('notificationScope');
+this.handleMetadata('accountGracePeriod');
+this.handleMetadata('accountNotificationPeriod');
+this.handleMetadata('accountPhaseOutMode');
+this.handleMetadata('accountPhaseOutWarning');
 this.handleMetadata('phaseOutGracePeriod');
 this.handleMetadata('phaseOutNotificationPeriod');
 this.handleMetadata('phaseOutMode');
@@ -70,6 +74,10 @@ this.handleMetadata('termsStory');
  * @property {String} creationDelay
  * @property {String} creationScope
  * @property {String} notificationScope
+ * @property {String} accountGracePeriod
+ * @property {String} accountNotificationPeriod
+ * @property {String} accountPhaseOutMode
+ * @property {String} accountPhaseOutWarning
  * @property {String} phaseOutGracePeriod
  * @property {String} phaseOutMode
  * @property {String} phaseOutNotificationPeriod
@@ -122,6 +130,7 @@ Root.prototype.main_action = function() {
     this.creationScope = Admin.PRIVILEGED;
     this.locale = java.util.Locale.getDefault().getLanguage();
     this.loginScope = Admin.PRIVILEGED;
+    this.accountPhaseOutMode = Admin.DISABLED;
     this.phaseOutMode = Admin.DISABLED;
     this.replyTo = 'root@localhost';
     this.timeZone = java.util.TimeZone.getDefault().getID();
@@ -418,6 +427,10 @@ Root.prototype.getFormOptions = function(name) {
     return Admin.getLoginScopes();
     case 'notificationScope':
     return Admin.getNotificationScopes();
+    case 'accountPhaseOutMode':
+    return Admin.getAccountPhaseOutModes();
+    case 'accountPhaseOutWarning':
+    return Admin.getAccountPhaseOutWarnings();
     case 'phaseOutMode':
     return Admin.getPhaseOutModes();
   }

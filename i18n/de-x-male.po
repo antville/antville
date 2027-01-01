@@ -172,6 +172,78 @@ msgstr "Alle Skins"
 msgid "All of this will be deleted irreversibly."
 msgstr "All das wird unwiderruflich gelöscht werden."
 
+#: Admin/phase-out.js
+msgid "Account Phase-Out"
+msgstr "Automatisches Löschen von Konten"
+
+#: Admin/phase-out.js
+msgid "Inactive Accounts"
+msgstr "Inaktive Konten"
+
+#: Admin/phase-out.js
+msgid "Show inactive accounts"
+msgstr "Inaktive Konten anzeigen"
+
+#: Admin/phase-out.js
+msgid "All accounts are deleted without a notification."
+msgstr "Alle Konten werden ohne Benachrichtigung gelöscht."
+
+#: Admin/phase-out.js
+msgid "Notification"
+msgstr "Benachrichtigung"
+
+#: Admin/phase-out.js
+msgid "E-Mail"
+msgstr "E-Mail"
+
+#: Admin/phase-out.js
+msgid "Last Used"
+msgstr "Zuletzt verwendet"
+
+#: Admin/phase-out.js
+msgid "Deletion Date"
+msgstr "Löschdatum"
+
+#: Admin/phase-out.js
+msgid "Accounts without an e-mail address are deleted without a notification."
+msgstr "Konten ohne E-Mail-Adresse werden ohne Benachrichtigung gelöscht."
+
+#: Admin/phase-out.js
+msgid "Please define a notification period in the settings first."
+msgstr "Bitte zuerst in den Einstellungen eine Benachrichtigungsfrist festlegen."
+
+#: Admin/phase-out.js
+msgid "Accounts which have not been used for {0} day: {1}"
+msgid_plural "Accounts which have not been used for {0} days: {1}"
+msgstr[0] "Konten, die einen Tag lang nicht verwendet wurden: {1}"
+msgstr[1] "Konten, die {0} Tage lang nicht verwendet wurden: {1}"
+
+#: Admin/phase-out.js
+msgid "Abandoned accounts which have not been used for {0} day: {1}"
+msgid_plural "Abandoned accounts which have not been used for {0} days: {1}"
+msgstr[0] "Verwaiste Konten, die einen Tag lang nicht verwendet wurden: {1}"
+msgstr[1] "Verwaiste Konten, die {0} Tage lang nicht verwendet wurden: {1}"
+
+#: Admin/phase-out.js
+msgid "Only the first {0} results are displayed."
+msgstr "Es werden nur die ersten {0} Ergebnisse angezeigt."
+
+#: Admin/phase-out.js
+msgid "Privileged, trusted and blocked accounts are excluded."
+msgstr "Ausgenommen sind privilegierte, vertrauenswürdige und gesperrte Konten."
+
+#: Admin/phase-out.js
+msgid "[{0}] Warning: Account will be deleted"
+msgstr "[{0}] Warnung: Konto wird gelöscht"
+
+#: Admin/phase-out.js
+msgid "Your account at {0} has not been used for a long time. It will be deleted {1}, including all of its content."
+msgstr "Ihr Konto bei {0} wurde lange nicht verwendet. Es wird {1} gelöscht, einschließlich aller Inhalte."
+
+#: Admin/phase-out.js
+msgid "If you want to keep your account, just log in before then:"
+msgstr "Wenn Sie das Konto behalten möchten, melden Sie sich einfach vorher an:"
+
 #: /Users/tobi/Projects/antville/current/code/Root/$Root.skin:62
 msgid "An error occurred while processing your request."
 msgstr "Bei der Bearbeitung der Anfrage ist ein Fehler aufgetreten."

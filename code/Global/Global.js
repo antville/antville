@@ -651,6 +651,12 @@ function nightly() {
   app.log('***** Running nightly scripts *****');
   Admin.purgeReferrers();
   Admin.dequeue();
+  // This comes last, so accounts are not removed before the next night
+  try {
+    Admin.phaseOutAccounts();
+  } catch (ex) {
+    app.logger.error('Failed to phase out accounts due to ' + ex);
+  }
   global.nightly.lastRun = now;
   return;
 }
@@ -1603,7 +1609,12 @@ function sendMail(recipient, subject, body, options) {
   if (options.footer !== false) { // It is the exception to have no footer
     mail.addText(renderSkinAsString('$Global#mailFooter'));
   }
-  mail.queue();
+  if (options.immediate) {
+    // The status only tells whether sending has failed if the mail is not queued
+    mail.send();
+  } else {
+    mail.queue();
+  }
   return mail.status;
 }
 

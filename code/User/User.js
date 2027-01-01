@@ -39,6 +39,12 @@ this.handleMetadata('job', function() {
 this.handleMetadata('notes', function() {
   return User.require(User.PRIVILEGED);
 });
+// The dates of the warning because of inactivity and of the deletion it announced
+['notified', 'deletionDate'].forEach(function(name) {
+  this.handleMetadata(name, function() {
+    return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
+  });
+}, this);
 this.handleMetadata('salt');
 this.handleMetadata('url');
 
@@ -797,15 +803,24 @@ User.prototype.timeline_action = function() {
   res.handlers.site.renderSkin('Site#page');
 };
 
+/**
+ * Makes an account unusable and lets Admin.purgeAccounts() queue it for removal.
+ * @param {String} role The role in which the account is deleted
+ */
+User.prototype.markAsDeleted = function(role) {
+  // An empty hash could be guessed
+  this.hash = String(java.util.UUID.randomUUID());
+  this.status = User.DELETED;
+  this.deleted = null;
+  this.deletedBy = role;
+  return;
+};
+
 User.prototype.delete_action = function() {
   if (!res.handlers.context) res.handlers.context = this;
   res.data.action = res.handlers.context.href(req.action);
   if (req.postParams.proceed) {
-    // An empty hash could be guessed
-    this.hash = String(java.util.UUID.randomUUID());
-    this.status = User.DELETED;
-    this.deleted = null;
-    this.deletedBy = this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT;
+    this.markAsDeleted(this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT);
     if (this.countContributions() < 1) {
       // If an account contains no content, delete it immediately
       HopObject.prototype.delete_action.call(this);
@@ -889,6 +904,11 @@ User.prototype.update = function(data) {
     this.deleteMetadata('resetToken', 'resetTokenExpiry');
   }
 
+  // A warning only counts for the address it was sent to
+  if (this.notified && String(this.email || '') !== String(data.email)) {
+    this.cancelPhaseOut();
+  }
+
   this.email = data.email;
   this.url = data.url;
   if (this === session.user) this.touch();
@@ -935,6 +955,27 @@ User.prototype.recordAccess = function() {
   if (!this.accessed || now - this.accessed >= Date.ONEDAY) {
     this.accessed = now;
   }
+  // The account is not inactive any more
+  if (this.notified) {
+    this.cancelPhaseOut();
+  }
+  return;
+};
+
+/**
+ * @returns {Boolean}
+ */
+User.prototype.hasEmail = function() {
+  return Boolean(this.email && this.email.trim());
+};
+
+/**
+ * Forgets the warning of an inactive account. If it is inactive again later, there is a new warning.
+ */
+User.prototype.cancelPhaseOut = function() {
+  this.notified = null;
+  this.deletionDate = null;
+  this.deleteMetadata('wasMailed');
   return;
 };
 

@@ -23,7 +23,12 @@ markgettext('export');
 markgettext('import');
 markgettext('remove');
 
-Admin.MAXBATCHSIZE = 50;
+/**
+ * The time after which no further jobs are started in the same night. The rest has to wait for the next one,
+ * because Helma stops the nightly job as soon as it exceeds `cron.nightly.timeout`.
+ * @constant
+ */
+Admin.MAXBATCHTIME = 30 * Date.ONEMINUTE;
 
 /**
  *
@@ -138,8 +143,13 @@ Admin.queue.dir.exists() || Admin.queue.dir.mkdirs();
  */
 Admin.dequeue = function() {
   var jobs = Admin.getJobs('desc');
-  var max = Math.min(jobs.length, Admin.MAXBATCHSIZE);
+  var max = jobs.length;
+  var start = Date.now();
   for (let i=0; i<max; i+=1) {
+    if (Date.now() - start > Admin.MAXBATCHTIME) {
+      app.log('Postponing ' + (max - i) + ' queued jobs to the next night');
+      break;
+    }
     let job;
     try {
       job = new Admin.Job(jobs[i].name);
@@ -194,11 +204,18 @@ Admin.getJobs = function(sort) {
 };
 
 Admin.purgeAccounts = function() {
-  var now = Date.now();
-
-  root.admin.deletedUsers.forEach(function() {
-    if (this.job || this.deleted) return; // already gone
-    this.job = Admin.queue(this, 'remove', this);
+  // Deleted accounts stay in the database forever, so only load the ones which still need to be emptied
+  var ids = [];
+  var sql = new Sql;
+  sql.retrieve("select id from account where status = 'deleted' and not exists (select 1 from metadata " +
+      "where metadata.parent_type = 'User' and metadata.parent_id = account.id and metadata.name = 'deleted')");
+  sql.traverse(function() {
+    ids.push(this.id);
+  });
+  ids.forEach(function(id) {
+    var user = User.getById(id);
+    if (!user || user.job || user.deleted) return; // already gone
+    user.job = Admin.queue(user, 'remove', user);
   });
 };
 
@@ -644,6 +661,10 @@ Admin.prototype.users_action = function() {
  */
 Admin.prototype.update = function(data) {
   root.map({
+    accountGracePeriod: data.accountGracePeriod,
+    accountNotificationPeriod: data.accountNotificationPeriod,
+    accountPhaseOutMode: data.accountPhaseOutMode,
+    accountPhaseOutWarning: data.accountPhaseOutWarning,
     creationScope: data.creationScope,
     creationDelay: data.creationDelay,
     loginScope: data.loginScope,

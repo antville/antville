@@ -195,6 +195,36 @@ else
   <% gettext 'Deleted on {0}' <% user.created short %> %>
 %>
 
+<% #notify_phaseOut %>
+<% gettext 'Hello {0}.' <% user.name %> %>
+
+<% gettext 'Your account at {0} has not been used for a long time. It will be
+      deleted {1}, including all of its content.' <% root.title %>
+      <% ngettext 'in {0} day' 'in {0} days' <% root.accountGracePeriod %> %> %>
+
+<% gettext 'If you want to keep your account, just log in before then:' %>
+
+<<% param.href %>>
+
+<% gettext "Best regards." %>
+<% gettext "The Management" %>
+<% // This comment simply adds a linebreak to format the message nicely %>
+
+<% #inactive %>
+<tr>
+   <td><% user.link edit <% user.name %> %></td>
+   <td><% user.created short %></td>
+   <td><% user.accessed short default='–' %></td>
+</tr>
+
+<% #scheduled %>
+<tr>
+   <td><% user.link edit <% user.name %> %></td>
+   <td><% user.created short %></td>
+   <td><% user.accessed short default='–' %></td>
+   <td><% user.deletionDate | format short default='–' %></td>
+</tr>
+
 <% #notify_reset %>
 <% gettext 'Hello {0}.' <% user.name %> %>
 
