@@ -791,7 +791,7 @@ Admin.prototype.renderActivity = function (item, skin) {
       item.thumbnail_macro({'class': 'uk-thumbnail'}, 'thumbnail');
       return res.pop();
       case Poll:
-      return item.question;
+      return item.isDeleted() ? item.getPlaceholderText() : item.question;
     }
   }
 

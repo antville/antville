@@ -122,3 +122,14 @@
       <a href='.' class='uk-button uk-button-link'><% gettext Cancel %></a>
    </div>
 </form>
+
+<% #deleted %>
+<div class='uk-panel uk-panel-box uk-margin-bottom'>
+   <em><% poll.placeholder %></em>
+</div>
+
+<% #deletedPage %>
+<% poll.skin $Poll#deleted %>
+<div class='uk-margin-top'>
+   <% poll.link delete <% gettext Delete %> class='uk-button' %>
+</div>

@@ -195,6 +195,7 @@ Site.remove = function() {
   deleteMetadata('Story', 'content');
   deleteMetadata('File', 'file');
   deleteMetadata('Layout', 'layout');
+  deleteMetadata('Poll', 'poll');
   sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where parent_type = 'Site' and parent_id = $0)", id);
 
   sql.execute('delete from content where site_id = $0', id);
