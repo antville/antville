@@ -4,6 +4,7 @@
 
 var tests = [
   'testFilesAndContentAreGone',
+  'testFilesOutsideOfDirectoryAreKept',
   'testRoles',
   'testMacro',
   'testDefaultImages',
@@ -116,6 +117,33 @@ var testFilesAndContentAreGone = function() {
   assertEqual(image.tags.size(), 0);
   // Only the size is kept
   assertEqual(Object.keys(image.getMetadata()).sort().join(), 'deletedBy,height,thumbnailHeight,thumbnailWidth,width');
+};
+
+var testFilesOutsideOfDirectoryAreKept = function() {
+  var outside = site.getStaticFile('outside.png');
+  getMime('outside.png').writeToFile(outside.getParent(), outside.getName());
+  assertTrue(outside.exists());
+
+  var deleted = create('outside-deleted');
+  var file = deleted.getFile();
+  deleted.thumbnailName = '../outside.png';
+  res.commit();
+  assertTrue(deleted.getThumbnailFile().exists());
+  remove(deleted, users.author);
+  assertTrue(deleted.isDeleted());
+  assertFalse(file.exists());
+  assertTrue(outside.exists());
+
+  var replaced = create('outside-replaced');
+  file = replaced.getFile();
+  replaced.thumbnailName = '../outside.png';
+  res.commit();
+  as(users.author);
+  replaced.update({file: getMime('new.png')});
+  res.commit();
+  assertFalse(file.exists());
+  assertTrue(replaced.getFile().exists());
+  assertTrue(outside.exists());
 };
 
 var testRoles = function() {

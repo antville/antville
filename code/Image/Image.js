@@ -385,11 +385,7 @@ Image.prototype.update = function(data) {
     }
 
     // The files which are replaced by the new ones
-    var staleFiles = [];
-    if (!isNew) {
-      this.fileName && staleFiles.push(this.getFile());
-      this.thumbnailName && staleFiles.push(this.getThumbnailFile());
-    }
+    var staleFiles = isNew ? [] : this.getRemovableFiles();
 
     // A new image is made persistent only now, after its files are written. Its metadata is set afterwards and
     // only once: metadata set on the transient image would be stored a second time, and could not be read back
@@ -850,15 +846,34 @@ Image.prototype.writeFiles = function(data, thumbnail, fileName, thumbnailName) 
 }
 
 /**
+ * Lists the files which may be removed from disk together with the image. Names leading out of the
+ * directory of the images are skipped: old images could be stored with a name from the request.
+ * @returns {helma.File[]}
+ */
+Image.prototype.getRemovableFiles = function() {
+  var self = this;
+  return [this.fileName, this.thumbnailName].filter(function(name) {
+    if (!name) {
+      return false;
+    }
+    if (String(name).split(/[\/\\]/).indexOf('..') > -1) {
+      app.log('Skipped invalid file name of image #' + self._id + ': ' + name);
+      return false;
+    }
+    return true;
+  }).map(function(name) {
+    return self.getFile(name);
+  });
+}
+
+/**
  * @throws {Error}
  */
 Image.prototype.removeFiles = function() {
   try {
-    this.getFile().remove();
-    var thumbnail = this.getThumbnailFile();
-    if (thumbnail) {
-      thumbnail.remove();
-    }
+    this.getRemovableFiles().forEach(function(file) {
+      file.remove();
+    });
   } catch (ex) {
     app.log(ex);
     throw Error(gettext('Could not remove the image file from disk.'));
