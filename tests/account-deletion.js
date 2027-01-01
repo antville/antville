@@ -481,10 +481,13 @@ var testAccountData = function() {
     return names.join();
   };
   assertTrue(count().indexOf('url') > -1);
+  users.author.accessed = new Date;
+  res.commit();
   removeAccount();
   assertEqual(count(), 'deleted');
   assertEqual(users.author.name, 'account-test-author');
   assertEqual(users.author.email, '');
+  assertNull(users.author.accessed);
   ['hash', 'salt', 'notes', 'url'].forEach(function(name) {
     assertNull(users.author.getMetadata(name));
   });

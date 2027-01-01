@@ -171,6 +171,7 @@ User.remove = function() {
 
   // Personal data goes first
   this.email = String.EMPTY;
+  this.accessed = null;
   this.metadata.list().forEach(item => {
     if (!neededMetadata.includes(String(item.name))) {
       this.deleteMetadata(item.name);
@@ -499,8 +500,10 @@ User.getAutoLoginHash = function(salt) {
  * @returns {Boolean}
  */
 User.isLoginAllowed = function(user) {
-  // Deleted accounts rank above regular ones, so the scope alone does not exclude them
-  return user.status !== User.DELETED && User.require(root.loginScope || Admin.PRIVILEGED, user);
+  // Deleted accounts rank above regular ones, so the scope alone does not exclude them.
+  // A missing hash could be guessed, e.g. if an account was restored after it was emptied
+  return Boolean(user.hash) && user.status !== User.DELETED &&
+      User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
