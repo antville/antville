@@ -94,6 +94,15 @@ HopObject.confirmConstructor = function(ref) {
  */
 
 /**
+ * Can be overridden if the address of an object needs to be treated differently than links to it.
+ * @param {String} action
+ * @returns {Boolean}
+ */
+HopObject.prototype.isRequestAllowed = function(action) {
+  return this.getPermission(action);
+};
+
+/**
  *
  */
 HopObject.prototype.onRequest = function() {
@@ -152,7 +161,7 @@ HopObject.prototype.onRequest = function() {
     res.stop();
   }
 
-  if (!this.getPermission(req.action)) {
+  if (!this.isRequestAllowed(req.action)) {
     if (!session.user) {
       User.setLocation(root.href() + req.path);
       res.message = gettext('Please login first.');
