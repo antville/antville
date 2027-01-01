@@ -215,7 +215,7 @@ Root.prototype.updates_xml_action = function() {
   var entry, description;
   var sites = root.updates.list(0, 25);
   for (let site of sites) {
-    var story = site.stories.union.get(0);
+    var story = site.stories.getFeedItems(1)[0];
     if (!story) {
       continue;
     }

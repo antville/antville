@@ -1,0 +1,91 @@
+// Tests logging in to deleted accounts.
+//
+// Creates its own account and removes it again. Only run it in a test installation.
+
+var tests = [
+  'testLogin',
+  'testAutoLogin',
+  'testBearerToken'
+];
+
+var NAME = 'login-test-user';
+
+var user, loginScope;
+
+var setup = function() {
+  HopObject.confirmConstructor(User);
+  loginScope = root.loginScope;
+  root.loginScope = User.REGULAR;
+  session.logout();
+  session.data.token = 'token';
+  user = User.getByName(NAME) || User.add({
+    name: NAME,
+    hash: 'login-test-hash',
+    email: NAME + '@example.invalid'
+  });
+  user.hash = 'login-test-hash';
+  user.status = User.REGULAR;
+  res.handlers.site = root;
+  res.commit();
+};
+
+var cleanup = function() {
+  root.loginScope = loginScope;
+  req.cookies[User.COOKIE] = req.cookies[User.HASHCOOKIE] = null;
+  session.logout();
+  res.commit();
+  // Helma could still refer to the record of the hash which was set to null
+  user.invalidate();
+  user = User.getByName(NAME);
+  user.deleteMetadata();
+  user.remove();
+  res.commit();
+};
+
+// The hash is empty or missing if the account was deleted by an earlier version or is already emptied
+var forEachHash = function(callback) {
+  ['login-test-hash', String.EMPTY, null].forEach(function(hash) {
+    user.hash = hash;
+    callback();
+  });
+};
+
+var login = function() {
+  return User.login({name: NAME, digest: user.getDigest(session.data.token)});
+};
+
+var testLogin = function() {
+  assertEqual(login(), user);
+  session.logout();
+  session.data.token = 'token';
+  user.status = User.DELETED;
+  forEachHash(function() {
+    assertThrows(login);
+    assertNull(session.user);
+  });
+};
+
+var testAutoLogin = function() {
+  req.cookies[User.COOKIE] = NAME;
+  req.cookies[User.HASHCOOKIE] = User.getAutoLoginHash(user.hash);
+  User.autoLogin();
+  assertEqual(session.user, user);
+  session.logout();
+  user.status = User.DELETED;
+  forEachHash(function() {
+    req.cookies[User.HASHCOOKIE] = User.getAutoLoginHash(user.hash);
+    User.autoLogin();
+    assertNull(session.user);
+  });
+};
+
+var testBearerToken = function() {
+  var verify = function() {
+    return User.verifyBearerToken(JSON.stringify(User.getBearerToken(user, root.href())));
+  };
+  assertEqual(verify(), user);
+  user.status = User.DELETED;
+  forEachHash(function() {
+    assertNull(verify());
+  });
+};
