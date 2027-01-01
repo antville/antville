@@ -6,7 +6,8 @@ var tests = [
   'testLogin',
   'testAutoLogin',
   'testBearerToken',
-  'testRestoredAccount'
+  'testRestoredAccount',
+  'testNewPassword'
 ];
 
 var NAME = 'login-test-user';
@@ -101,4 +102,21 @@ var testRestoredAccount = function() {
   });
   user.hash = 'login-test-hash';
   assertEqual(login(), user);
+};
+
+var testNewPassword = function() {
+  // Emptying an account removes the salt, too
+  user.deleteMetadata('hash', 'salt');
+  res.commit();
+  user.invalidate();
+  user = User.getByName(NAME);
+  user.setPassword('new password');
+  res.commit();
+  assertTrue(Boolean(user.salt));
+  // This is what the browser does with the response of salt.txt
+  var digest = (('new password' + user.salt).md5() + session.data.token).md5();
+  assertEqual(User.login({name: NAME, digest: digest}), user);
+  var salt = user.salt;
+  user.setPassword('new password');
+  assertFalse(user.salt === salt);
 };

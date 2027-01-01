@@ -963,6 +963,16 @@ User.prototype.recordAccess = function() {
 };
 
 /**
+ * @param {String} password
+ */
+User.prototype.setPassword = function(password) {
+  // There is no salt any more if the account was restored after it was emptied
+  this.salt = User.getSalt();
+  this.hash = (password + this.salt).md5();
+  return;
+};
+
+/**
  * @returns {Boolean}
  */
 User.prototype.hasEmail = function() {

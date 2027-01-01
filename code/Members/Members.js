@@ -170,7 +170,7 @@ Members.prototype.reset_action = function() {
           if (!password) {
             res.message = gettext('Please enter a new password.');
           } else {
-            user.hash = (password + user.salt).md5();
+            user.setPassword(password);
             // Logging in could be disabled
             user.recordAccess();
             user.deleteMetadata('resetToken', 'resetTokenExpiry');
