@@ -55,6 +55,7 @@ Api.getUser = function(name, password) {
     throw Error('Logging in is currently not possible for user ' + name);
   }
   session.login(user);
+  user.recordAccess();
   return user;
 }
 
