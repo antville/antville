@@ -19,5 +19,6 @@
 
 var sql = new Sql;
 
-// Deleted images stay as placeholders
+// Deleted images and files stay as placeholders
 sql.execute('alter table image add column status varchar(50)');
+sql.execute('alter table file add column status varchar(50)');

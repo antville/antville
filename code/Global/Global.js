@@ -842,7 +842,10 @@ function file_macro(param, id, mode) {
   }
 
   if (mode === 'url') {
-    res.write(file.getUrl());
+    // The page of a deleted file tells who has removed it
+    res.write(file.isDeleted() ? file.href() : file.getUrl());
+  } else if (file.isDeleted()) {
+    file.renderSkin('$File#deleted');
   } else {
     if (mode === 'player') {
       param.skin = file.contentType.split('/')[0];

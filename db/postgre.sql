@@ -93,6 +93,7 @@ create table file (
   site_id int4,
   parent_id int4,
   parent_type varchar(20),
+  status varchar(20),
   requests int4,
   created timestamp,
   creator_id int4,

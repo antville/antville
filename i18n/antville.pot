@@ -1846,6 +1846,22 @@ msgstr ""
 msgid "This image was removed."
 msgstr ""
 
+#: File/File.js
+msgid "This file was removed by the author."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed by a moderator."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed by the management."
+msgstr ""
+
+#: File/File.js
+msgid "This file was removed."
+msgstr ""
+
 #: Story/Story.js
 msgid "You are about to delete a removed story and its comment."
 msgid_plural "You are about to delete a removed story and its {0} comments."

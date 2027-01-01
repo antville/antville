@@ -864,7 +864,7 @@ Site.prototype.import_action = function() {
               job.method));
         }
       }
-      file && File.remove.call(file);
+      file && file.removeCompletely();
       data.file_origin = data.file.name;
       file = new File;
       file.site = this;
@@ -880,7 +880,7 @@ Site.prototype.import_action = function() {
       app.log(res.message);
     }
   } else if (data.submit === 'stop') {
-    file && File.remove.call(file);
+    file && file.removeCompletely();
     job && job.remove();
     this.job = null;
     this.import_id = null;
