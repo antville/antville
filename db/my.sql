@@ -111,6 +111,7 @@ create table image (
   prototype varchar(50),
   parent_id int(10) unsigned,
   parent_type varchar(50),
+  status varchar(50),
   created datetime,
   creator_id int(10) unsigned,
   modified datetime,

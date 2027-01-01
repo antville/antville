@@ -113,6 +113,7 @@ create table image (
   prototype varchar(20),
   parent_id int4,
   parent_type varchar(20),
+  status varchar(20),
   created timestamp,
   creator_id int4,
   modified timestamp,

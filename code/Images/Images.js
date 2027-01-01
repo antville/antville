@@ -27,6 +27,7 @@ markgettext('images');
  * @constructor
  * @property {Image} _children
  * @property {Tag[]} alphabeticalGalleries
+ * @property {Image[]} available
  * @property {Tag[]} galleries
  * @property {Tag[]} otherGalleries
  * @extends HopObject
@@ -59,8 +60,8 @@ Images.prototype.getPermission = function(action) {
 }
 
 Images.prototype.main_action = function() {
-  res.data.pager = renderPager(this, this.href(req.action), 25, req.queryParams.page);
-  res.data.list = renderList(this, '$Image#listItem', 25, req.queryParams.page);
+  res.data.pager = renderPager(this.available, this.href(req.action), 25, req.queryParams.page);
+  res.data.list = renderList(this.available, '$Image#listItem', 25, req.queryParams.page);
   res.data.title = gettext('Images');
   res.data.body = this.renderSkinAsString('$Images#main');
   res.handlers.site.renderSkin('Site#page');

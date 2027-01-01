@@ -873,8 +873,16 @@ function image_macro(param, id, mode) {
     image = HopObject.getFromPath(id, 'images');
   }
 
-  if (!image && param.fallback) {
-    image = HopObject.getFromPath(param.fallback, 'images');
+  // Default images are no HopObjects
+  var isDeleted = image instanceof HopObject && image.isDeleted();
+
+  if ((!image || isDeleted) && param.fallback) {
+    var fallback = HopObject.getFromPath(param.fallback, 'images');
+    // If both are deleted, the placeholder needs to tell what happened to the original image
+    if (fallback && (!image || !fallback.isDeleted())) {
+      image = fallback;
+      isDeleted = image.isDeleted();
+    }
   }
 
   if (!image) {
@@ -894,10 +902,11 @@ function image_macro(param, id, mode) {
     break;
     case 'thumbnail':
     case 'popup':
-    var url = param.link || image.getUrl();
+    // The page of a deleted image tells who has removed it
+    var url = param.link || (isDeleted ? image.href() : image.getUrl());
     html.openTag('a', {href: url});
     // FIXME: Bloody popups belong to compatibility layer
-    if (mode === 'popup') {
+    if (mode === 'popup' && !isDeleted) {
       param.onclick = 'javascript: openPopup(\'' + url + '\', ' + image.width + ', ' + image.height + '); return false;';
     }
     image.thumbnail_macro(param);
@@ -906,7 +915,7 @@ function image_macro(param, id, mode) {
     case 'box':
     // Default Images do not provide the renderSkin() method
     if (image.renderSkin) {
-      if (!param.link) param.link = image.getUrl();
+      if (!param.link) param.link = isDeleted ? image.href() : image.getUrl();
       image.renderSkin(param.skin || '$Image#embed', param);
     }
     break;
@@ -1023,7 +1032,7 @@ function list_macro(param, id, limit) {
       break;
 
       case 'images':
-      collection = site.images.list(0, max);
+      collection = site.images.available.list(0, max);
       skin = 'Image#preview';
       break;
 
@@ -1183,7 +1192,7 @@ function random_macro(param, type, mode) {
     case 'image':
     case 'images':
     var images = param.gallery ? site.images.galleries.get(param.gallery) :
-        site.images;
+        site.images.available;
     var image = images && images.get(getRandom(images.size()));
     if (image) {
       param.gallery && (image = image.tagged);
