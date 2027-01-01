@@ -405,7 +405,8 @@ User.getAutoLoginHash = function(salt) {
  * @returns {Boolean}
  */
 User.isLoginAllowed = function(user) {
-  return User.require(root.loginScope || Admin.PRIVILEGED, user);
+  // Deleted accounts rank above regular ones, so the scope alone does not exclude them
+  return user.status !== User.DELETED && User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
@@ -703,7 +704,8 @@ User.prototype.delete_action = function() {
   if (!res.handlers.context) res.handlers.context = this;
   res.data.action = res.handlers.context.href(req.action);
   if (req.postParams.proceed) {
-    this.hash = String.EMPTY;
+    // An empty hash could be guessed
+    this.hash = String(java.util.UUID.randomUUID());
     this.status = User.DELETED;
     this.deleted = null;
     if (this.countContributions() < 1) {
