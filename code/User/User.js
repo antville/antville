@@ -24,6 +24,7 @@ markgettext('account');
 
 this.handleMetadata('accepted');
 this.handleMetadata('deleted');
+this.handleMetadata('deletedBy');
 this.handleMetadata('export', function() {
   return (session.user && this._id === session.user._id) || User.require(User.PRIVILEGED);
 });
@@ -73,33 +74,130 @@ User.add = function(data) {
   return user;
 }
 
+/**
+ * Removes the data and the content of an account; the account itself stays to prevent others from using its name.
+ * Sites without any other owner are removed completely. On other sites, content others depend on
+ * is emptied and stays as a placeholder.
+ * @throws {Error} If some of the content could not be removed; the account needs to be processed again then
+ * @see HopObject#leavePlaceholder
+ */
 User.remove = function() {
   if (this.constructor !== User) return;
 
-  const deleteMetadata = (type, table, id) => {
-    app.log('Removing ' + table + ' metadata for User #' + id);
-    sql.execute("delete from metadata where parent_type = '$0' and parent_id in (select id from $1 where creator_id = $2)", type, table, id);
+  // Without a role the account was not deleted by its owner
+  const role = this.deletedBy || HopObject.MANAGEMENT;
+  let failures = 0;
+
+  // The site was removed, but not all of its content, so there is nobody left who could depend on it
+  const removeOrphan = item => {
+    const itemId = item._id;
+    const type = item.constructor.name;
+    item.deleteMetadata();
+    // Helma cannot remove an object if its cached children do not exist any more, so they come last
+    item.remove();
+    if (type === 'Poll') {
+      sql.execute('delete from vote where poll_id = $0', itemId);
+      sql.execute('delete from choice where poll_id = $0', itemId);
+    }
+    sql.execute("delete from tag_hub where tagged_type = '$0' and tagged_id = $1", type, itemId);
   };
 
-  const getNewCreator = site => {
-    if (!site) return null;
-    const owners = site.members.owners;
-    if (owners.size() < 1) return null;
-    return owners.list().filter(owner => owner.name !== this.name)[0].creator;
+  const removeContent = (Prototype, table, filter) => {
+    const ids = [];
+    // Start with the most recent content, so replies are removed before the comments they belong to
+    sql.retrieve('select id from $0 where creator_id = $1' + (filter ? ' and ' + filter : '') + ' order by id desc', table, id);
+    sql.traverse(function() {
+      ids.push(this.id);
+    });
+    app.log('Removing ' + ids.length + ' items of type ' + Prototype.name + ' from account #' + id);
+    ids.forEach((itemId, index) => {
+      const item = Prototype.getById(itemId);
+      // Removing a placeholder would also remove the content of others
+      const isOrphan = item && !(Prototype === Image ? item.parent : item.site);
+      if (item && (isOrphan || !item.isDeleted())) {
+        try {
+          if (!isOrphan) {
+            Prototype.remove.call(item, null, role);
+          } else {
+            removeOrphan(item);
+          }
+        } catch (ex) {
+          // A single broken item must not keep all the others from being removed
+          failures += 1;
+          app.logger.error('Failed to remove ' + Prototype.name + ' #' + itemId + ' due to ' + ex);
+        }
+      }
+      if (index % 100 === 99) {
+        res.commit();
+      }
+    });
+    res.commit();
   };
 
-  const sql = new Sql();
+  // Only the largest tables have an index for modifiers, so this should only happen once for each
+  const resetModifier = table => {
+    sql.execute('update $0 set modifier_id = creator_id where modifier_id = $1', table, id);
+  };
+
+  // Nothing may fail silently, because the account counts as completely deleted at the end
+  const sql = new Sql({strict: true});
   const id = this._id;
 
+  // The collection of owners could still contain accounts which were removed right before this one
+  const getNewCreator = site => {
+    if (!site) return null;
+    let ownerId = null;
+    const query = new Sql({strict: true});
+    query.retrieve("select account.id from membership join account on account.id = membership.creator_id where membership.role = 'owner' and membership.site_id = $0 and account.id <> $1 order by account.name limit 1", site._id, id);
+    query.traverse(function() {
+      ownerId = this.id;
+    });
+    return ownerId ? User.getById(ownerId) : null;
+  };
+
   app.log('Removing data from account #' + id);
-  sql.execute("delete from metadata where parent_type = 'User' and parent_id = $0", id);
+
+  // The role and the job are still needed if something fails
+  const neededMetadata = ['deletedBy', 'job'];
+
+  try {
+    Exporter.removeArchive(this.export);
+  } catch (ex) {
+    // Otherwise, the archive could not be found next time
+    neededMetadata.push('export');
+    failures += 1;
+    app.logger.error('Failed to remove the archive of account #' + id + ' due to ' + ex);
+  }
+
+  // Personal data goes first
+  this.email = String.EMPTY;
+  this.accessed = null;
+  this.metadata.list().forEach(item => {
+    if (!neededMetadata.includes(String(item.name))) {
+      this.deleteMetadata(item.name);
+    }
+  });
+  res.commit();
 
   // Remove sites
-  this.ownerships.forEach(function() {
-    const owners = this.site.members.owners;
-    if (owners.size() < 2) {
+  const remainingSites = [0];
+  const ownedSites = [];
+  sql.retrieve("select site_id from membership where role = 'owner' and creator_id = $0", id);
+  sql.traverse(function() {
+    ownedSites.push(this.site_id);
+  });
+  ownedSites.forEach(siteId => {
+    const site = Site.getById(siteId);
+    if (site && !getNewCreator(site)) {
       // Delegate deletion of Sites which user is the only owner of
-      Site.remove.call(this.site);
+      try {
+        Site.remove.call(site);
+        res.commit();
+      } catch (ex) {
+        remainingSites.push(siteId);
+        failures += 1;
+        app.logger.error('Failed to remove site #' + siteId + ' due to ' + ex);
+      }
     }
   });
 
@@ -108,60 +206,50 @@ User.remove = function() {
   sql.traverse(function() {
     const site = Site.getById(this.id);
     const creator = getNewCreator(site);
-    sql.execute('update site set creator_id = $0 where creator_id = $1', creator._id, id);
+    if (!creator) return;
+    sql.execute('update site set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update site set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('site');
 
-  // Remove and re-assign memberships
-  sql.execute('delete from membership where creator_id = $0', id);
-  sql.execute('update membership set modifier_id = creator_id where modifier_id = $0', id);
+  // Remove and re-assign memberships, except the ones needed for removing the remaining sites next time
+  sql.execute('delete from membership where creator_id = $0 and site_id not in ($1)', id, remainingSites.join());
+  resetModifier('membership');
 
-  // Remove tags
-  sql.execute("delete from tag_hub where tagged_type = 'Story' and tagged_id in (select id from content where creator_id = $0)", id);
-  sql.execute("delete from tag_hub where tagged_type = 'Image' and tagged_id in (select id from image where creator_id = $0)", id);
-  sql.execute('delete from tag where id not in (select tag_id from tag_hub)');
+  // Votes contain the name of the account
+  this.votes.list().forEach(vote => vote.remove());
+  res.commit();
 
-  // Remove and re-assign polls, choices and votes
-  let subQuery = 'select id from poll where creator_id';
-  sql.execute('delete from vote where choice_id in (select id from choice where poll_id in ($0 = $1))', subQuery, id);
-  sql.execute('delete from choice where poll_id in ($0 = $1)', subQuery, id);
-  sql.execute('delete from poll where creator_id = $0', id);
-  sql.execute('update poll set modifier_id = creator_id where modifier_id = $0', id);
+  // Remove content on the sites of others
+  removeContent(Comment, 'content', "prototype = 'Comment'");
+  removeContent(Story, 'content', "prototype = 'Story'");
+  resetModifier('content');
+  removeContent(Poll, 'poll');
+  resetModifier('poll');
+  removeContent(File, 'file');
+  resetModifier('file');
+  removeContent(Image, 'image', "parent_type = 'Site'");
 
-  // Remove and re-assign stories and comments (the metadata of comments has the parent type 'Story', too)
-  deleteMetadata('Story', 'content', id);
-  sql.execute('delete from content where creator_id = $0', id);
-  sql.execute('update content set modifier_id = creator_id where modifier_id = $0', id);
+  // The same applies to layouts, skins and images of sites or layouts which do not exist any more
+  const orphanedLayouts = 'creator_id = $0 and site_id not in (select id from site)';
+  sql.execute("delete from metadata where parent_type = 'Layout' and parent_id in (select id from layout where " + orphanedLayouts + ')', id);
+  sql.execute('delete from layout where ' + orphanedLayouts, id);
+  sql.execute('delete from skin where creator_id = $0 and layout_id not in (select id from layout)', id);
+  const orphans = "creator_id = $0 and parent_type = 'Layout' and parent_id not in (select id from layout)";
+  sql.execute("delete from metadata where parent_type = 'Image' and parent_id in (select id from image where " + orphans + ')', id);
+  sql.execute('delete from image where ' + orphans, id);
 
-  // Remove and re-assign files
-  sql.retrieve('select id from file where creator_id = $0', id);
-  sql.traverse(function() {
-    app.log('Removing file #' + this.id + ' from file system');
-    const file = File.getById(this.id);
-    file.getFile().remove();
-  });
-  deleteMetadata('File', 'file', id);
-  sql.execute('delete from file where creator_id = $0', id);
-  sql.execute('update file set modifier_id = creator_id where modifier_id = $0', id);
-
-  // Remove and re-assign images
-  sql.retrieve('select id from image where creator_id = $0', id);
+  // Re-assign layout images
+  sql.retrieve("select id from image where creator_id = $0 and parent_type = 'Layout'", id);
   sql.traverse(function() {
     const image = Image.getById(this.id);
-    if (image.parent_type === 'Layout') {
-      if (!image.parent) return;
-      // Instead of deleting, assign layout images to another site owner
-      app.log('Assigning new creator: layout image #' + this.id);
-      const creator = getNewCreator(image.parent.site);
-      sql.execute('update image set creator_id = $0 where creator_id = $1', creator._id, id);
-    } else {
-      app.log('Removing image #' + this.id + ' from file system')
-      image.getFile().remove();
-    }
+    if (!image || !image.parent) return;
+    // Instead of deleting, assign layout images to another site owner
+    app.log('Assigning new creator: layout image #' + this.id);
+    const creator = getNewCreator(image.parent.site);
+    if (!creator) return;
+    sql.execute('update image set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  deleteMetadata('Image', 'image', id);
-  sql.execute('delete from image where creator_id = $0', id);
-  sql.execute('update image set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('image');
 
   // Remove and re-assign skins
   sql.retrieve('select id from skin where creator_id = $0', id);
@@ -169,10 +257,11 @@ User.remove = function() {
     // Instead of deleting, assign skins to another site owner
     app.log('Assigning new creator: skin #' + this.id);
     const skin = Skin.getById(this.id);
-    const creator = getNewCreator(skin.layout.site);
-    sql.execute('update skin set creator_id = $0 where creator_id = $1', creator._id, id);
+    const creator = getNewCreator(skin && skin.layout && skin.layout.site);
+    if (!creator) return;
+    sql.execute('update skin set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update skin set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('skin');
 
   // Remove and re-assign layouts
   sql.retrieve('select id from layout where creator_id = $0', id);
@@ -180,13 +269,18 @@ User.remove = function() {
     // Instead of deleting, assign layouts to another site owner
     app.log('Assigning new creator: layout #' + this.id);
     const layout = Layout.getById(this.id);
-    const creator = getNewCreator(layout.site);
-    sql.execute('update layout set creator_id = $0 where creator_id = $1', creator._id, id);
+    const creator = getNewCreator(layout && layout.site);
+    if (!creator) return;
+    sql.execute('update layout set creator_id = $0 where id = $1', creator._id, this.id);
   });
-  sql.execute('update layout set modifier_id = creator_id where modifier_id = $0', id);
+  resetModifier('layout');
 
+  if (failures > 0) {
+    throw Error('Could not remove ' + failures + ' items of account #' + id);
+  }
+
+  this.deleteMetadata();
   this.deleted = new Date();
-  this.email = String.EMPTY;
   return User.require(User.PRIVILEGED) ? this.href('edit') : root.href();
 };
 
@@ -406,8 +500,10 @@ User.getAutoLoginHash = function(salt) {
  * @returns {Boolean}
  */
 User.isLoginAllowed = function(user) {
-  // Deleted accounts rank above regular ones, so the scope alone does not exclude them
-  return user.status !== User.DELETED && User.require(root.loginScope || Admin.PRIVILEGED, user);
+  // Deleted accounts rank above regular ones, so the scope alone does not exclude them.
+  // A missing hash could be guessed, e.g. if an account was restored after it was emptied
+  return Boolean(user.hash) && user.status !== User.DELETED &&
+      User.require(root.loginScope || Admin.PRIVILEGED, user);
 }
 
 /**
@@ -709,6 +805,7 @@ User.prototype.delete_action = function() {
     this.hash = String(java.util.UUID.randomUUID());
     this.status = User.DELETED;
     this.deleted = null;
+    this.deletedBy = this === session.user ? HopObject.AUTHOR : HopObject.MANAGEMENT;
     if (this.countContributions() < 1) {
       // If an account contains no content, delete it immediately
       HopObject.prototype.delete_action.call(this);
@@ -764,6 +861,11 @@ User.prototype.update = function(data) {
     }
     if (this.status === User.PRIVILEGED && data.status === User.DELETED) {
       throw Error(gettext('You cannot delete a privileged account.'));
+    }
+
+    // If the account is deleted once more, somebody else could be doing it
+    if (this.status === User.DELETED && this.status !== data.status) {
+      this.deletedBy = null;
     }
 
     // Remove the corresponding job if site deletion is cancelled

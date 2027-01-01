@@ -63,6 +63,8 @@ var setup = function() {
 };
 
 var cleanup = function() {
+  // Store everything first, otherwise pending changes are written after their site was removed
+  res.commit();
   as(users.admin);
   site && Site.remove.call(site);
   session.logout();

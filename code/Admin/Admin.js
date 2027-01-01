@@ -166,8 +166,20 @@ Admin.dequeue = function() {
       } catch (ex) {
         app.log('Failed to process job ' + job + ' due to ' + ex);
         app.debug(ex.rhinoException);
+        if (job.method === 'remove') {
+          // Let the scheduler queue the account or site again
+          job.target.job = null;
+        }
       } finally {
-        job.remove(true);
+        try {
+          // Store the result first: if this is interrupted, the job needs to be processed again
+          res.commit();
+          job.remove(true);
+        } catch (ex) {
+          // Discard the changes, so they do not block the jobs behind this one
+          app.log('Failed to store the result of job file ' + jobs[i].name + ' due to ' + ex);
+          res.rollback();
+        }
       }
     }
   }

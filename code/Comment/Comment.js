@@ -83,6 +83,13 @@ Comment.remove = function(options, role) {
     });
     return Story.getById(story._id) ? story.href() : site.href();
   }
+  // Deleting accounts used to leave comments behind whose story or parent does not exist any more
+  if (!this.story || !this.parent) {
+    this.story && this.story.comments.removeChild(this);
+    this.deleteMetadata();
+    this.remove();
+    return;
+  }
   // Leave a placeholder if there are child comments and it is not already one
   if (this.size() > 0 && !this.isDeleted()) {
     this.leavePlaceholder(role);
