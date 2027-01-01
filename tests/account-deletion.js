@@ -14,6 +14,7 @@ var tests = [
   'testVotes',
   'testContentWithoutSite',
   'testFailedSiteIsRemovedLater',
+  'testArchiveWhichCannotBeRemoved',
   'testStrictSql',
   'testRoleOfManagement',
   'testFailedJobIsRepeated',
@@ -396,6 +397,52 @@ var testFailedSiteIsRemovedLater = function() {
   removeAccount();
   assertEqual(countRows('site where id = ' + id), 0);
   assertEqual(countRows('content where site_id = ' + id), 0);
+  assertTrue(Boolean(users.author.deleted));
+};
+
+var testArchiveWhichCannotBeRemoved = function() {
+  addOwnSite();
+  as(users.author);
+  Story.add({title: 'Title', text: 'Text'}, site, users.author);
+  [users.author, ownSite].forEach(function(target) {
+    target['export'] = 'made-up';
+    target.job = 'made-up-job';
+  });
+  res.commit();
+  var removeArchive = Exporter.removeArchive;
+  var error;
+  Exporter.removeArchive = function(url) {
+    if (url === 'made-up') {
+      throw Error('Made-up error');
+    }
+  };
+  try {
+    // A failed export needs to release the job, otherwise the site or account could never be removed
+    [users.author, ownSite].forEach(function(target) {
+      Exporter.run(target, users.author);
+      assertNull(target.job);
+      assertTrue(String(target.exportError).indexOf('Made-up error') > -1);
+      assertEqual(target['export'], 'made-up');
+    });
+    ownSite['export'] = null;
+    res.commit();
+    try {
+      removeAccount();
+    } catch (ex) {
+      error = ex;
+    }
+  } finally {
+    Exporter.removeArchive = removeArchive;
+  }
+  res.commit();
+  // Only the archive is left, and it can still be found
+  assertEqual(String(error), 'Error: Could not remove 1 items of account #' + users.author._id);
+  assertFalse(Boolean(users.author.deleted));
+  assertEqual(users.author['export'], 'made-up');
+  assertFalse(Boolean(users.author.email));
+  assertEqual(countRows('content where creator_id = ' + users.author._id), 0);
+  removeAccount();
+  assertNull(users.author['export']);
   assertTrue(Boolean(users.author.deleted));
 };
 
