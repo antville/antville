@@ -135,10 +135,10 @@ global.Exporter = (function() {
 
     if (!dir.exists()) dir.mkdirs();
 
-    Exporter.removeArchive(site.export);
     let tempDir;
 
     try {
+      Exporter.removeArchive(site.export);
       tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(site.name));
       const skinWriter = getJsonWriter(tempDir, 'skins.json');
       let writer = getJsonWriter(tempDir, 'index.json');
@@ -323,10 +323,10 @@ global.Exporter = (function() {
 
     if (!dir.exists()) dir.mkdirs();
 
-    Exporter.removeArchive(account.export);
     let tempDir;
 
     try {
+      Exporter.removeArchive(account.export);
       tempDir = new java.io.File(java.nio.file.Files.createTempDirectory(account.name));
       let writer = getJsonWriter(tempDir, 'index.json');
 

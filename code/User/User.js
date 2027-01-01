@@ -156,12 +156,22 @@ User.remove = function() {
 
   app.log('Removing data from account #' + id);
 
-  Exporter.removeArchive(this.export);
+  // The role and the job are still needed if something fails
+  const neededMetadata = ['deletedBy', 'job'];
 
-  // Personal data goes first; the role and the job are still needed if something fails
+  try {
+    Exporter.removeArchive(this.export);
+  } catch (ex) {
+    // Otherwise, the archive could not be found next time
+    neededMetadata.push('export');
+    failures += 1;
+    app.logger.error('Failed to remove the archive of account #' + id + ' due to ' + ex);
+  }
+
+  // Personal data goes first
   this.email = String.EMPTY;
   this.metadata.list().forEach(item => {
-    if (item.name !== 'deletedBy' && item.name !== 'job') {
+    if (!neededMetadata.includes(String(item.name))) {
       this.deleteMetadata(item.name);
     }
   });
