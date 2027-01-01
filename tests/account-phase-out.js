@@ -15,6 +15,7 @@ var tests = [
   'testChangedEmail',
   'testAccountsWithContent',
   'testSitesOfOwners',
+  'testOwnerOfRoot',
   'testInactiveOwners',
   'testLimit',
   'testTimeLimits',
@@ -308,6 +309,23 @@ var testAccountsWithContent = function() {
   assertEqual(run(), 'empty,second');
   root.accountPhaseOutMode = Admin.ALL;
   assertEqual(run(), 'author');
+};
+
+var testOwnerOfRoot = function() {
+  var membership = Membership.add(users.author, Membership.OWNER, root);
+  res.commit();
+  try {
+    root.accountPhaseOutMode = Admin.ALL;
+    // Without any owner, the root site would be assigned to the next visitor
+    assertEqual(run(), 'empty,second');
+    // Any other role does not matter
+    membership.role = Membership.MANAGER;
+    res.commit();
+    assertEqual(run(), 'author');
+  } finally {
+    membership.remove();
+    res.commit();
+  }
 };
 
 var testSitesOfOwners = function() {

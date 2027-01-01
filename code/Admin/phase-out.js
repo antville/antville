@@ -62,7 +62,7 @@ Admin.MAXPHASEOUTTIME = 20 * Date.ONEMINUTE;
  * Defines which accounts are affected. All of the conditions are part of the query, so accounts which are
  * not affected do not need to be loaded.
  *
- * Only regular accounts are affected, but not privileged, trusted or blocked ones.
+ * Only regular accounts are affected, but not privileged, trusted or blocked ones, and no owners of the root site.
  * @param {String} mode
  * @param {Number} days The amount of days an account needs to be inactive
  * @returns {String} The part of the query following `from`
@@ -77,6 +77,10 @@ Admin.getInactiveAccountsQuery = function(mode, days) {
       query.push('not exists (select 1 from ' + table + ' where ' + table + '.creator_id = account.id)');
     });
     query.push("not exists (select 1 from membership where membership.creator_id = account.id and membership.role = 'owner')");
+  } else {
+    // The root site cannot be deleted, and without any owner it would be assigned to the next visitor
+    query.push("not exists (select 1 from membership where membership.creator_id = account.id " +
+        "and membership.role = 'owner' and membership.site_id = " + root._id + ')');
   }
   return query.join(' and ');
 };
