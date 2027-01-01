@@ -16,6 +16,7 @@ var tests = [
   'testPlaceholderPermissions',
   'testPage',
   'testDeletingPlaceholderRemovesThread',
+  'testSubmittingTwiceKeepsReplies',
   'testLastReplyRemovesPlaceholders',
   'testOtherRepliesKeepPlaceholder',
   'testRemovingAllCommentsOfUser'
@@ -229,6 +230,26 @@ var testDeletingPlaceholderRemovesThread = function() {
   res.commit();
   assertNull(Comment.getById(ids[0]));
   assertNull(Comment.getById(ids[1]));
+};
+
+var testSubmittingTwiceKeepsReplies = function() {
+  // The second one is the option to remove all comments of a user
+  [{proceed: '1'}, {proceed: '1', mode: 'user', confirm: '1'}].forEach(function(options) {
+    var items = thread();
+    var ids = [items.comment._id, items.reply._id];
+    as(users.owner);
+    Comment.remove.call(items.comment, {proceed: '1'});
+    res.commit();
+    assertEqual(Comment.remove.call(Comment.getById(ids[0]), options), items.comment.href());
+    res.commit();
+    assertTrue(Comment.getById(ids[0]).isDeleted());
+    assertEqual(Comment.getById(ids[1]).text, 'Reply');
+    assertTrue(items.comment.getConfirmExtra().indexOf('name="placeholder"') > -1);
+    Comment.remove.call(Comment.getById(ids[0]), {proceed: '1', placeholder: '1'});
+    res.commit();
+    assertNull(Comment.getById(ids[0]));
+    assertNull(Comment.getById(ids[1]));
+  });
 };
 
 var testLastReplyRemovesPlaceholders = function() {
