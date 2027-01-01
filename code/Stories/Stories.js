@@ -165,3 +165,27 @@ Stories.prototype.list_macro = function(param, type) {
 Stories.prototype.getTags = function(group) {
   return this._parent.getTags('tags', group);
 }
+
+/**
+ * Collects the most recent stories and comments for a feed.
+ * The union collection only knows about a comment itself, but not about its story and site.
+ * @param {Number} max The maximum amount of items
+ * @returns {Story[]}
+ */
+Stories.prototype.getFeedItems = function(max) {
+  var items = listMatching(this.union, max, function(item) {
+    return item.constructor !== Comment || item.isListed();
+  });
+  if (items.length < max) {
+    // The size of the union collection is limited, so it could mostly consist of skipped comments.
+    // Stories which are not part of it are older than all of its items.
+    var status = [Story.PUBLIC, Story.SHARED, Story.OPEN];
+    var ids = items.map(function(item) {
+      return item._id;
+    });
+    items = items.concat(listMatching(this.recent, max - items.length, function(item) {
+      return status.indexOf(item.status) > -1 && ids.indexOf(item._id) < 0;
+    }));
+  }
+  return items;
+};

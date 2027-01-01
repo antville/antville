@@ -33,7 +33,8 @@ create table account (
   email varchar(255),
   status varchar(20),
   created timestamp,
-  modified timestamp
+  modified timestamp,
+  accessed timestamp
 );
 
 create index account_name_idx on account (name);
