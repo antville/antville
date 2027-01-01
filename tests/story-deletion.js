@@ -18,6 +18,7 @@ var tests = [
   'testMacros',
   'testStatusCannotBeSubmitted',
   'testDeletingPlaceholderRemovesComments',
+  'testSubmittingTwiceKeepsComments',
   'testLastCommentRemovesPlaceholder',
   'testApi',
   'testCommentsCanBeFound',
@@ -324,6 +325,25 @@ var testDeletingPlaceholderRemovesComments = function() {
   assertNull(Comment.getById(ids[1]));
 };
 
+var testSubmittingTwiceKeepsComments = function() {
+  var items = create();
+  var ids = [items.story._id, items.comment._id];
+  as(users.owner);
+  assertNull(items.story.getConfirmExtra());
+  [1, 2].forEach(function() {
+    assertEqual(Story.remove.call(Story.getById(ids[0]), {proceed: '1'}), items.story.href());
+    res.commit();
+  });
+  assertTrue(Story.getById(ids[0]).isDeleted());
+  assertEqual(Comment.getById(ids[1]).text, 'Comment');
+  // The form of the placeholder removes everything
+  assertTrue(items.story.getConfirmExtra().indexOf('name="placeholder"') > -1);
+  Story.remove.call(Story.getById(ids[0]), {proceed: '1', placeholder: '1'});
+  res.commit();
+  assertNull(Story.getById(ids[0]));
+  assertNull(Comment.getById(ids[1]));
+};
+
 var testLastCommentRemovesPlaceholder = function() {
   var items = create();
   as(users.author);
@@ -383,10 +403,12 @@ var testCompatibilityMacros = function() {
   var text = 'This story was removed by the author.';
   as(users.reader);
   assertTrue(render(items.story, '<% story.commentform %>').indexOf('<form') > -1);
+  assertTrue(render(items.story, '<% story.commentlink %>').indexOf('<a ') > -1);
   assertTrue(render(items.story, '<% story.content part=text %>').indexOf('Secret text') > -1);
   remove(items.story, users.author);
   as(users.reader);
   assertEqual(render(items.story, '<% story.commentform %>'), '');
+  assertEqual(render(items.story, '<% story.commentlink %>'), '');
   assertEqual(render(items.story, '<% story.content part=title %>'), '');
   assertEqual(render(items.story, '<% story.content part=text %>'), text);
   assertTrue(render(items.story, '<% story.summary %>').stripTags().replace(/\s+/g, ' ').indexOf(text) > -1);
