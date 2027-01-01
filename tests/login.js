@@ -5,7 +5,8 @@
 var tests = [
   'testLogin',
   'testAutoLogin',
-  'testBearerToken'
+  'testBearerToken',
+  'testRestoredAccount'
 ];
 
 var NAME = 'login-test-user';
@@ -88,4 +89,16 @@ var testBearerToken = function() {
   forEachHash(function() {
     assertNull(verify());
   });
+};
+
+var testRestoredAccount = function() {
+  // The hash is not restored together with the account
+  [String.EMPTY, null].forEach(function(hash) {
+    user.hash = hash;
+    assertThrows(login);
+    assertNull(session.user);
+    assertNull(User.verifyBearerToken(JSON.stringify(User.getBearerToken(user, root.href()))));
+  });
+  user.hash = 'login-test-hash';
+  assertEqual(login(), user);
 };

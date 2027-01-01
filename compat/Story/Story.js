@@ -348,7 +348,7 @@ Story.prototype.viewlink_macro = function(param) {
 }
 
 Story.prototype.commentlink_macro = function(param) {
-  if (this.commentMode === Story.OPEN &&
+  if (!this.isDeleted() && this.commentMode === Story.OPEN &&
       this.site.commentMode === Site.ENABLED) {
     html.link({href: this.href(param.to || "comment")},
            param.text || "comment");
