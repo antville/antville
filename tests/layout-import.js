@@ -9,7 +9,11 @@ var tests = [
   'testInvalidFileName',
   'testMissingImage',
   'testMissingDataFile',
-  'testLayoutIsRestored',
+  'testFailingPreparation',
+  'testFailingSwitch',
+  'testFailingCommit',
+  'testNoResidue',
+  'testLeftoversAreRemoved',
   'testTemporaryFilesAreRemoved'
 ];
 
@@ -134,10 +138,31 @@ var importInto = function(site, file) {
   return error;
 };
 
+var listFiles = function(site) {
+  var dir = new java.io.File(site.getStaticFile().toString());
+  return new helma.File(dir.toString()).listRecursive().filter(function(path) {
+    return new java.io.File(path).isFile();
+  }).map(function(path) {
+    var bytes = java.nio.file.Files.readAllBytes(new java.io.File(path).toPath());
+    return path + ':' + java.util.Arrays.hashCode(bytes);
+  }).sort();
+};
+
+var queryImages = function(site) {
+  var rows = [];
+  var sql = new Sql;
+  sql.retrieve("select i.id, i.name, m.name as metadata_name, m.value from image i left join metadata m on m.parent_id = i.id and m.parent_type = 'Image' where i.parent_type = 'Layout' and i.parent_id = $0 order by i.id, m.name", site.layout._id);
+  sql.traverse(function() {
+    rows.push([this.id, this.name, this.metadata_name, this.value].join(':'));
+  });
+  return rows;
+};
+
+// Everything which belongs to a layout: files with their content, records, and the cached objects
 var getState = function(site) {
-  var image = site.layout.images.get(0);
-  return [site.layout.images.size(), image._id, image.fileName, image.getFile().exists(), readSkin(site),
-      site.layout.origin].join();
+  return JSON.stringify([listFiles(site), queryImages(site), site.layout.images.list().map(function(image) {
+    return [image._id, image.name, image.fileName, image.origin, image.width, image.getFile().exists()].join(':');
+  }), String(site.layout.origin), String(site.layout.originator)]);
 };
 
 var assertUnchanged = function(file) {
@@ -186,17 +211,94 @@ var testMissingDataFile = function() {
   }));
 };
 
-// The type of the image is only found to be unusable when the current layout was already removed
-var testLayoutIsRestored = function() {
-  var error = importInto(target, changeData('image/png', 'text/plain'));
-  assertNotNull(error);
-  assertEqual(target.layout.images.size(), 1);
-  var image = target.layout.images.get(0);
-  assertEqual(image.name, 'current');
-  assertEqual(image.width, 100);
-  assertTrue(image.getFile().exists());
-  assertEqual(readSkin(target), 'current skin');
-  assertEqual(target.layout.origin, 'http://origin.example.invalid/');
+// The type of the image is only found to be unusable when the new layout is being prepared
+var testFailingPreparation = function() {
+  assertUnchanged(changeData('image/png', 'text/plain'));
+};
+
+var failOnCall = function(number, callback) {
+  var original = Layout.moveDirectory;
+  var count = 0;
+  Layout.moveDirectory = function(source, target) {
+    count += 1;
+    if (count === number) {
+      throw Error('Could not move the directory');
+    }
+    original(source, target);
+  };
+  try {
+    callback();
+  } finally {
+    Layout.moveDirectory = original;
+  }
+};
+
+var testFailingSwitch = function() {
+  failOnCall(1, function() {
+    assertUnchanged(getArchive());
+  });
+  failOnCall(2, function() {
+    assertUnchanged(getArchive());
+  });
+  // The layout can still be replaced afterwards
+  testImport();
+};
+
+var testFailingCommit = function() {
+  var moveDirectory = Layout.moveDirectory;
+  var count = 0;
+  Layout.moveDirectory = function(source, target) {
+    moveDirectory(source, target);
+    count += 1;
+    if (count === 2) {
+      throw Error('Everything was moved, but nothing is stored yet');
+    }
+  };
+  try {
+    assertUnchanged(getArchive());
+  } finally {
+    Layout.moveDirectory = moveDirectory;
+  }
+};
+
+var testNoResidue = function() {
+  var oldImage = target.layout.images.get(0);
+  var oldId = oldImage._id;
+  var oldName = String(oldImage.fileName);
+  assertNull(importInto(target, getArchive()));
+  assertNull(importInto(target, getArchive()));
+  var rows = queryImages(target);
+  assertTrue(rows.length > 0);
+  rows.forEach(function(row) {
+    assertEqual(row.indexOf(oldId + ':'), -1);
+    assertEqual(row.split(':')[1], 'imported');
+  });
+  var sql = new Sql;
+  var count = 0;
+  sql.retrieve("select id from metadata where parent_type = 'Image' and parent_id = $0", oldId);
+  sql.traverse(function() {
+    count += 1;
+  });
+  assertEqual(count, 0);
+  listFiles(target).forEach(function(path) {
+    assertEqual(path.indexOf(oldName), -1);
+    assertEqual(path.indexOf('/layout-new-'), -1);
+    assertEqual(path.indexOf('/layout-old-'), -1);
+  });
+};
+
+var testLeftoversAreRemoved = function() {
+  var add = function(name, age) {
+    var dir = new java.io.File(target.getStaticFile(name).toString());
+    dir.mkdirs();
+    dir.setLastModified(Date.now() - age);
+    return dir;
+  };
+  var old = add('layout-old-test', 2 * Date.ONEDAY);
+  var recent = add('layout-new-test', 0);
+  assertNull(importInto(target, getArchive()));
+  assertFalse(old.exists());
+  assertTrue(recent.exists());
 };
 
 var testTemporaryFilesAreRemoved = function() {

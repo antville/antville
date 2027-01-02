@@ -66,7 +66,7 @@ Layout.remove = function(options) {
   if (!options) options = {};
   if (this.constructor === Layout) {
     // The “force” flag is set e.g. when a whole site is removed
-    if (!options.force && !options.hasBackup) {
+    if (!options.force) {
       this.saveBackup();
     }
     HopObject.remove.call(this.skins);
@@ -254,17 +254,14 @@ Layout.prototype.reset_action = function() {
 
 /**
  * Saves an archive of the layout in the temporary directory if possible.
- * @returns {java.io.File} The archive, or `null` if the layout has no files
  */
 Layout.prototype.saveBackup = function() {
   var dir = this.getFile();
-  if (!dir.exists() || dir.list().length < 1) {
-    return null;
+  if (dir.exists() && dir.list().length > 0) {
+    var zip = this.getArchive(res.skinpath);
+    var file = java.io.File.createTempFile(this.site.name + '-layout-', '.zip');
+    zip.save(file);
   }
-  var zip = this.getArchive(res.skinpath);
-  var file = java.io.File.createTempFile(this.site.name + '-layout-', '.zip');
-  zip.save(file);
-  return file;
 };
 
 Layout.prototype.export_action = function() {
@@ -339,44 +336,97 @@ Layout.readArchive = function(file) {
 };
 
 /**
- * Replaces the layout with the one from an archive. The current layout is only removed after the archive
- * was checked, and it is restored from its backup if the import fails nevertheless.
+ * Replaces the layout with the one from an archive. The new layout is completely prepared in a directory of
+ * its own first. Helma keeps all changes of the database in memory until `res.commit()`, so the current
+ * layout is not touched before both can be switched.
  * @param {java.io.File} file
- * @throws {Error} If the archive could not be imported
+ * @throws {Error} If the archive could not be imported; the current layout is unchanged then
  */
 Layout.prototype.importArchive = function(file) {
   var archive = Layout.readArchive(file);
-  var origin = this.origin;
-  var originator = this.originator;
-  var originated = this.originated;
-  var backup = this.saveBackup();
-  Layout.remove.call(this, {hasBackup: true});
+  this.saveBackup();
+  this.removeLeftovers();
+
+  var site = this.site;
+  var getDirectory = function(name) {
+    return new java.io.File(site.getStaticFile(name).toString());
+  };
+  var id = java.util.UUID.randomUUID();
+  var currentDir = getDirectory('layout');
+  var newDir = getDirectory('layout-new-' + id);
+  var oldDir = getDirectory('layout-old-' + id);
+  var skinPath = res.skinpath;
+  var isComplete = false;
+
+  // Store earlier changes of this request, they should not get lost if the import fails
+  res.commit();
+
   try {
-    this.addArchive(archive);
-  } catch (ex) {
-    try {
-      HopObject.remove.call(this.images);
-      this.getFile().removeDirectory();
-      backup && this.addArchive(Layout.readArchive(backup));
-      this.origin = origin;
-      this.originator = originator;
-      this.originated = originated;
-    } catch (restoreEx) {
-      app.log('Could not restore the layout of site ' + this.site.name + ' from ' + backup + ': ' + restoreEx);
+    res.meta.preparedLayout = {id: this._id, directory: newDir.getName()};
+    res.skinpath = this.getSkinPath();
+    this.replaceContent(archive);
+    delete res.meta.preparedLayout;
+
+    currentDir.exists() && Layout.moveDirectory(currentDir, oldDir);
+    Layout.moveDirectory(newDir, currentDir);
+    res.commit();
+    isComplete = true;
+  } finally {
+    delete res.meta.preparedLayout;
+    res.skinpath = skinPath;
+    if (!isComplete) {
+      res.rollback();
+      if (!newDir.exists() && currentDir.exists()) {
+        Layout.moveDirectory(currentDir, newDir);
+      }
+      oldDir.exists() && Layout.moveDirectory(oldDir, currentDir);
     }
-    throw ex;
+    new helma.File(newDir.toString()).removeDirectory();
+    isComplete && new helma.File(oldDir.toString()).removeDirectory();
   }
 };
 
 /**
- * Adds the files and images of an archive to the layout, which has to be empty.
+ * @param {java.io.File} source
+ * @param {java.io.File} target
+ * @throws {Error} If the directory could not be moved
+ */
+Layout.moveDirectory = function(source, target) {
+  java.nio.file.Files.move(source.toPath(), target.toPath());
+};
+
+/**
+ * Removes the directories which an aborted import left behind, e.g. because of a crash. Recent ones are kept,
+ * as they could belong to an import still running.
+ */
+Layout.prototype.removeLeftovers = function() {
+  if (!this.getFile().exists()) {
+    return;
+  }
+  var limit = Date.now() - Date.ONEDAY;
+  var dirs = new java.io.File(this.site.getStaticFile().toString()).listFiles() || [];
+  for (let dir of dirs) {
+    if (/^layout-(?:new|old)-/.test(dir.getName()) && dir.lastModified() < limit) {
+      new helma.File(dir.toString()).removeDirectory();
+    }
+  }
+};
+
+/**
+ * Replaces the skins, images and files of the layout with those of an archive. This is only meant for a
+ * prepared layout, because it removes everything first.
  * @param {Object} archive
  * @see Layout.readArchive
+ * @see Layout#importArchive
  */
-Layout.prototype.addArchive = function(archive) {
+Layout.prototype.replaceContent = function(archive) {
   var layout = this;
   var layoutDir = this.getFile();
   var data = archive.data;
+  HopObject.remove.call(this.skins);
+  HopObject.remove.call(this.images);
+  // Removing skins can create files
+  layoutDir.removeDirectory();
   for (let name of archive.names) {
     archive.zip.extract(name, layoutDir);
   }
@@ -447,7 +497,10 @@ Layout.prototype.getImage = function(name, fallback) {
  */
 Layout.prototype.getFile = function(name) {
   name || (name = String.EMPTY);
-  return this.site.getStaticFile('layout/' + name);
+  // See Layout#importArchive
+  var prepared = res.meta.preparedLayout;
+  var directory = prepared && prepared.id === this._id ? prepared.directory : 'layout';
+  return this.site.getStaticFile(directory + '/' + name);
 }
 
 /**
