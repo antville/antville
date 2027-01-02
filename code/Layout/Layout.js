@@ -367,7 +367,11 @@ Layout.prototype.importArchive = function(file) {
     this.replaceContent(archive);
     delete res.meta.preparedLayout;
 
-    currentDir.exists() && Layout.moveDirectory(currentDir, oldDir);
+    if (currentDir.exists()) {
+      // Moving keeps the modification time, but Layout#removeLeftovers needs the time of the import
+      currentDir.setLastModified(Date.now());
+      Layout.moveDirectory(currentDir, oldDir);
+    }
     Layout.moveDirectory(newDir, currentDir);
     res.commit();
     isComplete = true;

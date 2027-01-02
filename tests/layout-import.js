@@ -14,6 +14,7 @@ var tests = [
   'testFailingCommit',
   'testNoResidue',
   'testLeftoversAreRemoved',
+  'testOldLayoutIsNotALeftover',
   'testTemporaryFilesAreRemoved'
 ];
 
@@ -299,6 +300,32 @@ var testLeftoversAreRemoved = function() {
   assertNull(importInto(target, getArchive()));
   assertFalse(old.exists());
   assertTrue(recent.exists());
+};
+
+// The directory of the old layout has to look recent, even if the layout was not changed for a long time
+var testOldLayoutIsNotALeftover = function() {
+  var moveDirectory = Layout.moveDirectory;
+  var ages = [];
+  new java.io.File(target.layout.getFile().toString()).setLastModified(Date.now() - 2 * Date.ONEDAY);
+  Layout.moveDirectory = function(source, directory) {
+    moveDirectory(source, directory);
+    if (String(directory.getName()).startsWith('layout-old-')) {
+      ages.push(Date.now() - directory.lastModified());
+      // Another import at the same time does not remove it
+      target.layout.removeLeftovers();
+      new java.io.File(target.getStaticFile('layout').toString()).mkdirs();
+      target.layout.removeLeftovers();
+      new java.io.File(target.getStaticFile('layout').toString())['delete']();
+      assertTrue(directory.exists());
+    }
+  };
+  try {
+    assertNull(importInto(target, getArchive()));
+  } finally {
+    Layout.moveDirectory = moveDirectory;
+  }
+  assertEqual(ages.length, 1);
+  assertTrue(ages[0] < Date.ONEDAY);
 };
 
 var testTemporaryFilesAreRemoved = function() {
