@@ -60,21 +60,14 @@ Layout.add = function(site, user) {
 
 /**
  *
- * @param {Layout} layout
- * @param {Boolean} includeSelf
+ * @param {Object} [options]
  */
 Layout.remove = function(options) {
   if (!options) options = {};
   if (this.constructor === Layout) {
     // The “force” flag is set e.g. when a whole site is removed
     if (!options.force) {
-      // Backup current layout in temporary directory if possible
-      var dir = this.getFile();
-      if (dir.exists() && dir.list().length > 0) {
-        var zip = this.getArchive(res.skinpath);
-        var file = java.io.File.createTempFile(this.site.name + '-layout-', '.zip');
-        zip.save(file);
-      }
+      this.saveBackup();
     }
     HopObject.remove.call(this.skins);
     HopObject.remove.call(this.images);
@@ -259,6 +252,18 @@ Layout.prototype.reset_action = function() {
   res.handlers.site.renderSkin('Site#page');
 }
 
+/**
+ * Saves an archive of the layout in the temporary directory if possible.
+ */
+Layout.prototype.saveBackup = function() {
+  var dir = this.getFile();
+  if (dir.exists() && dir.list().length > 0) {
+    var zip = this.getArchive(res.skinpath);
+    var file = java.io.File.createTempFile(this.site.name + '-layout-', '.zip');
+    zip.save(file);
+  }
+};
+
 Layout.prototype.export_action = function() {
   res.contentType = 'application/zip';
   var zip = this.getArchive(res.skinpath);
@@ -285,8 +290,163 @@ Layout.isFileName = function (name) {
   return /^[^.\/\\][^\/\\]*$/.test(name);
 };
 
-Layout.prototype.import_action = function() {
+/**
+ * Reads a layout archive and checks it completely, without changing any layout.
+ * @param {java.io.File} file
+ * @returns {Object} The archive, the names of its usable files, and the content of its data file
+ * @throws {Error} If the archive cannot be imported
+ */
+Layout.readArchive = function(file) {
+  var error = Error(gettext('Sorry, this layout is not compatible with Antville.'));
+  var zip = new helma.Zip(file);
+  // Ignore any file which does not belong to a layout
+  var names = zip
+    .list()
+    .toc.map((entry) => String(entry.name))
+    .filter((name) => Layout.ARCHIVE_PATTERN.test(name));
+  if (!names.includes('data.xml')) {
+    throw error;
+  }
+  var dir = new helma.File(
+    java.nio.file.Files.createTempDirectory('antville-layout-import-').toString()
+  );
+  try {
+    // Extracting all of the files detects damaged ones, too
+    for (let name of names) {
+      zip.extract(name, dir);
+    }
+    var data = Xml.read(new helma.File(dir, 'data.xml'));
+    if (!data || !data.version) {
+      throw error;
+    }
+    data.images && data.images.forEach(function() {
+      if (!this.fileName || !names.includes(String(this.fileName))) {
+        throw error;
+      }
+      for (let name of [this.fileName, this.thumbnailName]) {
+        if (name && !Layout.isFileName(name)) {
+          throw error;
+        }
+      }
+    });
+  } finally {
+    dir.removeDirectory();
+  }
+  return {zip: zip, names: names, data: data};
+};
+
+/**
+ * Replaces the layout with the one from an archive. The new layout is completely prepared in a directory of
+ * its own first. Helma keeps all changes of the database in memory until `res.commit()`, so the current
+ * layout is not touched before both can be switched.
+ * @param {java.io.File} file
+ * @throws {Error} If the archive could not be imported; the current layout is unchanged then
+ */
+Layout.prototype.importArchive = function(file) {
+  var archive = Layout.readArchive(file);
+  this.saveBackup();
+  this.removeLeftovers();
+
+  var site = this.site;
+  var getDirectory = function(name) {
+    return new java.io.File(site.getStaticFile(name).toString());
+  };
+  var id = java.util.UUID.randomUUID();
+  var currentDir = getDirectory('layout');
+  var newDir = getDirectory('layout-new-' + id);
+  var oldDir = getDirectory('layout-old-' + id);
+  var skinPath = res.skinpath;
+  var isComplete = false;
+
+  // Store earlier changes of this request, they should not get lost if the import fails
+  res.commit();
+
+  try {
+    res.meta.preparedLayout = {id: this._id, directory: newDir.getName()};
+    res.skinpath = this.getSkinPath();
+    this.replaceContent(archive);
+    delete res.meta.preparedLayout;
+
+    if (currentDir.exists()) {
+      // Moving keeps the modification time, but Layout#removeLeftovers needs the time of the import
+      currentDir.setLastModified(Date.now());
+      Layout.moveDirectory(currentDir, oldDir);
+    }
+    Layout.moveDirectory(newDir, currentDir);
+    res.commit();
+    isComplete = true;
+  } finally {
+    delete res.meta.preparedLayout;
+    res.skinpath = skinPath;
+    if (!isComplete) {
+      res.rollback();
+      if (!newDir.exists() && currentDir.exists()) {
+        Layout.moveDirectory(currentDir, newDir);
+      }
+      oldDir.exists() && Layout.moveDirectory(oldDir, currentDir);
+    }
+    new helma.File(newDir.toString()).removeDirectory();
+    isComplete && new helma.File(oldDir.toString()).removeDirectory();
+  }
+};
+
+/**
+ * @param {java.io.File} source
+ * @param {java.io.File} target
+ * @throws {Error} If the directory could not be moved
+ */
+Layout.moveDirectory = function(source, target) {
+  java.nio.file.Files.move(source.toPath(), target.toPath());
+};
+
+/**
+ * Removes the directories which an aborted import left behind, e.g. because of a crash. Recent ones are kept,
+ * as they could belong to an import still running.
+ */
+Layout.prototype.removeLeftovers = function() {
+  if (!this.getFile().exists()) {
+    return;
+  }
+  var limit = Date.now() - Date.ONEDAY;
+  var dirs = new java.io.File(this.site.getStaticFile().toString()).listFiles() || [];
+  for (let dir of dirs) {
+    if (/^layout-(?:new|old)-/.test(dir.getName()) && dir.lastModified() < limit) {
+      new helma.File(dir.toString()).removeDirectory();
+    }
+  }
+};
+
+/**
+ * Replaces the skins, images and files of the layout with those of an archive. This is only meant for a
+ * prepared layout, because it removes everything first.
+ * @param {Object} archive
+ * @see Layout.readArchive
+ * @see Layout#importArchive
+ */
+Layout.prototype.replaceContent = function(archive) {
   var layout = this;
+  var layoutDir = this.getFile();
+  var data = archive.data;
+  HopObject.remove.call(this.skins);
+  HopObject.remove.call(this.images);
+  // Removing skins can create files
+  layoutDir.removeDirectory();
+  for (let name of archive.names) {
+    archive.zip.extract(name, layoutDir);
+  }
+  this.origin = data.origin;
+  this.originator = data.originator;
+  this.originated = data.originated;
+  data.images && data.images.forEach(function() {
+    var content = new helma.File(layoutDir, this.fileName);
+    this.file_origin = data.origin;
+    this.file = Packages.helma.util.MimePart(this.name, content.toByteArray(), this.contentType);
+    Image.add(this, layout);
+  });
+  this.touch();
+};
+
+Layout.prototype.import_action = function() {
   var data = req.postParams;
   if (data.submit) {
     var zipFile;
@@ -297,47 +457,7 @@ Layout.prototype.import_action = function() {
       // Store the upload outside of the public static directory
       zipFile = java.io.File.createTempFile('antville-layout-import-', '.zip');
       data.upload.writeToFile(zipFile.getParent(), zipFile.getName());
-      var zip = new helma.Zip(zipFile);
-      // Ignore any file which does not belong to a layout
-      var names = zip
-        .list()
-        .toc.map((entry) => String(entry.name))
-        .filter((name) => Layout.ARCHIVE_PATTERN.test(name));
-      if (!names.includes('data.xml')) {
-        throw Error(
-          gettext('Sorry, this layout is not compatible with Antville.')
-        );
-      }
-      // Remove current layout
-      Layout.remove.call(this);
-      // Extract zipped layout
-      var layoutDir = this.getFile();
-      for (let name of names) {
-        zip.extract(name, layoutDir);
-      }
-      // Read data file
-      var data = Xml.read(new helma.File(layoutDir, 'data.xml'));
-      if (!data.version) {
-        throw Error(gettext('Sorry, this layout is not compatible with Antville.'));
-      }
-      // Begin import
-      this.origin = data.origin;
-      this.originator = data.originator;
-      this.originated = data.originated;
-      data.images.forEach(function() {
-        for (let name of [this.fileName, this.thumbnailName]) {
-          if (name && !Layout.isFileName(name)) {
-            throw Error(
-              gettext('Sorry, this layout is not compatible with Antville.')
-            );
-          }
-        }
-        var content = new helma.File(layoutDir, this.fileName);
-        this.file_origin = data.origin;
-        this.file = Packages.helma.util.MimePart(this.name, content.toByteArray(), this.contentType);
-        Image.add(this, layout);
-      });
-      this.touch();
+      this.importArchive(zipFile);
       res.message = gettext('The layout was successfully imported.');
     } catch (ex) {
       res.message = ex;
@@ -381,7 +501,10 @@ Layout.prototype.getImage = function(name, fallback) {
  */
 Layout.prototype.getFile = function(name) {
   name || (name = String.EMPTY);
-  return this.site.getStaticFile('layout/' + name);
+  // See Layout#importArchive
+  var prepared = res.meta.preparedLayout;
+  var directory = prepared && prepared.id === this._id ? prepared.directory : 'layout';
+  return this.site.getStaticFile(directory + '/' + name);
 }
 
 /**
