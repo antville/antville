@@ -4,6 +4,7 @@
 
 var tests = [
   'testFilesAndContentAreGone',
+  'testFilesOutsideOfDirectoryAreKept',
   'testRoles',
   'testMacro',
   'testDefaultImages',
@@ -21,6 +22,8 @@ var tests = [
   'testAuthorsCanOnlyReplaceTheirOwnDeletions',
   'testNameOfExistingImageIsNotReplaced',
   'testLayoutImagesAreRemoved',
+  'testFilesOutsideOfLayoutAreKept',
+  'testFilesOutsideOfLayoutAreNotExported',
   'testDeletingPlaceholderRemovesImage'
 ];
 
@@ -116,6 +119,33 @@ var testFilesAndContentAreGone = function() {
   assertEqual(image.tags.size(), 0);
   // Only the size is kept
   assertEqual(Object.keys(image.getMetadata()).sort().join(), 'deletedBy,height,thumbnailHeight,thumbnailWidth,width');
+};
+
+var testFilesOutsideOfDirectoryAreKept = function() {
+  var outside = site.getStaticFile('outside.png');
+  getMime('outside.png').writeToFile(outside.getParent(), outside.getName());
+  assertTrue(outside.exists());
+
+  var deleted = create('outside-deleted');
+  var file = deleted.getFile();
+  deleted.thumbnailName = '../outside.png';
+  res.commit();
+  assertTrue(deleted.getThumbnailFile().exists());
+  remove(deleted, users.author);
+  assertTrue(deleted.isDeleted());
+  assertFalse(file.exists());
+  assertTrue(outside.exists());
+
+  var replaced = create('outside-replaced');
+  file = replaced.getFile();
+  replaced.thumbnailName = '../outside.png';
+  res.commit();
+  as(users.author);
+  replaced.update({file: getMime('new.png')});
+  res.commit();
+  assertFalse(file.exists());
+  assertTrue(replaced.getFile().exists());
+  assertTrue(outside.exists());
 };
 
 var testRoles = function() {
@@ -379,6 +409,81 @@ var testNameOfExistingImageIsNotReplaced = function() {
   var other = create('existing');
   assertFalse(image._id === other._id);
   assertFalse(image.name === other.name);
+};
+
+var getArchiveData = function(layout) {
+  var bytes = layout.getArchive(layout.getSkinPath()).getData();
+  var stream = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(bytes));
+  var entry;
+  while ((entry = stream.getNextEntry()) !== null) {
+    if (String(entry.getName()) === 'data.xml') {
+      return String(new java.lang.String(stream.readAllBytes(), 'UTF-8'));
+    }
+  }
+  return null;
+};
+
+var getArchiveNames = function(layout) {
+  var bytes = layout.getArchive(layout.getSkinPath()).getData();
+  var stream = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(bytes));
+  var names = [];
+  var entry;
+  while ((entry = stream.getNextEntry()) !== null) {
+    names.push(String(entry.getName()));
+  }
+  return names;
+};
+
+var testFilesOutsideOfLayoutAreNotExported = function() {
+  as(users.owner);
+  var outside = site.getStaticFile('outside-export.png');
+  getMime('outside-export.png').writeToFile(outside.getParent(), outside.getName());
+  var image = Image.add({file: getMime('export.png'), name: 'export'}, site.layout, users.owner);
+  res.commit();
+
+  var names = getArchiveNames(site.layout);
+  assertTrue(names.indexOf('data.xml') > -1);
+  assertTrue(names.indexOf(String(image.fileName)) > -1);
+  assertTrue(names.indexOf(String(image.thumbnailName)) > -1);
+  assertTrue(getArchiveData(site.layout).indexOf(image.thumbnailName) > -1);
+
+  image.thumbnailName = '../outside-export.png';
+  res.commit();
+  assertTrue(image.getThumbnailFile().exists());
+  names = getArchiveNames(site.layout);
+  assertTrue(names.indexOf(String(image.fileName)) > -1);
+  assertEqual(names.indexOf('outside-export.png'), -1);
+  // The import would reject the name
+  var data = getArchiveData(site.layout);
+  assertTrue(data.indexOf(image.fileName) > -1);
+  assertEqual(data.indexOf('outside-export.png'), -1);
+};
+
+var testFilesOutsideOfLayoutAreKept = function() {
+  as(users.owner);
+  var outside = site.getStaticFile('outside-layout.png');
+  getMime('outside-layout.png').writeToFile(outside.getParent(), outside.getName());
+  var image = Image.add({file: getMime('layout-outside.png'), name: 'layout-outside'}, site.layout, users.owner);
+  res.commit();
+  assertEqual(image.parent_type, 'Layout');
+
+  var file = image.getFile();
+  image.thumbnailName = '../outside-layout.png';
+  res.commit();
+  assertTrue(image.getThumbnailFile().exists());
+  image.update({file: getMime('new.png')});
+  res.commit();
+  assertFalse(file.exists());
+  assertTrue(image.getFile().exists());
+  assertTrue(outside.exists());
+
+  file = image.getFile();
+  image.thumbnailName = '../outside-layout.png';
+  res.commit();
+  Image.remove.call(image);
+  res.commit();
+  assertFalse(file.exists());
+  assertTrue(outside.exists());
 };
 
 var testLayoutImagesAreRemoved = function() {

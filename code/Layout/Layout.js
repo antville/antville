@@ -448,14 +448,22 @@ Layout.prototype.getArchive = function(skinPath) {
   var data = new HopObject;
   data.images = new HopObject;
   this.images.forEach(function() {
-    zip.add(this.getFile());
-    try {
-      zip.add(this.getThumbnailFile());
-    } catch (ex) {
-      /* Most likely the thumbnail file is identical to the image */
-    }
+    this.getStoredFiles().forEach(function(file, index) {
+      try {
+        zip.add(file);
+      } catch (ex) {
+        // An archive without the image itself is not usable, but the thumbnail can be missing
+        if (index === 0) {
+          throw ex;
+        }
+      }
+    });
     var image = new HopObject;
     for (let key of Image.KEYS) {
+      // The import rejects archives with such a name and creates a new thumbnail anyway
+      if (key === 'thumbnailName' && this[key] && !Image.isValidFileName(this[key])) {
+        continue;
+      }
       image[key] = this[key];
       data.images.add(image);
     }
